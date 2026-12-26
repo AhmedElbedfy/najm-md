@@ -1,6 +1,6 @@
 # shell
 
-Version: 0.2.1
+Version: 0.2.2
 Code-SHA256: 23d1073f8490f2b2685e2a47131646a0c749335b492e77aec7c803d530b6feb0
 
 **What it does:** Wails-free pieces of the desktop shell: the CSP and security headers on every page response, the per-user single-instance key, and turning launch arguments into paths.

@@ -1,6 +1,6 @@
 # AGENTS.md: guide for any AI or person working on Najm
 
-Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, format, theme). Version 0.2.1.
+Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, format, theme). Version 0.2.2.
 
 ## Map
 
@@ -11,12 +11,14 @@ Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CS
 | `internal/viewer/` | Open tabs (`Core`) and the only methods the page can call (`API`). |
 | `internal/activity/` | Local activity log (JSON lines in `%APPDATA%\Najm\logs`). |
 | `internal/shell/` | CSP and security headers, single-instance key, launch-argument parsing. |
+| `internal/winsetup/` | At start: says so if WebView2 is missing; the installed copy removes a portable copy's Open with entries. |
 | `internal/nonet/` | Test that Najm's code makes no network connections and the page loads nothing remote. |
-| `internal/tools/genassets/` | Generates `frontend/dist/theme.css`, `themes.json`, `build/appicon.png`, `build/windows/icon.ico`. |
+| `internal/tools/genassets/` | Generates `frontend/dist/theme.css`, `themes.json`, `build/appicon.png`, `build/windows/icon.ico` and the installer's pictures. |
 | `internal/tools/gensyso/` | Generates `rsrc_windows_*.syso` (icon, manifest, version). |
 | `frontend/dist/` | The page: `index.html`, `app.js`, `app.css`, generated theme files, `icon.svg`. |
 | `build/windows/` | Manifest, icon, Open with register/unregister scripts. |
-| `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging and the Windows check. |
+| `installer/` | The MSI (WiX 5): package, build and its check on a real Windows desktop. |
+| `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging, the Windows check and the desktop helpers both checks share. |
 | `release-files/` | Test documents that go into the download zip. |
 | `release-notes/` | One `vX.Y.Z.md` per release, shown on its GitHub page. |
 | `third_party/majarra-core/` | Exact copy of majarra-core v0.3.0. Never edit it; see `third_party/README.md`. |
@@ -44,11 +46,11 @@ bash scripts/notes.sh check
 node --check frontend/dist/app.js     # syntax only
 ```
 
-CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). When you change how files open, add a check there.
+CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). When you change how files open, add a check there. It then builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request.
 
 CI builds with the newest Go 1.26 patch, not the minimum in `go.mod`, and govulncheck fails the build on a known Go bug that Najm's code reaches. Build releases only in CI.
 
-**Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`, or publish a prerelease with that new tag on GitHub's Releases page. `release.yml` repeats the whole build and check, then publishes that zip as a prerelease.
+**Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`, or publish a prerelease with that new tag on GitHub's Releases page. `release.yml` repeats the whole build and check, then publishes that zip and MSI as a prerelease.
 
 The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to compile natively; CI builds it on Windows.
 
@@ -71,7 +73,10 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | Background network from the browser engine | WebView2 started with `--disable-background-networking`, `--disable-component-update`, `--disable-domain-reliability`, `--disable-sync`, `--no-pings`, and no name resolution at all (`--host-resolver-rules`). The Windows check fails if it opens any TCP connection. |
 | Another program on the same login sends files to the running Najm | The single-instance message is encrypted with a per-user random key in `%APPDATA%\Najm\instance.key`. A program running as the same user could still send paths; Najm treats them like a double-click (read-only, Markdown only), so the worst case is an unwanted tab. |
 | Logs leak secrets | The activity log records events, paths and times, never file contents. It stays local, capped at 5 MiB a month. |
-| Elevation | The manifest asks for `asInvoker`; Najm never needs admin. Open with registration is per-user (HKCU). |
+| Elevation | The manifest asks for `asInvoker`; Najm never needs admin. The portable copy's Open with registration is per-user (HKCU). Only the MSI needs an administrator. It runs no program, script or download of Najm's with those rights: Windows Installer itself writes the file, the shortcut and the registry values. |
+| Another program replaces the installed `najm.exe` | The MSI installs to Program Files only, where ordinary users can't write, and offers no other folder. The check fails if they could. |
+| A tampered download | Not signed yet. Every release file has a SHA-256, and the MSI holds the exact `najm.exe` that passed the Windows check. Code signing is a later step. |
+| The installed Najm deletes registry entries it shouldn't | Only when it is the copy the MSI installed, only for the current user, and only Najm's own keys and values (`internal/winsetup`, tested beside another app's entries). |
 
 ## Phase checklist (every PR)
 

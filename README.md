@@ -1,6 +1,6 @@
 # Najm
 
-**Najm** (نجم, "star") is a fast, offline Markdown viewer for Windows. Double-click any README and read it in a clean, safe read view. Version **0.2.1** (read view only; editing, a workspace and password lock come in later versions).
+**Najm** (نجم, "star") is a fast, offline Markdown viewer for Windows. Double-click any README and read it in a clean, safe read view. Version **0.2.2** (read view only; editing, a workspace and password lock come in later versions).
 
 Najm is the desktop half of a pair: **Majarra** is the team docs server. Both share [majarra-core](https://github.com/AhmedElbedfy/majarra-core) for rendering, safe file access, themes and the encrypted file format.
 
@@ -15,19 +15,70 @@ Najm is the desktop half of a pair: **Majarra** is the team docs server. Both sh
 - Five themes (Night, Leaf, Bloom, Sprout, Ocean), each light, dark or auto.
 - No internet, no telemetry, no account.
 
-## Install (Windows 10/11)
+## Install (Windows 10/11, 64-bit)
 
-Download `najm-<version>-windows.zip` from Releases and unzip it. Najm needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
+| | Installer (`najm-<version>.msi`) | Portable (`najm-<version>-windows.zip`) |
+|---|---|---|
+| For | Everyone on the PC, or many company PCs | You, without administrator rights |
+| Goes in | `C:\Program Files\Najm` | Any folder you choose |
+| Start menu | Yes | No |
+| Open with | Yes | Run `register-open-with.ps1` |
+| Update | Install the newer MSI over it | Replace the files |
 
-1. Copy `najm.exe` to a folder of your own, for example `%LOCALAPPDATA%\Programs\Najm`.
+Both hold the same `najm.exe`. Najm isn't signed yet, so Windows SmartScreen may warn you the first time. To check a download, compare this with its `.sha256` file:
+
+```powershell
+Get-FileHash .\najm-0.2.2.msi -Algorithm SHA256
+```
+
+**WebView2:** Najm needs the Microsoft Edge WebView2 Runtime. Windows 11 and up-to-date Windows 10 have it. Without it, Najm tells you so when it starts. Neither Najm nor its installer downloads it for you.
+
+### Installer
+
+Double-click the MSI, or run this in a terminal opened as administrator:
+
+```powershell
+# Install, or update an older version. /qn shows no window.
+msiexec /i najm-0.2.2.msi /qn /l*v "$env:TEMP\najm-install.log"
+
+# Uninstall
+msiexec /x najm-0.2.2.msi /qn
+```
+
+You can also uninstall it in **Settings > Apps**.
+
+- **Exit codes:** 0 is done, 3010 is done but a restart finishes it, 1603 is failed or refused (for example, a newer Najm is already there). It never restarts the PC by itself.
+- **A silent update or uninstall closes Najm** if it is open.
+- **Coming from the portable copy?** Just install the MSI. It replaces the script's Open with entries, and you can delete the old folder.
+
+### Company PCs (Group Policy)
+
+1. Put the MSI on a share that **Domain Computers** can read, for example `\\server.example\software\najm-0.2.2.msi`.
+2. In a GPO linked to the PCs: **Computer Configuration > Policies > Software Settings > Software installation > New > Package**. Pick the MSI by that network path, then **Assigned**.
+3. Najm installs when each PC next starts (some PCs need a second restart). To update, add the newer MSI to the same GPO; it replaces the older one. To remove, use **All Tasks > Remove** on the package.
+
+It installs for the whole PC, so use Computer Configuration, not User Configuration. Tools that run a command as SYSTEM can use the `msiexec` lines above.
+
+If someone had registered a portable copy, their files keep opening in it until they start the installed Najm once from the Start menu.
+
+### Portable
+
+1. Unzip it and copy `najm.exe` to a folder of your own, for example `%LOCALAPPDATA%\Programs\Najm`.
 2. Optional, to add Najm to **Open with**: run the script next to `najm.exe` (in the source it is `build\windows\register-open-with.ps1`):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\register-open-with.ps1
    ```
    This writes only to your own user's registry (HKCU) and needs no admin rights.
-3. To make Najm the default for `.md`: right-click a `.md` file > **Open with** > **Choose another app** > **Najm** > tick **Always**. Windows only lets you make this choice yourself.
 
-To remove: run `unregister-open-with.ps1`, then delete `najm.exe` and, if you like, `%APPDATA%\Najm` (logs and window settings).
+To remove it: run `unregister-open-with.ps1`, then delete `najm.exe`.
+
+### Make Najm the default
+
+Right-click a `.md` file > **Open with** > **Choose another app** > **Najm** > **Always**. Windows only lets you make this choice yourself.
+
+### What stays after you remove Najm
+
+Your Markdown files are never touched. Each person's log and window settings stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
 
 ## Keys
 
@@ -51,6 +102,8 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production -trimpath -ldf
 # Tests
 go test ./...
 ```
+
+The installer is built on Windows with WiX 5: see [installer/NOTES.md](installer/NOTES.md).
 
 Always build releases with `-tags production`: it turns off DevTools and the developer web server.
 

@@ -16,6 +16,7 @@ import (
 	"github.com/AhmedElbedfy/najm-md/internal/activity"
 	"github.com/AhmedElbedfy/najm-md/internal/shell"
 	"github.com/AhmedElbedfy/najm-md/internal/viewer"
+	"github.com/AhmedElbedfy/najm-md/internal/winsetup"
 )
 
 //go:embed all:frontend/dist
@@ -62,6 +63,16 @@ func main() {
 	act, err := activity.New(logDir)
 	if err != nil {
 		act = nil // keep working without a log
+	}
+	if !winsetup.HasWebView2() {
+		act.Add("no_webview2", "", "")
+		winsetup.Warn(winsetup.NoWebView2)
+		os.Exit(1)
+	}
+	if old, err := winsetup.DropPortableOpenWith(); err != nil {
+		act.Add("open_with_cleanup_failed", "", err.Error())
+	} else if old != "" {
+		act.Add("open_with_cleanup", "", "removed this user's entries for "+old)
 	}
 	key, err := shell.InstanceKey(dataDir)
 	if err != nil {

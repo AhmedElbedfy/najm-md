@@ -1,6 +1,6 @@
 // Command genassets writes Najm's generated assets: the theme CSS from
-// majarra-core and the app icon (PNG and Windows ICO). Run from the repo
-// root:
+// majarra-core, the app icon (PNG and Windows ICO) and the installer's
+// pictures. Run from the repo root:
 //
 //	go run ./internal/tools/genassets
 //
@@ -61,6 +61,8 @@ func Files() (map[string][]byte, error) {
 		return nil, err
 	}
 	out["build/windows/icon.ico"] = ico
+	out["installer/dialog.bmp"] = BMP(InstallerDialog())
+	out["installer/banner.bmp"] = BMP(InstallerBanner())
 	return out, nil
 }
 

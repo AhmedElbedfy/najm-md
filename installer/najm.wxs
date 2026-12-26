@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Najm installer: one MSI, for everyone on the PC, in Program Files.
+  Build it with installer/build.ps1; read installer/NOTES.md before changing it.
+
+  Never change the UpgradeCode: it is how a newer MSI finds and replaces an
+  older one.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="Najm" Manufacturer="AhmedElbedfy" Version="$(var.Version)" Language="1033"
+           UpgradeCode="C7B07DCC-BBF7-436F-84C6-AA42B180BA9F"
+           Scope="perMachine" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="Najm Markdown viewer" />
+
+    <!-- An update removes the older version first, then installs this one.
+         Never a downgrade. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Najm is already installed, so this older one was not installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="najm.ico" SourceFile="$(var.RepoDir)\build\windows\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="najm.ico" />
+    <!-- There is nothing to choose, so no Change button. -->
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- Never restart the PC, not even in a silent install. -->
+    <Property Id="REBOOT" Value="ReallySuppress" />
+
+    <!-- Go programs need Windows 10. This value doesn't exist before it. -->
+    <Property Id="WINDOWS10">
+      <RegistrySearch Id="WindowsMajor" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentMajorVersionNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR WINDOWS10" Message="Najm needs Windows 10 or later." />
+
+    <!-- The WebView2 Runtime, for the PC or for this user. Its absence doesn't
+         stop the install (a company may push both in any order): the last
+         page says so, and Najm says so when it starts. Nothing is downloaded. -->
+    <Property Id="WEBVIEW2">
+      <RegistrySearch Id="WebView2Machine" Root="HKLM" Key="SOFTWARE\Microsoft\EdgeUpdate\ClientState\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="EBWebView" Type="raw" Bitness="always32" />
+      <RegistrySearch Id="WebView2User" Root="HKCU" Key="Software\Microsoft\EdgeUpdate\ClientState\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="EBWebView" Type="raw" Bitness="always32" />
+    </Property>
+
+    <!-- A private name (not all capitals), so no command line can move Najm to
+         a folder that ordinary users can write to. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="InstallDir" Name="Najm" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Najm" Level="1" AllowAbsent="no">
+      <ComponentRef Id="Program" />
+    </Feature>
+
+    <Component Id="Program" Directory="InstallDir">
+      <File Id="NajmExe" Source="$(var.Exe)" Name="najm.exe" KeyPath="yes" />
+      <!-- How a running najm.exe, and register-open-with.ps1, know which copy
+           is the installed one (internal/winsetup). -->
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Najm" Name="Program" Type="string" Value="[#NajmExe]" />
+
+      <Shortcut Id="NajmShortcut" Directory="ProgramMenuFolder" Name="Najm" Description="Read Markdown files"
+                Target="[#NajmExe]" WorkingDirectory="InstallDir" />
+
+      <!-- The same entries as build/windows/register-open-with.ps1, for
+           everyone on the PC. They only add Najm to the "Open with" list: the
+           default value of .md and .markdown is never written, because that
+           could take the file type from another app. -->
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Type="string" Value="Markdown document" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Name="FriendlyTypeName" Type="string" Value="Markdown document" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown\DefaultIcon" Type="string" Value="&quot;[#NajmExe]&quot;,0" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown\shell\open\command" Type="string" Value="&quot;[#NajmExe]&quot; &quot;%1&quot;" />
+
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe" Name="FriendlyAppName" Type="string" Value="Najm" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\DefaultIcon" Type="string" Value="&quot;[#NajmExe]&quot;,0" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\shell\open\command" Type="string" Value="&quot;[#NajmExe]&quot; &quot;%1&quot;" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\SupportedTypes" Name=".md" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\SupportedTypes" Name=".markdown" Type="string" Value="" />
+
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.md\OpenWithProgids" Name="Najm.Markdown" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.markdown\OpenWithProgids" Name="Najm.Markdown" Type="string" Value="" />
+
+      <!-- Entries that register-open-with.ps1 made for a portable copy, for the
+           person running this installer. Windows prefers them over the ones
+           above, so files would keep opening in the old copy. Other people on
+           the PC, and a company push, are covered when the installed Najm
+           starts (internal/winsetup). Only Najm's own keys and values. -->
+      <RemoveRegistryKey Root="HKCU" Key="Software\Classes\Najm.Markdown" Action="removeOnInstall" />
+      <RemoveRegistryKey Root="HKCU" Key="Software\Classes\Applications\najm.exe" Action="removeOnInstall" />
+      <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.md\OpenWithProgids" Name="Najm.Markdown" />
+      <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.markdown\OpenWithProgids" Name="Najm.Markdown" />
+    </Component>
+
+    <!-- Welcome, Install, Finish. No license page: Najm has no license yet,
+         and there is nothing to choose. -->
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.RepoDir)\installer\dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.RepoDir)\installer\banner.bmp" />
+    <UI>
+      <ui:WixUI Id="WixUI_FeatureTree" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="99" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99" Condition="NOT Installed" />
+    </UI>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="Open Najm from the Start menu, or right-click a Markdown file, choose Open with and pick Najm. Pick Always there to make it your default." />
+    <SetProperty Action="NoWebView2Text" Id="WIXUI_EXITDIALOGOPTIONALTEXT" After="AppSearch" Sequence="ui" Condition="NOT WEBVIEW2"
+                 Value="One thing is missing: Najm needs the Microsoft Edge WebView2 Runtime, which is not on this PC. Ask your IT team for it, or get it from Microsoft's website." />
+  </Package>
+</Wix>

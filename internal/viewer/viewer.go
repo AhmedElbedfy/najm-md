@@ -22,7 +22,7 @@ import (
 )
 
 // Version is Najm's version, shown in the app.
-const Version = "0.2.1"
+const Version = "0.2.2"
 
 // MaxTabs keeps a runaway drop (or a script) from opening thousands of tabs.
 const MaxTabs = 64
