@@ -1,0 +1,47 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Pin each action to a full commit SHA before the repo goes public.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Tests (race)
+        run: go test -race -count=1 ./...
+      - name: Fuzz smoke run
+        run: |
+          go test ./format -run '^$' -fuzz FuzzParseHeader -fuzztime 30s
+          go test ./format -run '^$' -fuzz FuzzDecryptAppKey -fuzztime 30s
+          go test ./format -run '^$' -fuzz FuzzTamper -fuzztime 30s
+          go test ./render -run '^$' -fuzz FuzzRender -fuzztime 30s
+          go test ./fsguard -run '^$' -fuzz FuzzClean -fuzztime 30s
+          go test ./secrets -run '^$' -fuzz FuzzScanRedact -fuzztime 30s
+      - name: NOTES stamps
+        run: bash scripts/notes.sh check
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2025.1.1 ./...
+      - name: gosec
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.22.4 ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

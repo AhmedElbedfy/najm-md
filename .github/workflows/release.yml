@@ -1,0 +1,34 @@
+# Runs when Ahmed approves a release and its vX.Y.Z tag is pushed. Publishes
+# the exact zip that passed the Windows check, as a prerelease.
+name: release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: najm-windows
+          path: dist
+      - name: Tag matches the version, and the notes exist
+        run: |
+          grep -q "^const Version = \"${GITHUB_REF_NAME#v}\"$" internal/viewer/viewer.go
+          test -s "release-notes/$GITHUB_REF_NAME.md"
+          cd dist && sha256sum -c ./*.sha256
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
+            --verify-tag --prerelease --title "Najm $GITHUB_REF_NAME" \
+            --notes-file "release-notes/$GITHUB_REF_NAME.md"

@@ -1,9 +1,9 @@
 # nonet
 
 Version: 0.2.1
-Code-SHA256: 2bbfa0c6e1a29b84e9a914e4045ae91cb7ea7ebf2580b27cb924a48d4e7565ea
+Code-SHA256: 69e938d18df8895b8ed8ffba61f126e415994f555574add34d18c9fcb3825343
 
-**What it does:** one test package. Fails if Najm's non-test Go code imports network packages or calls dial/listen/HTTP client functions, and if the page files reference remote URLs, `eval`, WebSocket and similar.
+**What it does:** one test package. Fails if Najm's non-test Go code (and the majarra-core copy in `third_party/`, which ships inside najm.exe) imports network packages or calls dial/listen/HTTP client functions, and if the page files reference remote URLs, `eval`, WebSocket and similar.
 
 **Files:** `nonet_test.go`.
 

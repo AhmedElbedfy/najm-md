@@ -16,7 +16,10 @@ Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CS
 | `internal/tools/gensyso/` | Generates `rsrc_windows_*.syso` (icon, manifest, version). |
 | `frontend/dist/` | The page: `index.html`, `app.js`, `app.css`, generated theme files, `icon.svg`. |
 | `build/windows/` | Manifest, icon, Open with register/unregister scripts. |
-| `scripts/notes.sh` | NOTES.md stamp check. |
+| `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging and the Windows check. |
+| `release-files/` | Test documents that go into the download zip. |
+| `release-notes/` | One `vX.Y.Z.md` per release, shown on its GitHub page. |
+| `third_party/majarra-core/` | Exact copy of majarra-core v0.3.0. Never edit it; see `third_party/README.md`. |
 
 Each folder with code has a NOTES.md. Read it before changing that folder.
 
@@ -41,6 +44,10 @@ bash scripts/notes.sh check
 node --check frontend/dist/app.js     # syntax only
 ```
 
+CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). When you change how files open, add a check there.
+
+**Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`. `release.yml` repeats the whole build and check, then publishes that zip as a prerelease.
+
 The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to compile natively; CI builds it on Windows.
 
 ## Threat model
@@ -52,7 +59,7 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | Risk | How it is handled |
 |---|---|
 | Script in a Markdown file (XSS) runs in the window and calls Go methods | majarra-core never passes raw HTML; output is sanitized by an allow-list. CSP `script-src 'self'` with no inline scripts. The page inserts HTML parsed inertly. Even if script ran, the API takes no paths and only reads files in already-open folders. |
-| File reads outside the document's folder through images or links (`../`, absolute paths, symlinks, junctions, UNC, ADS, device names) | fsguard (Go `os.Root` plus a name policy). Tested on Linux with symlinks; **junctions must be checked on Windows**. |
+| File reads outside the document's folder through images or links (`../`, absolute paths, symlinks, junctions, UNC, ADS, device names) | fsguard (Go `os.Root` plus a name policy). Tested with symlinks (Linux and Windows) and junctions (Windows). |
 | Dangerous link schemes (`file:`, `javascript:`, `ms-settings:`, custom protocols) | Only http, https and mailto, after a confirm dialog. Everything else is blocked and logged. |
 | The window navigates away (clicked link, dropped file, back key, `window.open`) | All link clicks are intercepted; Wails stops drop navigation; back/forward keys, F5 and browser shortcuts are blocked; `window.open` is disabled. Note: Wails v3 has no native navigation block, so this relies on the page script plus CSP. |
 | SVG or fake images carrying script | Only PNG/JPEG/GIF/WebP by extension **and** by content sniffing; returned as `data:` URLs. SVG is never loaded. |

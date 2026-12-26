@@ -1,0 +1,61 @@
+# Test, build and check Najm on Windows. Used by ci.yml and release.yml, so a
+# release goes through exactly what every change goes through.
+name: build
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: majarra-core copy is unchanged
+        shell: bash
+        run: bash scripts/core-copy.sh
+      - name: NOTES stamps
+        shell: bash
+        run: bash scripts/notes.sh check
+      - name: Vet
+        run: go vet -tags production ./...
+      - name: Tests (includes the no-network check)
+        run: go test -race -count=1 ./...
+      - name: majarra-core tests on Windows
+        working-directory: third_party/majarra-core
+        run: go test -count=1 ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+
+  windows:
+    # Builds the zip people download, then uses it on a real Windows desktop.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build the zip
+        shell: powershell
+        run: scripts\package.ps1
+      - name: Release build has no dev server
+        shell: bash
+        run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: najm-windows
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+      - name: Start Najm and check what the user sees
+        shell: powershell
+        timeout-minutes: 10
+        run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: windows-check/

@@ -1,0 +1,140 @@
+[
+  {
+    "file": "short.md.enc",
+    "note": "Short file, password, fast Argon2id settings",
+    "password": "correct horse battery staple",
+    "expect": "ok",
+    "plaintext_sha256": "b2ac23fdb36b8d96f1d203279a47b9f38a0fbd0af6049233e3aed85d3d37fa58"
+  },
+  {
+    "file": "long.md.enc",
+    "note": "About 200 KB, password",
+    "password": "correct horse battery staple",
+    "expect": "ok",
+    "plaintext_sha256": "01afef8de18691e643ebe2a08c6502952b83310fa1df94671f4563f5ec9e487f"
+  },
+  {
+    "file": "arabic.md.enc",
+    "note": "Arabic text and an Arabic password (UTF-8 bytes, no normalization)",
+    "password": "كلمة-سر-تجريبية",
+    "expect": "ok",
+    "plaintext_sha256": "8e0fd07abac4060dc028320b1dc742beac4290d98ebd648398f5dd9b14c6d3fb"
+  },
+  {
+    "file": "empty.md.enc",
+    "note": "Empty plaintext",
+    "password": "correct horse battery staple",
+    "expect": "ok",
+    "plaintext_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "default-params.md.enc",
+    "note": "Default Argon2id settings",
+    "password": "correct horse battery staple",
+    "expect": "ok",
+    "plaintext_sha256": "524842ff54f7e8b2655ff3b3fe3af1cacbdd7285d48e2c83ac47ad9def9af0e6"
+  },
+  {
+    "file": "appkey.md.enc",
+    "note": "App key with extra AAD (Majarra space file)",
+    "key_id": "space-ops-v1",
+    "app_key_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+    "extra_aad": "space:ops|path:runbooks/vpn.md",
+    "expect": "ok",
+    "plaintext_sha256": "1385b9498d30b45d1fd73898365d1868349921a110a1814237665a7e3cab080c"
+  },
+  {
+    "file": "rewrapped.md.enc",
+    "note": "short.md.enc re-wrapped from password to app key (Najm file imported into Majarra)",
+    "key_id": "space-ops-v1",
+    "app_key_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+    "expect": "ok",
+    "plaintext_sha256": "b2ac23fdb36b8d96f1d203279a47b9f38a0fbd0af6049233e3aed85d3d37fa58"
+  },
+  {
+    "file": "short.md.enc",
+    "note": "Wrong password",
+    "password": "wrong password",
+    "expect": "ErrWrongKey"
+  },
+  {
+    "file": "tampered-salt.md.enc",
+    "note": "One salt byte changed",
+    "password": "correct horse battery staple",
+    "expect": "ErrWrongKey"
+  },
+  {
+    "file": "tampered-wrapped-key.md.enc",
+    "note": "One byte of the wrapped file key changed",
+    "password": "correct horse battery staple",
+    "expect": "ErrWrongKey"
+  },
+  {
+    "file": "tampered-content-nonce.md.enc",
+    "note": "One content nonce byte changed",
+    "password": "correct horse battery staple",
+    "expect": "ErrTampered"
+  },
+  {
+    "file": "tampered-body.md.enc",
+    "note": "One ciphertext byte changed",
+    "password": "correct horse battery staple",
+    "expect": "ErrTampered"
+  },
+  {
+    "file": "truncated-body.md.enc",
+    "note": "Last 5 bytes cut off",
+    "password": "correct horse battery staple",
+    "expect": "ErrTampered"
+  },
+  {
+    "file": "truncated-header.md.enc",
+    "note": "Cut off inside the header",
+    "password": "correct horse battery staple",
+    "expect": "ErrTruncated"
+  },
+  {
+    "file": "bad-magic.md.enc",
+    "note": "Magic bytes changed",
+    "password": "correct horse battery staple",
+    "expect": "ErrNotMajarra"
+  },
+  {
+    "file": "future-version.md.enc",
+    "note": "Format version 2, not known to v1 readers",
+    "password": "correct horse battery staple",
+    "expect": "ErrUnsupportedVersion"
+  },
+  {
+    "file": "unknown-flags.md.enc",
+    "note": "Non-zero flags byte",
+    "password": "correct horse battery staple",
+    "expect": "ErrBadHeader"
+  },
+  {
+    "file": "params-out-of-bounds.md.enc",
+    "note": "Asks for 1 GiB Argon2id memory; must be refused before deriving",
+    "password": "correct horse battery staple",
+    "expect": "ErrParamsOutOfBounds"
+  },
+  {
+    "file": "wrong-aad.md.enc",
+    "note": "App-key file opened with a different path in the extra AAD (moved file)",
+    "key_id": "space-ops-v1",
+    "app_key_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+    "extra_aad": "space:ops|path:other.md",
+    "expect": "ErrTampered"
+  },
+  {
+    "file": "swapped-key-section.md.enc",
+    "note": "Key section copied from another file",
+    "password": "correct horse battery staple",
+    "expect": "ErrTampered"
+  },
+  {
+    "file": "plain-markdown.md.enc",
+    "note": "A plain Markdown file renamed to .md.enc",
+    "password": "correct horse battery staple",
+    "expect": "ErrNotMajarra"
+  }
+]

@@ -28,6 +28,6 @@ require (
 	golang.org/x/term v0.49.0 // indirect
 )
 
-// Local development: majarra-core is not published yet. Remove this line
-// once AhmedElbedfy/majarra-core is on GitHub with tag v0.3.0.
-replace github.com/AhmedElbedfy/majarra-core => ../majarra-core/majarra-core
+// majarra-core is private, so an exact copy lives in third_party (see
+// third_party/README.md). Remove this line once majarra-core is public.
+replace github.com/AhmedElbedfy/majarra-core => ./third_party/majarra-core

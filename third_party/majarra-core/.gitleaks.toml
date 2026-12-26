@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test vectors use made-up passwords and a fixed test key"
+paths = ['''testdata/vectors/''']

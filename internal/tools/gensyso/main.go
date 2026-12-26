@@ -55,11 +55,11 @@ func run() error {
 	v.SetFileVersion(viewer.Version)
 	v.SetProductVersion(viewer.Version)
 	for k, val := range map[string]string{
-		version.ProductName:     "Najm",
-		version.FileDescription: "Najm Markdown viewer",
-		version.CompanyName:     "AhmedElbedfy",
+		version.ProductName:      "Najm",
+		version.FileDescription:  "Najm Markdown viewer",
+		version.CompanyName:      "AhmedElbedfy",
 		version.OriginalFilename: "najm.exe",
-		version.InternalName:    "najm",
+		version.InternalName:     "najm",
 	} {
 		if err := v.Set(0, k, val); err != nil {
 			return err

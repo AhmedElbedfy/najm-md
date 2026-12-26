@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.3.0 (unreleased)
+
+- `fsguard` package: folder-confined file access built on Go's `os.Root`, a strict cross-platform name policy (no `..`, drives, UNC, alternate data streams, Windows device names, invisible characters, trailing dots), extension allow-list, size limits, atomic writes with an optional conflict check, safe Walk, Rename, MkdirAll, Remove.
+- `secrets` package: 18 rules (FortiOS, Cisco, SNMP, private keys, cloud and chat tokens, JWTs, URL passwords, Bearer tokens, generic "password:"), masked findings, idempotent redaction.
+- `theme` package: Night (default), Leaf, Bloom, Sprout and Ocean, light and dark, as `--mj-*` CSS variables, with a WCAG AA contrast test.
+- Fuzz tests: FuzzClean, FuzzScanRedact. No new dependencies.
+
+## 0.2.0 (unreleased)
+
+- `render` package: Markdown to sanitized HTML with goldmark (tables, task lists, strikethrough, autolinks, footnotes), `dir="auto"` on text blocks, table-of-contents headings with `h-` IDs, front matter (title, type, vendor, tags, owner, reviewed, sensitivity), remote images swapped for a click-to-load placeholder, 8 MiB limit.
+- `sanitize` package: allow-list sanitizer (bluemonday) with raster-only data images and no style attributes.
+- 32-payload XSS suite, a browser-style output checker, and FuzzRender.
+- Fixed before release: heading ID generation was quadratic with many identical headings.
+- New dependencies: github.com/yuin/goldmark v1.8.8, github.com/microcosm-cc/bluemonday v1.0.27 (brings golang.org/x/net, github.com/aymerick/douceur, github.com/gorilla/css).
+
+## 0.1.0 (unreleased)
+
+- File format version 1 (SPEC.md): AES-256-GCM content, wrapped per-file key, password (Argon2id) or app-key unlock, extra AAD, re-wrap without re-encrypting.
+- `crypto` package: seal, open, wrap, unwrap, Argon2id with bounds, random, zero.
+- `format` package: Encrypt, Decrypt, Rewrap, ParseHeader, typed errors.
+- `vectors` package and 21 test vectors (7 good, 14 damaged or wrong key).
+- Fuzz tests: header parsing, decryption of arbitrary input, and tampering with valid files.
+- Requires Go 1.26 and golang.org/x/crypto v0.62.0.
+- CI: vet, staticcheck, gosec, govulncheck, gitleaks, race tests, fuzz smoke run, NOTES stamp check. Dependabot for Go modules and Actions.

@@ -1,7 +1,7 @@
 # open
 
 Version: 0.2.1
-Code-SHA256: 5de26aeedc42e2f8876ee0cd89e83713c7b93bd1870685f6d5aff284ca9ac1c4
+Code-SHA256: de0439dd5ff383520257c47d07e71d0c90701516d833922b485f4aff5b82909f
 
 **What it does:** loads one Markdown file for the read view, always through a majarra-core fsguard rooted at the file's folder. Also returns local images as `data:` URLs and decides what a link points to.
 

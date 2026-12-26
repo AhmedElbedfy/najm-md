@@ -17,10 +17,10 @@ Najm is the desktop half of a pair: **Majarra** is the team docs server. Both sh
 
 ## Install (Windows 10/11)
 
-Najm needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
+Download `najm-<version>-windows.zip` from Releases and unzip it. Najm needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
 
 1. Copy `najm.exe` to a folder of your own, for example `%LOCALAPPDATA%\Programs\Najm`.
-2. Optional, to add Najm to **Open with**: copy `build\windows\register-open-with.ps1` next to `najm.exe` and run:
+2. Optional, to add Najm to **Open with**: run the script next to `najm.exe` (in the source it is `build\windows\register-open-with.ps1`):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\register-open-with.ps1
    ```
@@ -43,7 +43,7 @@ To remove: run `unregister-open-with.ps1`, then delete `najm.exe` and, if you li
 
 ## Build
 
-Needs Go 1.26 or later. majarra-core is not published yet, so clone it next to this repo (see the `replace` line in `go.mod`).
+Needs Go 1.26 or later. majarra-core is still private, so an exact copy is in `third_party/`; there is nothing else to clone.
 
 ```bash
 # Windows .exe from any OS (no C compiler needed)

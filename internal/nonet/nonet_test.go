@@ -29,7 +29,7 @@ var bannedCalls = map[string]map[string]bool{
 
 func TestNoNetworkInNajmCode(t *testing.T) {
 	root := filepath.Join("..", "..")
-	checked := 0
+	checked := map[string]bool{}
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -44,7 +44,8 @@ func TestNoNetworkInNajmCode(t *testing.T) {
 		if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
 			return nil
 		}
-		checked++
+		rel, _ := filepath.Rel(root, p)
+		checked[filepath.ToSlash(rel)] = true
 		src, err := os.ReadFile(p)
 		if err != nil {
 			return err
@@ -90,8 +91,14 @@ func TestNoNetworkInNajmCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if checked < 5 {
-		t.Fatalf("only %d Go files checked; is the walk broken?", checked)
+	// Najm's own code, and the majarra-core copy that ships inside najm.exe.
+	for _, must := range []string{
+		"main.go", "internal/open/open.go", "internal/viewer/viewer.go", "internal/shell/shell.go",
+		"internal/activity/activity.go", "third_party/majarra-core/render/render.go", "third_party/majarra-core/fsguard/fsguard.go",
+	} {
+		if !checked[must] {
+			t.Errorf("%s was not checked; is the walk broken?", must)
+		}
 	}
 }
 
@@ -111,7 +118,7 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 			t.Fatal(err)
 		}
 		s := string(b)
-			// XML namespaces are identifiers, not requests (SVG, and the C2PA
+		// XML namespaces are identifiers, not requests (SVG, and the C2PA
 		// provenance namespace some tools add to generated files).
 		s = strings.ReplaceAll(s, "http://www.w3.org/2000/svg", "")
 		s = strings.ReplaceAll(s, "http://c2pa.org/manifest", "")

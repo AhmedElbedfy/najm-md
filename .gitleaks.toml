@@ -1,2 +1,6 @@
 [extend]
 useDefault = true
+
+[allowlist]
+description = "majarra-core test vectors use made-up passwords and a fixed test key"
+paths = ['''third_party/majarra-core/testdata/vectors/''']

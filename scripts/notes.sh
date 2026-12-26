@@ -3,7 +3,9 @@
 #   bash scripts/notes.sh check   fail if a folder's code changed after its NOTES.md stamp
 #   bash scripts/notes.sh stamp   update the Code-SHA256 line in every NOTES.md (after updating the notes text)
 # "Code" is the folder's own .go, .js, .css, .html, .ps1 and .manifest files (not subfolders).
+# third_party/ is skipped: it is a copy with its own stamps.
 set -euo pipefail
+export LC_ALL=C # same file order everywhere
 mode="${1:-check}"
 cd "$(dirname "$0")/.."
 status=0
@@ -17,5 +19,5 @@ while IFS= read -r notes; do
     echo "NOTES out of date: $notes (code changed after its stamp). Update the notes, then run: bash scripts/notes.sh stamp"
     status=1
   fi
-done < <(find . -name NOTES.md -not -path './.git/*' | sort)
+done < <(find . -name NOTES.md -not -path './.git/*' -not -path './third_party/*' | sort)
 exit $status

@@ -11,4 +11,4 @@ Code-SHA256: d218885d3fd26a53724f5837964aea580fb3eca83947b8b34f2b0f37bf170eb4
 
 **How to change it:** keep window options locked down (permissions Deny, autofill off, context menu off, file drop on). Only `viewer.API` is bound to the page. Release builds need `-tags production`.
 
-**Gotchas:** Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at a local majarra-core until it is published.
+**Gotchas:** Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at the copy in `third_party/majarra-core` until majarra-core is public.
