@@ -51,8 +51,9 @@ function MsiexecAsSystem([string]$verb, [string]$file, [string]$what) {
     try {
         Start-ScheduledTask -TaskName 'NajmCheck'
         $until = (Get-Date).AddSeconds(180)
-        do { Start-Sleep -Milliseconds 500; $r = (Get-ScheduledTaskInfo -TaskName 'NajmCheck').LastTaskResult; $s = (Get-ScheduledTask -TaskName 'NajmCheck').State }
-        until (($s -eq 'Ready' -and $r -ne 267011) -or (Get-Date) -gt $until)
+        # Not a result yet: 267009 is "still running", 267011 is "has not run".
+        do { Start-Sleep -Milliseconds 500; $r = (Get-ScheduledTaskInfo -TaskName 'NajmCheck').LastTaskResult }
+        until ($r -notin 267009, 267011 -or (Get-Date) -gt $until)
         $r
     } finally { Unregister-ScheduledTask -TaskName 'NajmCheck' -Confirm:$false }
 }
