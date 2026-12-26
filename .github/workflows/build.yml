@@ -61,3 +61,48 @@ jobs:
         with:
           name: windows-check
           path: windows-check/
+
+  msi:
+    # Builds the installer around the najm.exe in that zip, then installs,
+    # updates, uses and removes it on a clean Windows desktop.
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: najm-windows
+          path: portable
+      - name: Install WiX
+        shell: pwsh
+        run: |
+          ./installer/setup-wix.ps1
+          Join-Path $HOME '.dotnet\tools' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Build the MSI, and an older one for the update test
+        shell: pwsh
+        run: |
+          $zip = Get-Item portable\*.zip
+          if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) { throw 'The zip does not match its checksum.' }
+          Expand-Archive $zip unpacked
+          $exe = (Get-Item unpacked\*\najm.exe).FullName
+          New-Item -ItemType Directory dist, old | Out-Null
+          $version = (Select-String internal/viewer/viewer.go -Pattern '^const Version = "([0-9.]+)"').Matches[0].Groups[1].Value
+          ./installer/build.ps1 -Exe $exe -Out "dist\najm-$version.msi"
+          # Extra bytes at the end make a different file that still runs.
+          Copy-Item $exe old\najm.exe
+          Add-Content old\najm.exe -Value 'older build' -Encoding ascii
+          ./installer/build.ps1 -Exe old\najm.exe -Version 0.0.1 -Out old\najm-old.msi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: najm-msi
+          path: dist/
+          if-no-files-found: error
+      - name: Install, update, use and remove it
+        shell: powershell
+        timeout-minutes: 15
+        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: msi-check
+          path: msi-check/

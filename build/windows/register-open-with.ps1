@@ -16,6 +16,9 @@
 
   Run it again if you move najm.exe. Undo with unregister-open-with.ps1.
 
+  Only for the portable copy. If Najm was installed with the MSI, everyone on
+  the PC already has it in "Open with", and this script changes nothing.
+
 .PARAMETER ExePath
   Path to najm.exe. Default: najm.exe next to this script.
 
@@ -27,6 +30,14 @@ param([string]$ExePath = (Join-Path $PSScriptRoot 'najm.exe'))
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path -LiteralPath $ExePath).ProviderPath
 if ([IO.Path]::GetFileName($exe) -ne 'najm.exe') { throw "Expected a file named najm.exe, got: $exe" }
+
+# The MSI writes this value (installer/najm.wxs). Entries for this user would
+# hide the installed copy's.
+$installed = [string](Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Najm' -Name Program -ErrorAction SilentlyContinue).Program
+if ($installed -and (Test-Path -LiteralPath $installed)) {
+    Write-Host "Najm is already installed on this PC ($installed), and it is in Open with for everyone. Nothing was changed."
+    return
+}
 
 $hkcu = [Microsoft.Win32.Registry]::CurrentUser
 $progId = 'Najm.Markdown'

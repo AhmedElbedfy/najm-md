@@ -35,6 +35,13 @@ func TestCommittedAssetsAreCurrent(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasSuffix(name, ".bmp") {
+			// The same rounding tolerance as for PNG.
+			if !similarBMP(got, want) {
+				t.Errorf("%s is out of date: run go run ./internal/tools/genassets", name)
+			}
+			continue
+		}
 		if !bytes.Equal(got, want) {
 			t.Errorf("%s is out of date: run go run ./internal/tools/genassets", name)
 		}
@@ -77,4 +84,37 @@ func similarPNG(t *testing.T, a, b []byte) bool {
 		}
 	}
 	return true
+}
+
+func similarBMP(a, b []byte) bool {
+	if len(a) != len(b) || len(a) < 54 || !bytes.Equal(a[:54], b[:54]) {
+		return false
+	}
+	for i := 54; i < len(a); i++ {
+		if d := int(a[i]) - int(b[i]); d < -3 || d > 3 {
+			return false
+		}
+	}
+	return true
+}
+
+// Windows Installer stretches pictures of another size, and its dialogs
+// write black text over the right part.
+func TestInstallerPictures(t *testing.T) {
+	d, b := InstallerDialog(), InstallerBanner()
+	if d.Bounds().Dx() != 493 || d.Bounds().Dy() != 312 || b.Bounds().Dx() != 493 || b.Bounds().Dy() != 58 {
+		t.Fatalf("sizes: %v, %v", d.Bounds(), b.Bounds())
+	}
+	if c := d.NRGBAAt(82, 122); c != gold {
+		t.Errorf("the dialog's star is %v", c)
+	}
+	for _, p := range [][2]int{{165, 0}, {300, 150}, {492, 311}} {
+		if c := d.NRGBAAt(p[0], p[1]); c.R != 0xff || c.G != 0xff || c.B != 0xff {
+			t.Errorf("text area at %v is %v, want white", p, c)
+		}
+	}
+	bmp := BMP(b)
+	if string(bmp[:2]) != "BM" || len(bmp) != 54+1480*58 {
+		t.Errorf("banner is %d bytes, starts with %q", len(bmp), bmp[:2])
+	}
 }

@@ -3,6 +3,7 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.png binary
+*.bmp binary
 *.ico binary
 *.syso binary
 # An exact copy of another repo; never touch its bytes.

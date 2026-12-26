@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 (2026-12-26)
+
+- New: an MSI installer, `najm-0.2.2.msi`. It installs Najm for everyone on the PC, with a Start menu entry and Open with for `.md` and `.markdown`, updates an older version in place, uninstalls cleanly and works silently or through Group Policy. The portable zip stays.
+- New: without the Microsoft Edge WebView2 Runtime, Najm now says what is missing. Before, it ended without a word.
+- The installed Najm takes over from a portable copy: it removes that copy's own Open with entries for the current user, so files don't keep opening in the old one.
+- `register-open-with.ps1` changes nothing when Najm is already installed with the MSI.
+- CI installs, updates, uses and removes the MSI on a real Windows desktop, as a user, as SYSTEM and by clicking through it. Releases now carry the MSI and its checksum.
+
 ## 0.2.1 (2026-12-26)
 
 - Fixed: an opened file stayed hidden below the welcome screen, so Najm looked empty.

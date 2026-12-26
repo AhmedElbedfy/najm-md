@@ -1,5 +1,5 @@
 # Runs when Ahmed approves a release and its vX.Y.Z tag is pushed. Publishes
-# the exact zip that passed the Windows check, as a prerelease.
+# the exact MSI and zip that passed the Windows checks, as a prerelease.
 name: release
 on:
   push:
@@ -18,13 +18,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@v8
         with:
-          name: najm-windows
+          pattern: najm-*
+          merge-multiple: true
           path: dist
       - name: Tag matches the version, and the notes exist
         run: |
           grep -q "^const Version = \"${GITHUB_REF_NAME#v}\"$" internal/viewer/viewer.go
           test -s "release-notes/$GITHUB_REF_NAME.md"
-          cd dist && sha256sum -c ./*.sha256
+          cd dist && test -s "najm-${GITHUB_REF_NAME#v}.msi" && sha256sum -c ./*.sha256
       - name: Publish the prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,9 +34,9 @@ jobs:
           # Publishing on the website creates the tag and an empty release
           # together, so fill that one in. A pushed tag has no release yet.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/*.msi dist/*.zip dist/*.sha256 --clobber
             gh release edit "$GITHUB_REF_NAME" --prerelease --title "Najm $GITHUB_REF_NAME" --notes-file "$notes"
           else
-            gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
+            gh release create "$GITHUB_REF_NAME" dist/*.msi dist/*.zip dist/*.sha256 \
               --verify-tag --prerelease --title "Najm $GITHUB_REF_NAME" --notes-file "$notes"
           fi
