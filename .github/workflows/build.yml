@@ -12,7 +12,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version-file: go.mod
+          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
+          check-latest: true
       - name: majarra-core copy is unchanged
         shell: bash
         run: bash scripts/core-copy.sh
@@ -36,7 +37,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version-file: go.mod
+          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
+          check-latest: true
       - name: Build the zip
         shell: powershell
         run: scripts\package.ps1
