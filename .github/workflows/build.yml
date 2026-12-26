@@ -101,6 +101,11 @@ jobs:
         shell: powershell
         timeout-minutes: 15
         run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
+      - if: always()
+        shell: powershell
+        run: |
+          .github\print-shots.ps1 msi-check
+          Get-ChildItem msi-check\*.log | ForEach-Object { "LOG $($_.Name)"; Select-String -Path $_ -Pattern 'Return value 3|Error \d|RESTART MANAGER|MainEngineThread is returning|Note: 1: (1303|1603|1925)' | Select-Object -First 25 -ExpandProperty Line }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
