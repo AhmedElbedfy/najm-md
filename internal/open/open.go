@@ -46,20 +46,27 @@ var (
 	ErrBadLink     = errors.New("link not allowed")
 )
 
+// Heading is one contents-panel entry, with the field names the page reads.
+type Heading struct {
+	Level int    `json:"level"`
+	Text  string `json:"text"`
+	ID    string `json:"id"`
+}
+
 // Document is what the read view shows. It carries no file content other
 // than the rendered, sanitized HTML.
 type Document struct {
-	Path         string           `json:"path"`
-	Dir          string           `json:"dir"`
-	Name         string           `json:"name"`
-	Size         int64            `json:"size"`
-	Modified     time.Time        `json:"modified"`
-	Locked       bool             `json:"locked"`
-	HTML         string           `json:"html"`
-	Headings     []render.Heading `json:"headings"`
-	Title        string           `json:"title"`
-	RemoteImages int              `json:"remoteImages"`
-	RenderMS     float64          `json:"renderMs"`
+	Path         string    `json:"path"`
+	Dir          string    `json:"dir"`
+	Name         string    `json:"name"`
+	Size         int64     `json:"size"`
+	Modified     time.Time `json:"modified"`
+	Locked       bool      `json:"locked"`
+	HTML         string    `json:"html"`
+	Headings     []Heading `json:"headings"`
+	Title        string    `json:"title"`
+	RemoteImages int       `json:"remoteImages"`
+	RenderMS     float64   `json:"renderMs"`
 }
 
 // Kind returns the matching extension for name (".md", ".markdown" or
@@ -161,7 +168,7 @@ func (f *File) read(abs, base string) (*Document, error) {
 	doc := &Document{
 		Path: abs, Dir: filepath.Dir(abs), Name: base,
 		Size: info.Size(), Modified: info.ModTime().UTC(),
-		Headings: []render.Heading{},
+		Headings: make([]Heading, 0),
 	}
 	if kind == ".md.enc" {
 		if _, err := format.ParseHeader(data); err != nil {
@@ -184,8 +191,8 @@ func (f *File) read(abs, base string) (*Document, error) {
 	}
 	doc.RenderMS = float64(time.Since(start).Microseconds()) / 1000
 	doc.HTML = res.HTML
-	if res.Headings != nil {
-		doc.Headings = res.Headings
+	for _, h := range res.Headings {
+		doc.Headings = append(doc.Headings, Heading{Level: h.Level, Text: h.Text, ID: h.ID})
 	}
 	doc.RemoteImages = len(res.RemoteImages)
 	doc.Title = res.FrontMatter.Title

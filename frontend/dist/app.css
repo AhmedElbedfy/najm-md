@@ -1,5 +1,7 @@
 /* Najm window. Colours come from theme.css (majarra-core) as --mj-* vars. */
 *{box-sizing:border-box}
+/* The page hides screens with the hidden attribute; display rules below must not undo that. */
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:grid;grid-template-rows:auto 1fr auto;background:var(--mj-bg);color:var(--mj-ink);font:15px/1.6 var(--mj-ui-font);overflow:hidden}
 button{font:inherit;color:inherit}

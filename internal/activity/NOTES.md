@@ -1,6 +1,6 @@
 # activity
 
-Version: 0.2.0
+Version: 0.2.1
 Code-SHA256: 4ae68d7f4233844a70dc2148d2b2596a3552a99c0befb039f9c1cc3a20c8bd9b
 
 **What it does:** local activity log, one JSON line per event in `%APPDATA%\Najm\logs\activity-YYYY-MM.jsonl`. Events, paths and times; never file contents.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-26)
+
+- Fixed: an opened file stayed hidden below the welcome screen, so Najm looked empty.
+- Fixed: the contents panel stayed blank.
+
 ## 0.2.0 (2026-12-26)
 
 First real desktop build (read view).

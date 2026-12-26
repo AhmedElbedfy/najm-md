@@ -1,7 +1,7 @@
 # viewer
 
-Version: 0.2.0
-Code-SHA256: 1f58db887b9e01212390b0566ff47d9b84371dbe02df3bb310d060caa2a6a90c
+Version: 0.2.1
+Code-SHA256: c9f6cc2175a787d0e8ae534df9162a16421dca08e5de2f80b5348b7f0fff81ad
 
 **What it does:** keeps the open tabs (`Core`) and exposes the only methods the page can call (`API`). The page uses tab IDs, never paths.
 

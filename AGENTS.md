@@ -1,6 +1,6 @@
 # AGENTS.md: guide for any AI or person working on Najm
 
-Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, format, theme). Version 0.2.0.
+Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, format, theme). Version 0.2.1.
 
 ## Map
 

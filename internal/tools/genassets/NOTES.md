@@ -1,6 +1,6 @@
 # genassets
 
-Version: 0.2.0
+Version: 0.2.1
 Code-SHA256: 3b8cba85c2690bf3e0352c51979c07ebc1a702223b570530f54ae5f9c9725bb5
 
 **What it does:** writes generated assets: `frontend/dist/theme.css` and `themes.json` from majarra-core theme, and the icon (`build/appicon.png`, `build/windows/icon.ico`) drawn in code: gold star on a night-indigo rounded square.

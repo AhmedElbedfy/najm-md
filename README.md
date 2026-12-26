@@ -1,6 +1,6 @@
 # Najm
 
-**Najm** (نجم, "star") is a fast, offline Markdown viewer for Windows. Double-click any README and read it in a clean, safe read view. Version **0.2.0** (read view only; editing, a workspace and password lock come in later versions).
+**Najm** (نجم, "star") is a fast, offline Markdown viewer for Windows. Double-click any README and read it in a clean, safe read view. Version **0.2.1** (read view only; editing, a workspace and password lock come in later versions).
 
 Najm is the desktop half of a pair: **Majarra** is the team docs server. Both share [majarra-core](https://github.com/AhmedElbedfy/majarra-core) for rendering, safe file access, themes and the encrypted file format.
 

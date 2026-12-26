@@ -1,6 +1,6 @@
 # gensyso
 
-Version: 0.2.0
+Version: 0.2.1
 Code-SHA256: fe1ef16ba6221c5ae49ea97a816323a9e3bf9334e7fd7d60e0d63aaf2caae6c9
 
 **What it does:** writes `rsrc_windows_amd64.syso` and `rsrc_windows_arm64.syso` (icon, manifest, version info). Go links them into Windows builds automatically.
