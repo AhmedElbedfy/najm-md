@@ -24,3 +24,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false" # commenting would need write access
+
+  rehearse:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: najm-*
+          merge-multiple: true
+          path: dist
+      - run: |
+          GITHUB_REF_NAME=v0.2.2
+          grep -q "^const Version = \"${GITHUB_REF_NAME#v}\"$" internal/viewer/viewer.go
+          test -s "release-notes/$GITHUB_REF_NAME.md"
+          cd dist && test -s "najm-${GITHUB_REF_NAME#v}.msi" && sha256sum -c ./*.sha256
+          ls -l; echo dist/*.msi dist/*.zip dist/*.sha256; ls *.msi *.zip *.sha256
