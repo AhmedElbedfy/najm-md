@@ -48,7 +48,7 @@ CI (`.github/workflows/build.yml`) also builds the download zip and runs `script
 
 CI builds with the newest Go 1.26 patch, not the minimum in `go.mod`, and govulncheck fails the build on a known Go bug that Najm's code reaches. Build releases only in CI.
 
-**Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`. `release.yml` repeats the whole build and check, then publishes that zip as a prerelease.
+**Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`, or publish a prerelease with that new tag on GitHub's Releases page. `release.yml` repeats the whole build and check, then publishes that zip as a prerelease.
 
 The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to compile natively; CI builds it on Windows.
 
