@@ -1,7 +1,7 @@
 # scripts
 
 Version: 0.2.1
-Code-SHA256: 5ff615dcbbf94b7f55b23292daf2247b54cf3af735757d4407807708cbff849b
+Code-SHA256: c6ad53ec3bd7921ae9d8f14d36fcc705368f7a256760a53887affe275f6143fd
 
 **What it does:** repo checks and the Windows release build.
 

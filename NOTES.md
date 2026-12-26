@@ -1,7 +1,7 @@
 # najm-md (root)
 
 Version: 0.2.1
-Code-SHA256: d218885d3fd26a53724f5837964aea580fb3eca83947b8b34f2b0f37bf170eb4
+Code-SHA256: b347ef5cd027311989b205de61b48388ae9f3eabfcdae2f1e85146fe827117b6
 
 **What it does:** `main.go` wires Wails: app and window options, single instance, the drop event and launch arguments. It holds no logic worth testing; that lives in `internal/`.
 
@@ -11,4 +11,4 @@ Code-SHA256: d218885d3fd26a53724f5837964aea580fb3eca83947b8b34f2b0f37bf170eb4
 
 **How to change it:** keep window options locked down (permissions Deny, autofill off, context menu off, file drop on). Only `viewer.API` is bound to the page. Release builds need `-tags production`.
 
-**Gotchas:** Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at the copy in `third_party/majarra-core` until majarra-core is public.
+**Gotchas:** While a file is open, Najm holds its folder open (fsguard), so Windows refuses to rename or delete that folder until the tab closes. Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at the copy in `third_party/majarra-core` until majarra-core is public.

@@ -140,6 +140,10 @@ try {
     Check 'started with a file: welcome text is gone' { -not (Find $CT::Text 'Drop a Markdown file here') }
     Shot '1-started-with-file'
 
+    Check 'network: the browser engine has no TCP connection after start' {
+        $ids = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'").ProcessId
+        $ids.Count -gt 0 -and -not (Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.State -ne 'Bound' }) } 3
+
     # 2. A second launch while Najm runs.
     Start-Process $exe "`"$docs\sub\other.md`""
     Check 'second launch: its heading is visible' { Visible $CT::Text 'Other file' }
@@ -226,6 +230,8 @@ try {
     Check 'network: najm.exe has no TCP or UDP socket' {
         -not (Get-NetTCPConnection -OwningProcess $id -ErrorAction SilentlyContinue) -and -not (Get-NetUDPEndpoint -OwningProcess $id -ErrorAction SilentlyContinue) } 3
     $kids = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'").ProcessId
+    Check 'network: the browser engine has no TCP connection' {
+        -not (Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $kids -contains $_.OwningProcess -and $_.State -ne 'Bound' }) } 3
     foreach ($c in Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $kids -contains $_.OwningProcess }) {
         $results.Add("      WebView2 connection: $($c.State) $($c.RemoteAddress):$($c.RemotePort)") }
 

@@ -66,7 +66,7 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | Huge files freeze the app | Markdown limit 8 MiB, images 10 MiB, 64 tabs, 64 launch arguments. |
 | WebView2 features used by a page (camera, mic, location, notifications, clipboard read, autofill, password save) | All permissions set to Deny; autofill and password autosave off; Permissions-Policy header. |
 | DevTools or a developer web server in a release | `-tags production` turns both off (checked in the build). |
-| Background network from the browser engine | WebView2 started with `--disable-background-networking`, `--disable-component-update`, `--disable-domain-reliability`, `--disable-sync`, `--no-pings`. |
+| Background network from the browser engine | WebView2 started with `--disable-background-networking`, `--disable-component-update`, `--disable-domain-reliability`, `--disable-sync`, `--no-pings`, and no name resolution at all (`--host-resolver-rules`). The Windows check fails if it opens any TCP connection. |
 | Another program on the same login sends files to the running Najm | The single-instance message is encrypted with a per-user random key in `%APPDATA%\Najm\instance.key`. A program running as the same user could still send paths; Najm treats them like a double-click (read-only, Markdown only), so the worst case is an unwanted tab. |
 | Logs leak secrets | The activity log records events, paths and times, never file contents. It stays local, capped at 5 MiB a month. |
 | Elevation | The manifest asks for `asInvoker`; Najm never needs admin. Open with registration is per-user (HKCU). |

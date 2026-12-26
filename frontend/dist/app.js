@@ -1,6 +1,6 @@
 // Najm window script. Plain JavaScript, no build step, no third-party code.
 // The page never sends file paths to Go: it only knows tab IDs.
-import { Call, Events } from "/wails/runtime.js";
+import { Call, Events, Window } from "/wails/runtime.js";
 
 const SVC = "github.com/AhmedElbedfy/najm-md/internal/viewer.API.";
 const api = (method, ...args) => Call.ByName(SVC + method, ...args);
@@ -12,6 +12,12 @@ const el = (tag, cls, text) => {
   if (text != null) e.textContent = text;
   return e;
 };
+
+// The Windows title bar and taskbar don't follow document.title by themselves.
+function setTitle(text) {
+  document.title = text;
+  Window.SetTitle(text).catch(() => {});
+}
 
 const state = { tabs: new Map(), order: [], active: null, scroll: new Map() };
 
@@ -76,7 +82,7 @@ function showEmpty() {
   $("locked").hidden = true;
   $("toc").replaceChildren();
   $("status").replaceChildren();
-  document.title = "Najm";
+  setTitle("Najm");
   drawTabs();
 }
 
@@ -86,7 +92,7 @@ function show(id) {
   if (state.active && state.active !== id) state.scroll.set(state.active, $("page").scrollTop);
   state.active = id;
   drawTabs();
-  document.title = (t.title || t.name) + " \u2013 Najm";
+  setTitle((t.title || t.name) + " \u2013 Najm");
   $("empty").hidden = true;
   if (t.locked) {
     $("doc").hidden = true;

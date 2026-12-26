@@ -4,6 +4,8 @@
 
 - Fixed: an opened file stayed hidden below the welcome screen, so Najm looked empty.
 - Fixed: the contents panel stayed blank.
+- Fixed: the window title and the taskbar now show the open document's title.
+- The browser engine can no longer look up any address. It used to open an idle connection to port 80 on the same PC, without sending anything.
 - CI builds the download zip and checks it on a real Windows desktop: start, second launch, Open button, Open with, drag and drop, and a junction that leads outside the folder.
 - majarra-core v0.3.0 is now copied into `third_party/`, so the repo builds on its own.
 

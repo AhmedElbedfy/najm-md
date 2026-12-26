@@ -108,6 +108,10 @@ func main() {
 				"--disable-domain-reliability",
 				"--disable-sync",
 				"--no-pings",
+				// The page's own address (wails.localhost) is answered inside
+				// the app, but the engine still opened an idle connection to
+				// port 80 on this PC. No name resolves, so nothing connects.
+				"--host-resolver-rules=\"MAP * ~NOTFOUND\"",
 			},
 		},
 		OnShutdown: func() {

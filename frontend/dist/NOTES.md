@@ -1,7 +1,7 @@
 # frontend
 
 Version: 0.2.1
-Code-SHA256: e76c7e42722bb74fd49d092c1bd8922afef39a6410faab3a1270d6707eb31826
+Code-SHA256: b414761659a3654a290ac29129306cdaf8832d257aa822f1461eb17abcdb18a0
 
 **What it does:** the window's page. Plain HTML, CSS and JavaScript with no build step and no third-party code. Talks to Go only through `/wails/runtime.js` (`Call.ByName`, `Events.On`).
 

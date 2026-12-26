@@ -44,6 +44,7 @@ func setup(t *testing.T) (string, *Core, *API, *fakeHost) {
 	}
 	h := &fakeHost{}
 	c := New(h, log, time.Now())
+	t.Cleanup(c.CloseAll) // open tabs hold their folder, so Windows could not delete it
 	return dir, c, NewAPI(c), h
 }
 
