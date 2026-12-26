@@ -43,7 +43,7 @@ jobs:
       - name: Release build has no dev server
         shell: bash
         run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: najm-windows
           path: |
@@ -54,7 +54,7 @@ jobs:
         shell: powershell
         timeout-minutes: 10
         run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-check
