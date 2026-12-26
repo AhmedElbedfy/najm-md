@@ -1,0 +1,69 @@
+# AGENTS.md: guide for any AI or person working on Najm
+
+Najm is a Windows Markdown viewer: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, format, theme). Version 0.2.0.
+
+## Map
+
+| Path | What it is |
+|---|---|
+| `main.go` | Wails wiring only: window options, single instance, drop event, launch arguments. No logic worth testing. |
+| `internal/open/` | Loads one document through an fsguard rooted at its folder; images; link resolution. |
+| `internal/viewer/` | Open tabs (`Core`) and the only methods the page can call (`API`). |
+| `internal/activity/` | Local activity log (JSON lines in `%APPDATA%\Najm\logs`). |
+| `internal/shell/` | CSP and security headers, single-instance key, launch-argument parsing. |
+| `internal/nonet/` | Test that Najm's code makes no network connections and the page loads nothing remote. |
+| `internal/tools/genassets/` | Generates `frontend/dist/theme.css`, `themes.json`, `build/appicon.png`, `build/windows/icon.ico`. |
+| `internal/tools/gensyso/` | Generates `rsrc_windows_*.syso` (icon, manifest, version). |
+| `frontend/dist/` | The page: `index.html`, `app.js`, `app.css`, generated theme files, `icon.svg`. |
+| `build/windows/` | Manifest, icon, Open with register/unregister scripts. |
+| `scripts/notes.sh` | NOTES.md stamp check. |
+
+Each folder with code has a NOTES.md. Read it before changing that folder.
+
+## Rules
+
+1. **The page never sends paths.** Paths come only from Windows (arguments), a second launch, a drop or Najm's own Open dialog, on the Go side. The page works with tab IDs. Don't add an API method that takes a path or a directory.
+2. **Every file read goes through fsguard**, rooted at the document's folder. Images and linked documents can't leave that folder (no `..`, no symlinks or junctions outside, no absolute paths, no UNC, no ADS, no device names).
+3. **No network.** No HTTP clients, no listeners, no remote assets. `internal/nonet` enforces this; never weaken it. Web links go to the default browser only after the user confirms, and only http, https and mailto.
+4. **Rendered HTML is untrusted.** It comes from majarra-core render (sanitized). The page parses it with `DOMParser` (inert), rewrites images, then inserts it. Keep the CSP strict: no `unsafe-inline`, no `unsafe-eval`, no remote sources. The meta tag in `index.html` must match `shell.CSP` (tested).
+5. **Release builds use `-tags production`** (DevTools off, no dev server env var).
+6. **New dependencies need Ahmed's yes.** That includes npm packages. The page has no build step on purpose.
+7. **Docs with every change:** update the folder's NOTES.md, run `bash scripts/notes.sh stamp`, add a CHANGELOG line, bump the version in `internal/viewer/viewer.go`, `build/windows/najm.exe.manifest`, README and CHANGELOG together.
+8. **Examples** use documentation IPs (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) and made-up names.
+9. Never merge, tag, release, make the repo public or pick a license without Ahmed's explicit yes.
+
+## Test
+
+```bash
+go test -race ./internal/...          # works on Linux, macOS, Windows
+GOOS=windows CGO_ENABLED=0 go build -tags production -ldflags "-H windowsgui" .
+bash scripts/notes.sh check
+node --check frontend/dist/app.js     # syntax only
+```
+
+The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to compile natively; CI builds it on Windows.
+
+## Threat model
+
+**What Najm protects:** the user's PC and files from a hostile Markdown file (one downloaded from the internet, a repo or a share), and the user's privacy (no network, no telemetry).
+
+**Who can reach it:** only the local user. Najm listens on no port. Input is files the user opens and the message a second Najm launch sends to the first.
+
+| Risk | How it is handled |
+|---|---|
+| Script in a Markdown file (XSS) runs in the window and calls Go methods | majarra-core never passes raw HTML; output is sanitized by an allow-list. CSP `script-src 'self'` with no inline scripts. The page inserts HTML parsed inertly. Even if script ran, the API takes no paths and only reads files in already-open folders. |
+| File reads outside the document's folder through images or links (`../`, absolute paths, symlinks, junctions, UNC, ADS, device names) | fsguard (Go `os.Root` plus a name policy). Tested on Linux with symlinks; **junctions must be checked on Windows**. |
+| Dangerous link schemes (`file:`, `javascript:`, `ms-settings:`, custom protocols) | Only http, https and mailto, after a confirm dialog. Everything else is blocked and logged. |
+| The window navigates away (clicked link, dropped file, back key, `window.open`) | All link clicks are intercepted; Wails stops drop navigation; back/forward keys, F5 and browser shortcuts are blocked; `window.open` is disabled. Note: Wails v3 has no native navigation block, so this relies on the page script plus CSP. |
+| SVG or fake images carrying script | Only PNG/JPEG/GIF/WebP by extension **and** by content sniffing; returned as `data:` URLs. SVG is never loaded. |
+| Huge files freeze the app | Markdown limit 8 MiB, images 10 MiB, 64 tabs, 64 launch arguments. |
+| WebView2 features used by a page (camera, mic, location, notifications, clipboard read, autofill, password save) | All permissions set to Deny; autofill and password autosave off; Permissions-Policy header. |
+| DevTools or a developer web server in a release | `-tags production` turns both off (checked in the build). |
+| Background network from the browser engine | WebView2 started with `--disable-background-networking`, `--disable-component-update`, `--disable-domain-reliability`, `--disable-sync`, `--no-pings`. |
+| Another program on the same login sends files to the running Najm | The single-instance message is encrypted with a per-user random key in `%APPDATA%\Najm\instance.key`. A program running as the same user could still send paths; Najm treats them like a double-click (read-only, Markdown only), so the worst case is an unwanted tab. |
+| Logs leak secrets | The activity log records events, paths and times, never file contents. It stays local, capped at 5 MiB a month. |
+| Elevation | The manifest asks for `asInvoker`; Najm never needs admin. Open with registration is per-user (HKCU). |
+
+## Phase checklist (every PR)
+
+Go through the playbook's security section and list in the PR anything that doesn't apply, with the reason. For v0.2: server mode, accounts, TLS, CSRF, rate limits and syslog don't apply (no server, no network); secrets at rest don't apply yet (no secrets stored; the lock arrives in v0.4).

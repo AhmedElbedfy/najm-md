@@ -1,0 +1,159 @@
+// Najm is a fast, offline Markdown viewer for Windows. See README.md and
+// AGENTS.md.
+package main
+
+import (
+	"embed"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+
+	"github.com/AhmedElbedfy/najm-md/internal/activity"
+	"github.com/AhmedElbedfy/najm-md/internal/shell"
+	"github.com/AhmedElbedfy/najm-md/internal/viewer"
+)
+
+//go:embed all:frontend/dist
+var assets embed.FS
+
+//go:embed build/appicon.png
+var appIcon []byte
+
+// host connects the viewer to Wails.
+type host struct {
+	app *application.App
+	win *application.WebviewWindow
+}
+
+func (h *host) Emit(name string, data any) { h.app.Event.Emit(name, data) }
+func (h *host) OpenURL(u string) error     { return h.app.Browser.OpenURL(u) }
+func (h *host) Focus() {
+	if h.win != nil {
+		h.win.Restore()
+		h.win.Show()
+		h.win.Focus()
+	}
+}
+func (h *host) PickFiles() ([]string, error) {
+	return h.app.Dialog.OpenFile().
+		SetTitle("Open Markdown").
+		CanChooseFiles(true).
+		CanChooseDirectories(false).
+		AddFilter("Markdown (*.md, *.markdown, *.md.enc)", "*.md;*.markdown;*.md.enc").
+		AttachToWindow(h.win).
+		PromptForMultipleSelection()
+}
+
+func main() {
+	started := time.Now()
+
+	cfg, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal("no user config folder")
+	}
+	dataDir := filepath.Join(cfg, "Najm")
+
+	logDir, _ := activity.DefaultDir()
+	act, err := activity.New(logDir)
+	if err != nil {
+		act = nil // keep working without a log
+	}
+	key, err := shell.InstanceKey(dataDir)
+	if err != nil {
+		log.Fatal("could not create the single-instance key")
+	}
+
+	dist, err := fs.Sub(assets, "frontend/dist")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	core := viewer.New(nil, act, started)
+	h := &host{}
+
+	app := application.New(application.Options{
+		Name:        "Najm",
+		Description: "Fast, offline Markdown viewer",
+		Icon:        appIcon,
+		Services:    []application.Service{application.NewService(viewer.NewAPI(core))},
+		Assets: application.AssetOptions{
+			Handler:        application.BundledAssetFileServer(dist),
+			Middleware:     shell.Headers,
+			DisableLogging: true,
+		},
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID:      "io.github.ahmedelbedfy.najm",
+			EncryptionKey: key,
+			OnSecondInstanceLaunch: func(d application.SecondInstanceData) {
+				args := d.Args
+				if len(args) > 0 {
+					args = args[1:] // program name
+				}
+				core.OpenPaths(shell.LaunchPaths(args, d.WorkingDir), "second-launch")
+				h.Focus()
+			},
+		},
+		Windows: application.WindowsOptions{
+			// WebView2 profile kept with Najm's data, not next to the exe.
+			WebviewUserDataPath: filepath.Join(dataDir, "WebView2"),
+			// No background networking from the browser engine itself.
+			AdditionalBrowserArgs: []string{
+				"--disable-background-networking",
+				"--disable-component-update",
+				"--disable-domain-reliability",
+				"--disable-sync",
+				"--no-pings",
+			},
+		},
+		OnShutdown: func() {
+			core.CloseAll()
+			act.Add("quit", "", "")
+		},
+	})
+	h.app = app
+
+	deny := application.PermissionDeny
+	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:             "main",
+		Title:            "Najm",
+		Width:            1200,
+		Height:           820,
+		MinWidth:         480,
+		MinHeight:        360,
+		URL:              "/",
+		BackgroundColour: application.NewRGB(15, 13, 43),
+		EnableFileDrop:   true,
+		// DevTools stay off in release builds (built with -tags production).
+		DefaultContextMenuDisabled: true,
+		Permissions: map[application.PermissionType]application.Permission{
+			application.PermissionMicrophone:    deny,
+			application.PermissionCamera:        deny,
+			application.PermissionGeolocation:   deny,
+			application.PermissionNotifications: deny,
+			application.PermissionClipboardRead: deny,
+		},
+		Windows: application.WindowsWindow{
+			GeneralAutofillEnabled:  false,
+			PasswordAutosaveEnabled: false,
+		},
+	})
+	h.win = win
+	core.SetHost(h)
+
+	win.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
+		core.OpenPaths(e.Context().DroppedFiles(), "drop")
+	})
+
+	wd, _ := os.Getwd()
+	core.OpenPaths(shell.LaunchPaths(os.Args[1:], wd), "argument")
+
+	act.Add("start", "", "Najm "+viewer.Version)
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}

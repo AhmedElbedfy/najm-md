@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.2.0 (2026-12-26)
+
+First real desktop build (read view).
+
+- Wails v3.2.0 app with WebView2; one window with tabs; single instance (a second launch opens its files as tabs).
+- Opens `.md` and `.markdown` by argument, Open with, drag and drop and the Open dialog; recognises `.md.enc` as locked.
+- Read view via majarra-core render and sanitize: contents panel, Copy on code blocks, local pictures through fsguard, web picture placeholders, links to Markdown files in the same folder open as tabs, web links open in the browser after a confirm.
+- Hardening: strict CSP (header and meta), Permissions-Policy, all WebView2 permissions denied, autofill and password save off, default context menu off, DevTools off in production builds, browser engine background networking off, navigation keys blocked.
+- Local activity log in `%APPDATA%\Najm\logs`.
+- Five themes with light, dark and auto.
+- Open with registration scripts (per user, no admin).
+- Tests for loading, paths, images, links, symlink escape, tabs, launch arguments, CSP, the instance key and a no-network check.

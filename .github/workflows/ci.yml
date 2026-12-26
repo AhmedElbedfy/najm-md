@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # The Wails main package needs WebView2, so build and test on Windows.
+    runs-on: windows-latest
+    steps:
+      # Pin each action to a full commit SHA before the repo goes public.
+      - uses: actions/checkout@v4
+        with:
+          path: najm-md
+      # majarra-core is used through a local replace until it is published.
+      - uses: actions/checkout@v4
+        with:
+          repository: AhmedElbedfy/majarra-core
+          path: majarra-core/majarra-core
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: najm-md/go.mod
+      - name: Vet
+        working-directory: najm-md
+        run: go vet -tags production ./...
+      - name: Tests (includes the no-network check)
+        working-directory: najm-md
+        run: go test -race -count=1 ./...
+      - name: Build najm.exe
+        working-directory: najm-md
+        run: go build -tags production -trimpath -ldflags "-s -w -H windowsgui" -o najm.exe .
+      - name: Release build has no dev server
+        working-directory: najm-md
+        shell: bash
+        run: "! grep -q FRONTEND_DEVSERVER_URL najm.exe"
+      - name: NOTES stamps
+        working-directory: najm-md
+        shell: bash
+        run: bash scripts/notes.sh check
+      - name: govulncheck
+        working-directory: najm-md
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

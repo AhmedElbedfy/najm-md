@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-mj-theme="night" data-mj-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Najm</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-file-drop-target>
+<header class="bar">
+  <div class="brand" title="Najm"><img src="icon.svg" alt="" width="22" height="22"><span>Najm</span></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Open files"></nav>
+  <div class="tools">
+    <button id="btn-open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
+    <button id="btn-toc" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
+    <button id="btn-theme" class="btn ghost" title="Theme" aria-haspopup="dialog">Theme</button>
+    <button id="btn-help" class="btn ghost" title="How Najm works (F1)">?</button>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <aside class="toc" id="toc" aria-label="Contents"></aside>
+  <section class="page" id="page" tabindex="-1">
+    <div class="empty" id="empty">
+      <img src="icon.svg" alt="" width="72" height="72">
+      <h1>Drop a Markdown file here</h1>
+      <p>Or press <kbd>Ctrl</kbd>+<kbd>O</kbd>. In Windows, right-click a <code>.md</code> file and choose <b>Open with</b> &gt; <b>Najm</b>.</p>
+      <p class="muted">Najm reads files on this PC only. It never connects to the internet.</p>
+    </div>
+    <article class="doc mj-doc" id="doc" hidden></article>
+    <div class="locked" id="locked" hidden>
+      <div class="lock-card">
+        <div class="lock-icon" aria-hidden="true">&#128274;</div>
+        <h2>This file is locked</h2>
+        <p>It is a Najm/Majarra encrypted file. Unlocking with a password arrives in Najm v0.4.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="status" id="status" aria-live="polite"></footer>
+
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+
+<dialog id="dlg-link" class="dlg">
+  <form method="dialog">
+    <h2>Open this link in your browser?</h2>
+    <p class="mono" id="link-url"></p>
+    <p class="muted">Najm doesn't open web pages itself. Your default browser will.</p>
+    <div class="row"><button value="cancel" class="btn ghost" autofocus>Cancel</button><button value="open" class="btn">Open in browser</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-theme" class="dlg">
+  <form method="dialog">
+    <h2>Theme</h2>
+    <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
+    <div class="modes" role="radiogroup" aria-label="Light or dark">
+      <label><input type="radio" name="mode" value="auto"> Auto</label>
+      <label><input type="radio" name="mode" value="light"> Light</label>
+      <label><input type="radio" name="mode" value="dark"> Dark</label>
+    </div>
+    <div class="row"><button value="close" class="btn">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-help" class="dlg wide">
+  <form method="dialog">
+    <h2>How Najm works</h2>
+    <ul class="how">
+      <li><b>Reads only what you open.</b> A file opens when you double-click it, use Open with, drop it on the window or pick it in Open. Najm opens .md, .markdown and .md.enc files only.</li>
+      <li><b>Stays in the file's folder.</b> Pictures and links to other Markdown files load only from the same folder or its subfolders. Shortcuts, symlinks and junctions that lead outside are refused.</li>
+      <li><b>No internet.</b> Najm makes no network connections. Web pictures show as a placeholder. Web links open in your browser only after you confirm.</li>
+      <li><b>Safe display.</b> HTML inside a Markdown file is never run. Scripts, forms and frames are removed before anything is shown.</li>
+      <li><b>Local activity log.</b> Najm notes what it opened and refused, with file paths and times, never file contents. It stays on this PC in <span class="mono" id="help-logdir"></span>.</li>
+      <li><b>One window.</b> Opening another file while Najm runs adds a tab to the same window.</li>
+    </ul>
+    <p class="muted" id="help-facts"></p>
+    <div class="row"><button value="close" class="btn">Close</button></div>
+  </form>
+</dialog>
+</body>
+</html>
