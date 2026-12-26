@@ -54,6 +54,9 @@ jobs:
         shell: powershell
         timeout-minutes: 10
         run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
+      - if: always()
+        shell: powershell
+        run: .github\print-shots.ps1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
