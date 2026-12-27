@@ -96,7 +96,7 @@ try {
     Check 'the text is back' { Visible $CT::Text 'typed before the crash' }
     Keys '^s'; Check 'it asks again after a restart' { Visible $CT::Text 'Save changes to this file?' }
     Press 'Save'
-    Check 'and saves' { (Text $doc) -like '*typed before the crash' }
+    Check 'and saves' { (Text $doc) -like '*typed before the crash' -and (Title) -notlike "$([char]0x25CF)*" } # the dot: not saved yet
 
     # 6. Closing the window with unsaved text.
     Keys '^{END}'; Keys ' last words'
@@ -156,6 +156,7 @@ try {
     Edit; Keys '^{END}'; Keys 'after the rename'; Keys '^s'
     Check 'the open file saves in its new place' { (Text "$ws\Network team\vpn.md") -like '*after the rename' }
     Keys '{ESC}'
+    Check 'Esc leaves the editor' { -not (Visible $CT::Edit 'Editor') } # it takes the focus with it
     RowKey 'README.md' '{F2}' 'Rename README.md'
     Check 'rename dialog for a file' { Visible $CT::Text 'Rename README.md' } # typing before it is open goes nowhere
     Keys 'Readme{ENTER}'
