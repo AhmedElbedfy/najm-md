@@ -58,6 +58,8 @@ for f in app edit side lock base; do node --check frontend/dist/$f.js; done   # 
 
 CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving and the workspace, and `scripts/lock-check.ps1` for locking. A test that fills a real disk runs when `NAJM_SMALL_DISK` names a small one. When you change how files open or save, add a check there. It then builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request.
 
+Tests must not provoke a nil access and recover from it: on some Intel server processors Go 1.26 on Windows ends the whole program there ("exception dispatched below goroutine stack bottom"), whatever the code. Give the code something that returns an error instead.
+
 CI builds with the newest Go 1.26 patch, not the minimum in `go.mod`, and govulncheck fails the build on a known Go bug that Najm's code reaches. Build releases only in CI.
 
 **Release:** add `release-notes/vX.Y.Z.md`, get CI green on `main`, get Ahmed's yes, then push the tag `vX.Y.Z`, or publish a prerelease with that new tag on GitHub's Releases page. `release.yml` repeats the whole build and check, then publishes that zip and MSI as a prerelease.

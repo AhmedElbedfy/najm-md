@@ -55,6 +55,8 @@ function Check([string]$name, [scriptblock]$test, [int]$seconds = 20) {
     } until ($ok -or (Get-Date) -gt $until)
     $line = if ($ok) { "PASS  $name" } else { $script:failed++; "FAIL  $name$why" }
     $results.Add($line); Write-Host $line
+    # After a few failures the rest only waits for things that can't come.
+    if (-not $ok -and $script:failed -ge 5) { throw 'too many checks failed, so the rest was not tried' }
 }
 function Shot([string]$name) {
     Start-Sleep -Milliseconds 700
@@ -107,6 +109,13 @@ function Text([string]$path) { [IO.File]::ReadAllText($path, $utf8) }
 function Keys([string]$k) { [Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 150 }
 function Press([string]$label) { Check "button: $label" { Visible $CT::Button $label } 15; Click (Find $CT::Button $label); Start-Sleep -Milliseconds 300 } # not $name: a check runs in Check's scope
 function Edit { Keys '^e'; Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15; Start-Sleep -Milliseconds 400 }
+# Clicks into a field, like a person. SetFocus of UI Automation lets the browser
+# engine take the front for a moment, and now and then it swallows a key.
+function Focus([string]$label) {
+    Check "field: $label" { Visible $CT::Edit $label } 15
+    Click (Find $CT::Edit $label)
+    Check "in it: $label" { (Find $CT::Edit $label).Current.HasKeyboardFocus } 5
+}
 # Files that hold a word readable, in the folder with the documents and in
 # everything Najm and its browser engine keep. Looks for UTF-8 and UTF-16.
 # The engine keeps a few files to itself while it runs; those are read once

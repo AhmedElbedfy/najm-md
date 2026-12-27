@@ -24,6 +24,8 @@ export function setup(h) {
   for (const id of ["setup-suggested", "setup-suggested-2"]) $(id).addEventListener("click", suggested);
   for (const id of ["setup-pick", "setup-pick-2"]) $(id).addEventListener("click", pick);
   $("tree").addEventListener("keydown", treeKeys);
+  // However a row got the focus (a screen reader too), a redraw keeps it there.
+  $("tree").addEventListener("focusin", (e) => { current = e.target.closest(".node")?.dataset.id ?? current; });
   document.addEventListener("click", closeMenu);
 }
 let timer;

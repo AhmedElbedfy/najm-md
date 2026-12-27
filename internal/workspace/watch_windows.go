@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"runtime"
 	"time"
 	"unsafe"
 
@@ -54,20 +55,29 @@ func watchTree(dir string, stop <-chan struct{}, hint chan<- struct{}) bool {
 
 	const mask = windows.FILE_NOTIFY_CHANGE_FILE_NAME | windows.FILE_NOTIFY_CHANGE_DIR_NAME |
 		windows.FILE_NOTIFY_CHANGE_SIZE | windows.FILE_NOTIFY_CHANGE_LAST_WRITE
-	// ReadDirectoryChangesW needs DWORD alignment; 64 KB is the most a share takes.
-	buf := make([]uint32, 16<<10)
+	// Windows writes to both while this goroutine waits, so they must stay
+	// where they are: pinned, which also keeps them off the stack. Go moves
+	// stacks, and Windows would go on writing to the old place.
+	req := &struct {
+		ov  windows.Overlapped
+		buf [16 << 10]uint32 // DWORD aligned; 64 KB is the most a share takes
+	}{}
+	var pin runtime.Pinner
+	pin.Pin(req)
+	defer pin.Unpin()
+	ov := &req.ov
 	for {
-		ov := &windows.Overlapped{HEvent: done}
+		*ov = windows.Overlapped{HEvent: done}
 		if err := windows.ResetEvent(done); err != nil {
 			return false
 		}
-		if err := windows.ReadDirectoryChanges(h, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf)*4), true, mask, nil, ov, 0); err != nil {
+		if err := windows.ReadDirectoryChanges(h, (*byte)(unsafe.Pointer(&req.buf[0])), uint32(len(req.buf)*4), true, mask, nil, ov, 0); err != nil {
 			return false
 		}
 		which, err := windows.WaitForMultipleObjects([]windows.Handle{quit, done}, false, windows.INFINITE)
 		var n uint32
 		if err != nil || which == windows.WAIT_OBJECT_0 {
-			// Windows may still write to buf until the request is over.
+			// Windows may still write to req until the request is over.
 			_ = windows.CancelIoEx(h, ov)
 			_ = windows.GetOverlappedResult(h, ov, &n, true)
 			return err == nil

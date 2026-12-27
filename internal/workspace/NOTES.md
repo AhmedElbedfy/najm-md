@@ -1,7 +1,7 @@
 # workspace
 
 Version: 0.4.0
-Code-SHA256: 336d165620312aa0d801ef7585a5ef490adc40917e7f4d65868ddd2308c0bfd0
+Code-SHA256: 860cc0d0ab7cb4d70373ee1f27d1ed0d40f06a15af857d997aa08b1cdc84136e
 
 **What it does:** the folder the user picked: its tree, new files from templates, rename, move, delete, restore, and noticing changes made by other programs.
 
@@ -11,4 +11,4 @@ Code-SHA256: 336d165620312aa0d801ef7585a5ef490adc40917e7f4d65868ddd2308c0bfd0
 
 **How to change it:** the page sends IDs (an HMAC of the relative path) and single names. Never add a method that takes a path. Nothing here may replace an existing file. Names Windows reports are only a hint to list the folder again; don't use them as paths.
 
-**Gotchas:** open documents of the workspace read through one shared root, so no tab holds a subfolder open and Windows can rename it. Junctions, symlinks, hidden names and other file types are not in the tree. A folder is deleted only when it is really empty, hidden files included. Files that OneDrive keeps online are found by name only, because reading them would download them. A network share that can't report changes is listed every 10 s.
+**Gotchas:** open documents of the workspace read through one shared root, so no tab holds a subfolder open and Windows can rename it. Junctions, symlinks, hidden names and other file types are not in the tree. A folder is deleted only when it is really empty, hidden files included. Files that OneDrive keeps online are found by name only, because reading them would download them. In `watch_windows.go` the memory Windows writes to while Najm waits is pinned; Go could move it otherwise. A network share that can't report changes is listed every 10 s.
