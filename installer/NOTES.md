@@ -15,7 +15,7 @@ Code-SHA256: ddd80436a3620d957072e405a429510b43e2fc6989dc848955fe3c1dad35bcab
 | `dialog.bmp`, `banner.bmp` | Pictures in the installer's windows, drawn by `internal/tools/genassets` |
 | `check.ps1` | CI only: installs, updates, uses and removes the MSI on a real Windows desktop |
 
-**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `windows` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, downloads the last published MSI for a real update (with readable history and unsaved text from that version, which must be gone after locking), and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
+**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `package` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, downloads the last published MSI for a real update (with readable history and unsaved text from that version, which must be gone after locking), and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
 
 ## What it installs
 

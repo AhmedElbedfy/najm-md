@@ -148,7 +148,9 @@ try {
     Edit; Keys '^{END}'; Keys 'after the rename'; Keys '^s'
     Check 'the open file saves in its new place' { (Text "$ws\Network team\vpn.md") -like '*after the rename' }
     Keys '{ESC}'
-    (Row 'README.md').SetFocus(); Keys '{F2}'; Keys 'Readme{ENTER}'
+    (Row 'README.md').SetFocus(); Keys '{F2}'
+    Check 'rename dialog for a file' { Visible $CT::Text 'Rename README.md' } # typing before it is open goes nowhere
+    Keys 'Readme{ENTER}'
     Check 'only the case of a name can change' { @(Get-ChildItem -LiteralPath $ws -Filter 'readme.md').Name -ccontains 'Readme.md' }
     (Row 'Switch list.md').SetFocus(); Keys '{DELETE}'
     Check 'delete asks' { Visible $CT::Text 'Delete Switch list.md?' }

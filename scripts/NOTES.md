@@ -1,14 +1,15 @@
 # scripts
 
 Version: 0.4.0
-Code-SHA256: 8019a9798d9e302df2f7314b6f0826940327e096b61a79c71df7844e8c1b7a5c
+Code-SHA256: 9cf51ec1dd3b0a0d9129a300ff7520ff815a1e311fd1621defdd6057ef3a474e
 
 **What it does:** repo checks and the Windows release build.
 
 **Files:**
+- `already-passed.sh`: says if a merge holds exactly the files its pull request was tested with, so `ci.yml` needn't repeat the desktop checks. Anything unclear is a "no", and they run.
 - `notes.sh`: NOTES.md stamp check (`check`) and update (`stamp`).
 - `core-copy.sh`: fails if `third_party/majarra-core` differs from its original commit.
-- `package.ps1`: builds `najm.exe` and packs `dist\najm-<version>-windows.zip` with its `.sha256`.
+- `package.ps1`: on Linux or Windows, builds `najm.exe` and packs `dist\najm-<version>-windows.zip` with its `.sha256`.
 - `desktop.ps1`: helpers for the desktop checks (this folder's and `installer/check.ps1`): UI Automation, screenshots, `Check`, results. Dot-source it from a script with an `$Out` parameter.
 - `edit-check.ps1`: edits, saves and organizes files on a Windows desktop with keyboard and mouse, and checks the files on disk.
 - `lock-check.ps1`: locks and unlocks files on a Windows desktop, waits for the idle lock, locks Windows itself, and looks for readable copies in every file Najm and the browser engine keep.
@@ -18,4 +19,4 @@ Code-SHA256: 8019a9798d9e302df2f7314b6f0826940327e096b61a79c71df7844e8c1b7a5c
 
 **How to change it:** add a `Check 'name' { condition }` line for each new way a user opens or sees something. A condition is retried until it is true or the time is up. Use `Visible`, not `Find`, for anything the user must see without scrolling: v0.2.0 had the document in the window but below the fold.
 
-**Gotchas:** `windows-check.ps1`, `edit-check.ps1` and `lock-check.ps1` need Windows PowerShell 5.1 (UI Automation) and a throwaway machine: they write to HKCU and `%APPDATA%\Najm`. Keep every `.ps1` file ASCII, because PowerShell 5.1 misreads UTF-8 without a BOM.
+**Gotchas:** wait for a dialog with a `Check` before typing into it, or the check fails now and then on a slow machine. `windows-check.ps1`, `edit-check.ps1` and `lock-check.ps1` need Windows PowerShell 5.1 (UI Automation) and a throwaway machine: they write to HKCU and `%APPDATA%\Najm`. Keep every `.ps1` file ASCII, because PowerShell 5.1 misreads UTF-8 without a BOM.
