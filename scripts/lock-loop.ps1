@@ -34,6 +34,22 @@ $enc = "$doc.enc"
 Put $doc "# Branch 12 $secret`r`n`r`nWAN 198.51.100.7`r`n"
 
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class Fg { [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int p); public static int Pid() { int p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return p; } }'
+Add-Type -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Diagnostics; using System.Runtime.InteropServices; using System.Text; using System.Threading;
+public static class Watch {
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int p);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder b, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder b, int n);
+  public static List<string> Seen = new List<string>();
+  public static void Start() { var t = new Thread(Run); t.IsBackground = true; t.Priority = ThreadPriority.Highest; t.Start(); }
+  static void Run() { var last = new IntPtr(-1); while (true) { var h = GetForegroundWindow(); if (h != last) { last = h; int p; GetWindowThreadProcessId(h, out p); string n = "?";
+      try { n = Process.GetProcessById(p).ProcessName; } catch { } var c = new StringBuilder(200); GetClassName(h, c, 200); var w = new StringBuilder(200); GetWindowText(h, w, 200);
+      lock (Seen) Seen.Add(DateTime.UtcNow.ToString("HH:mm:ss.fff") + " " + n + " [" + c + "] " + w); } Thread.Sleep(1); } }
+}
+'@
+[Watch]::Start()
+function Keys([string]$k) { $a = [DateTime]::UtcNow.ToString('HH:mm:ss.fff'); [Windows.Forms.SendKeys]::SendWait($k); $results.Add("      diag keys $a to $([DateTime]::UtcNow.ToString('HH:mm:ss.fff')) $($k.Length)"); Start-Sleep -Milliseconds 150 }
 function Where1 { $f = $AE::FocusedElement; "front=$((Get-Process -Id ([Fg]::Pid())).ProcessName) focus=$($f.Current.ControlType.ProgrammaticName -replace 'ControlType.'):$($f.Current.Name)" }
 function Len([string]$label) { $e = Find $CT::Edit $label; $p = $null; if ($e -and $e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$p)) { $p.Current.Value.Length } else { 'none' } }
 function Focus([string]$label) {
@@ -107,6 +123,7 @@ try {
     $failed++; $results.Add("FAIL  the check itself stopped: $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)")
     Shot '99-stopped-here'
 } finally {
+    foreach ($x in [Watch]::Seen) { $results.Add("      diag front $x") }
     if ($failed) { foreach ($e in Log) { $results.Add("      log: $($e.time) $($e.event) $($e.detail)") } }
     Copy-Item "$data\logs\*.jsonl" $Out -ErrorAction SilentlyContinue
     $results.Add($(if ($failed) { "$failed check(s) failed" } else { 'All checks passed' }))
