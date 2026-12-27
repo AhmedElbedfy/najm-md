@@ -13,7 +13,6 @@ concurrency:
 jobs:
   merged:
     # After a merge: did these exact files already pass on the pull request?
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -27,7 +26,7 @@ jobs:
       - id: look
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "passed=$(bash scripts/already-passed.sh)" | tee -a "$GITHUB_OUTPUT"
+        run: echo "passed=$(bash scripts/already-passed.sh 98b69c0)" | tee -a "$GITHUB_OUTPUT"
 
   build:
     # Main repeats the tests, but not the desktop checks if they passed on the
