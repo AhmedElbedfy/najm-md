@@ -1,7 +1,7 @@
 # installer
 
 Version: 0.4.0
-Code-SHA256: 0d2d7f80072cecc6ba6524d1f8209350cdfe869a60fd718d5513ec392e943b93
+Code-SHA256: ddd80436a3620d957072e405a429510b43e2fc6989dc848955fe3c1dad35bcab
 
 **What it does:** the Windows installer, `najm-X.Y.Z.msi`, built with WiX Toolset 5 like Fanar's. One MSI for everyone on the PC (per machine, needs an administrator). It holds the same `najm.exe` as the portable zip.
 

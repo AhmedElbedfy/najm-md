@@ -130,7 +130,7 @@ try {
     Put $plain "# Branch 30 $word`r`n`r`nWAN 203.0.113.9`r`n"
     [Win]::OpenAs($plain, 'Najm.Markdown')
     Check 'it opens a second file' { Visible $CT::Text "Branch 30 $word" }
-    Edit; Keys '^{END}'; Keys 'saved once'; Keys '^s'
+    Edit; Keys '^{END}'; Keys 'saved once'; Keys '^s'; Press 'Save'
     Check 'it saves, with the earlier version readable in history' { (Text $plain) -like '*saved once' -and (Readable $word).Count -ge 2 }
     Keys '^{END}'; Keys ' not saved'; Start-Sleep 2
     $key = Hash "$data\instance.key"
@@ -145,7 +145,7 @@ try {
     [Win]::OpenAs($plain, 'Najm.Markdown')
     Press 'Continue with it'
     Check 'unsaved text from the published version is back' { Find $CT::Text 'saved once not saved' }
-    Keys '^s'
+    Keys '^s'; Press 'Save'
     Check 'and saved' { (Text $plain) -like '*saved once not saved' }
     Press "Lock$([char]0x2026)"
     Keys 'made-up sentence for tests{TAB}'; (Find $CT::Edit 'The same password again').SetFocus(); Keys 'made-up sentence for tests{ENTER}'

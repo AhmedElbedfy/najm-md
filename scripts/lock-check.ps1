@@ -129,7 +129,8 @@ try {
     Unlock $pw
     Press 'Continue with it'
     Check 'and it is back' { Find $CT::Text "idle words $secret lastkey beforecrash" }
-    Keys '^s'; Start-Sleep 1; Keys '{ESC}'
+    Keys '^s'; Press 'Save' # asked once per start
+    Check 'and saved' { -not (Test-Path "$data\drafts\*.json") }
 
     # 7. Another password, then the damaged file, then no password.
     Press 'Password'
