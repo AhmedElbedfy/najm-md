@@ -5,9 +5,38 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  # A newer push to a pull request or a check/ branch stops the older run.
+  # Runs on main are never stopped.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 jobs:
+  merged:
+    # After a merge: did these exact files already pass on the pull request?
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # looks up the pull request's run
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "passed=$(bash scripts/already-passed.sh)" | tee -a "$GITHUB_OUTPUT"
+
   build:
+    # Main repeats the tests, but not the desktop checks if they passed on the
+    # same files. Any other answer, or none, runs everything.
+    needs: merged
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/build.yml
+    with:
+      desktop: ${{ needs.merged.outputs.passed != 'yes' }}
 
   secrets:
     # The very first push to a repo fails here: gitleaks can't diff the root
