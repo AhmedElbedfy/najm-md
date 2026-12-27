@@ -35,6 +35,7 @@ var (
 	ErrTooLarge  = errors.New("fsguard: file is too large")
 	ErrChanged   = errors.New("fsguard: file changed on disk since it was read")
 	ErrOutside   = errors.New("fsguard: path leaves the folder")
+	ErrExists    = errors.New("fsguard: a file or folder with this name already exists")
 	errEmptyName = fmt.Errorf("%w: empty", ErrBadName)
 )
 
@@ -101,7 +102,7 @@ func cleanName(name string, allowHidden bool) (string, error) {
 			continue
 		}
 		if c == ".." {
-			return "", fmt.Errorf("%w: ..", ErrBadName)
+			return "", fmt.Errorf("%w: parent folder", ErrBadName)
 		}
 		if err := checkComponent(c, allowHidden); err != nil {
 			return "", err
@@ -188,7 +189,7 @@ func (g *Guard) ReadFile(name string) ([]byte, fs.FileInfo, error) {
 	if err != nil {
 		return nil, nil, wrap(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	st, err := f.Stat()
 	if err != nil {
 		return nil, nil, err
@@ -252,11 +253,11 @@ func (g *Guard) WriteFileAtomic(name string, data []byte, perm fs.FileMode, expe
 		}
 	}()
 	if _, err := f.Write(data); err != nil {
-		f.Close()
+		_ = f.Close()
 		return err
 	}
 	if err := f.Sync(); err != nil {
-		f.Close()
+		_ = f.Close()
 		return err
 	}
 	if err := f.Close(); err != nil {
@@ -335,7 +336,8 @@ func (g *Guard) MkdirAll(name string) error {
 }
 
 // Rename moves a file or folder inside the guard's folder. It refuses to
-// replace an existing target.
+// replace an existing target (ErrExists). Changing only the case of a name
+// works on Windows too, where the old and the new name are the same file.
 func (g *Guard) Rename(from, to string) error {
 	f, err := g.Clean(from)
 	if err != nil {
@@ -345,13 +347,21 @@ func (g *Guard) Rename(from, to string) error {
 	if err != nil {
 		return err
 	}
-	if st, err := g.root.Lstat(f); err == nil && !st.IsDir() {
+	src, err := g.root.Lstat(f)
+	if err != nil {
+		return wrap(err)
+	}
+	if !src.IsDir() {
 		if err := g.checkExt(t); err != nil {
 			return err
 		}
 	}
-	if _, err := g.root.Lstat(t); err == nil {
-		return fmt.Errorf("fsguard: %s already exists", t)
+	if dst, err := g.root.Lstat(t); err == nil {
+		// Two names for one file are fine only when they differ by case:
+		// a hard link also is the same file, and must not be lost.
+		if f == t || !strings.EqualFold(f, t) || !os.SameFile(src, dst) {
+			return fmt.Errorf("%w: %s", ErrExists, path.Base(t))
+		}
 	}
 	return wrap(g.root.Rename(f, t))
 }

@@ -1,16 +1,19 @@
 # Najm
 
-**Najm** (نجم, "star") is a fast, offline Markdown viewer for Windows. Double-click any README and read it in a clean, safe read view. Version **0.2.2** (read view only; editing, a workspace and password lock come in later versions).
+**Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, and keep your own notes in one workspace folder. Version **0.3.0** (the password lock comes in v0.4).
 
 Najm is the desktop half of a pair: **Majarra** is the team docs server. Both share [majarra-core](https://github.com/AhmedElbedfy/majarra-core) for rendering, safe file access, themes and the encrypted file format.
 
-## What it does (v0.2)
+## What it does (v0.3)
 
 - Opens `.md` and `.markdown` files by double-click, **Open with**, drag and drop, the Open button (Ctrl+O) or the command line.
 - One window: opening another file while Najm runs adds a tab.
 - Read view with a contents panel, code blocks with a Copy button, tables, task lists, footnotes and right-to-left text (Arabic).
 - Pictures from the file's own folder (PNG, JPEG, GIF, WebP). Web pictures are never downloaded; they show as a placeholder.
-- Links to other Markdown files in the same folder open in a new tab. Web links open in your browser after you confirm.
+- An editor with a live preview, safe saves, a comparison when the file changed on disk, and a warning before a password or key is saved as text.
+- Text you didn't save comes back after a crash or an update.
+- A workspace: your folder as a tree, with search, favorites, recent files, templates, 30 days of history and a trash.
+- Links to other Markdown files near this one open in a new tab. In the workspace that includes `../README.md`. Web links open in your browser after you confirm.
 - `.md.enc` files (Najm/Majarra locked files) are recognised and shown as locked. Unlocking arrives in v0.4.
 - Five themes (Night, Leaf, Bloom, Sprout, Ocean), each light, dark or auto.
 - No internet, no telemetry, no account.
@@ -28,7 +31,7 @@ Najm is the desktop half of a pair: **Majarra** is the team docs server. Both sh
 Both hold the same `najm.exe`. Najm isn't signed yet, so Windows SmartScreen may warn you the first time. To check a download, compare this with its `.sha256` file:
 
 ```powershell
-Get-FileHash .\najm-0.2.2.msi -Algorithm SHA256
+Get-FileHash .\najm-0.3.0.msi -Algorithm SHA256
 ```
 
 **WebView2:** Najm needs the Microsoft Edge WebView2 Runtime. Windows 11 and up-to-date Windows 10 have it. Without it, Najm tells you so when it starts. Neither Najm nor its installer downloads it for you.
@@ -39,21 +42,21 @@ Double-click the MSI, or run this in a terminal opened as administrator:
 
 ```powershell
 # Install, or update an older version. /qn shows no window.
-msiexec /i najm-0.2.2.msi /qn /l*v "$env:TEMP\najm-install.log"
+msiexec /i najm-0.3.0.msi /qn /l*v "$env:TEMP\najm-install.log"
 
 # Uninstall
-msiexec /x najm-0.2.2.msi /qn
+msiexec /x najm-0.3.0.msi /qn
 ```
 
 You can also uninstall it in **Settings > Apps**.
 
 - **Exit codes:** 0 is done, 3010 is done but a restart finishes it, 1603 is failed or refused (for example, a newer Najm is already there). It never restarts the PC by itself.
-- **A silent update or uninstall closes Najm** if it is open.
+- **A silent update or uninstall closes Najm** if it is open. Text you hadn't saved is offered again at the next start.
 - **Coming from the portable copy?** Just install the MSI. It replaces the script's Open with entries, and you can delete the old folder.
 
 ### Company PCs (Group Policy)
 
-1. Put the MSI on a share that **Domain Computers** can read, for example `\\server.example\software\najm-0.2.2.msi`.
+1. Put the MSI on a share that **Domain Computers** can read, for example `\\server.example\software\najm-0.3.0.msi`.
 2. In a GPO linked to the PCs: **Computer Configuration > Policies > Software Settings > Software installation > New > Package**. Pick the MSI by that network path, then **Assigned**.
 3. Najm installs when each PC next starts (some PCs need a second restart). To update, add the newer MSI to the same GPO; it replaces the older one. To remove, use **All Tasks > Remove** on the package.
 
@@ -78,12 +81,20 @@ Right-click a `.md` file > **Open with** > **Choose another app** > **Najm** > *
 
 ### What stays after you remove Najm
 
-Your Markdown files are never touched. Each person's log and window settings stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
+Your Markdown files are never touched. Each person's log, settings, history, trash and unsaved text stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
 
 ## Keys
 
 | Key | Action |
 |---|---|
+| Ctrl+E | Edit, or back to reading (Esc too) |
+| Ctrl+S | Save |
+| Ctrl+F | Find and replace in the editor |
+| Ctrl+B, Ctrl+I | Bold, italic |
+| Ctrl+N | New file in the workspace |
+| Ctrl+Shift+F | Search the workspace |
+| Ctrl+Shift+E | Show or hide your files |
+| F2, Delete | Rename or delete, in the file list |
 | Ctrl+O | Open files |
 | Ctrl+W | Close tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
@@ -107,7 +118,7 @@ The installer is built on Windows with WiX 5: see [installer/NOTES.md](installer
 
 Always build releases with `-tags production`: it turns off DevTools and the developer web server.
 
-After changing the theme or icon: `go run ./internal/tools/genassets`. After changing the icon, manifest or version: `go run ./internal/tools/gensyso`.
+After changing the editor: [frontend/editor/NOTES.md](frontend/editor/NOTES.md). After changing the theme or icon: `go run ./internal/tools/genassets`. After changing the icon, manifest or version: `go run ./internal/tools/gensyso`.
 
 ## Docs
 

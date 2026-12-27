@@ -41,6 +41,7 @@ var Errors = map[string]error{
 
 // Load reads vectors.json from dir.
 func Load(dir string) ([]Vector, error) {
+	// #nosec G304 -- a test helper: dir is the caller's own testdata folder.
 	b, err := os.ReadFile(filepath.Join(dir, "vectors.json"))
 	if err != nil {
 		return nil, err

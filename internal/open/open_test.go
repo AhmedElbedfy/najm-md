@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -79,7 +80,7 @@ func TestLoadRendersSafely(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	d := f.Doc
+	d := f.Doc()
 	if d.Title != "Branch VPN runbook" || d.Locked || d.Name != "README.md" {
 		t.Fatalf("doc = %+v", d)
 	}
@@ -102,8 +103,8 @@ func TestLoadTitleFallbacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if f.Doc.Title != "a" {
-		t.Errorf("title %q", f.Doc.Title)
+	if f.Doc().Title != "a" {
+		t.Errorf("title %q", f.Doc().Title)
 	}
 }
 
@@ -134,8 +135,8 @@ func TestLockedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if !f.Doc.Locked || f.Doc.HTML != "" || f.Doc.Title != "vpn" {
-		t.Errorf("locked doc = %+v", f.Doc)
+	if !f.Doc().Locked || f.Doc().HTML != "" || f.Doc().Title != "vpn" {
+		t.Errorf("locked doc = %+v", f.Doc())
 	}
 	write(t, filepath.Join(dir, "fake.md.enc"), []byte("# not encrypted"))
 	if _, err := Load(filepath.Join(dir, "fake.md.enc")); err == nil {
@@ -249,7 +250,16 @@ func TestReload(t *testing.T) {
 	}
 	defer f.Close()
 	write(t, p, []byte("# Two"))
-	if err := f.Reload(); err != nil || f.Doc.Title != "Two" {
-		t.Fatalf("reload: %v %q", err, f.Doc.Title)
+	if err := f.Reload(); err != nil || f.Doc().Title != "Two" {
+		t.Fatalf("reload: %v %q", err, f.Doc().Title)
+	}
+}
+
+func TestMapErrTellsMissingFromBlocked(t *testing.T) {
+	if err := mapErr(&fs.PathError{Op: "open", Path: "a.md", Err: fs.ErrNotExist}); err != ErrNotFound {
+		t.Errorf("missing file: %v", err)
+	}
+	if err := mapErr(&fs.PathError{Op: "open", Path: "a.md", Err: fs.ErrPermission}); err != ErrNoAccess {
+		t.Errorf("file in use: %v", err)
 	}
 }

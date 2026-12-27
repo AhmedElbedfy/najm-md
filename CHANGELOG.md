@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+Najm can write now, and keeps your notes in a workspace folder.
+
+- **Editor** (Ctrl+E): colored Markdown, line numbers, find and replace, lists that continue on Enter, a live preview beside it, right-to-left lines for Arabic. It is CodeMirror 6, packed into Najm.
+- **Safe saving** (Ctrl+S): a save replaces the file in one step and keeps its line endings. If the file changed on disk, Najm shows the difference and asks. A file outside the workspace is changed only after you agree. Files that aren't UTF-8, read-only files and symlinks are refused instead of damaged.
+- **Unsaved text survives** a crash, a sign-out or a silent update, and is offered at the next start.
+- **Secret warning:** passwords, keys and tokens stop a save, with a placeholder as the way out. Locking the file instead comes in v0.4.
+- **Workspace:** one folder (Documents\Najm, or your own) as a tree with new files from templates, rename, move, search, favorites, recent files, and changes by other programs noticed by themselves. "Save to workspace" copies any open file there.
+- **History and trash:** earlier versions with a comparison and "Go back to this version", and deleted files, for 30 days.
+- **Links that go up a folder**, like `../README.md`, and pictures there, work for files in the workspace. For other files they are still refused.
+- The contents panel moved to the right, and the sidebar with your files is on the left.
+- CI types, saves, crashes and updates Najm on a real Windows desktop, including an update from the published 0.2.2. It also rebuilds the packed editor and compares it byte by byte.
+- majarra-core v0.3.1.
+
 ## 0.2.2 (2026-12-26)
 
 - New: an MSI installer, `najm-0.2.2.msi`. It installs Najm for everyone on the PC, with a Start menu entry and Open with for `.md` and `.markdown`, updates an older version in place, uninstalls cleanly and works silently or through Group Policy. The portable zip stays.

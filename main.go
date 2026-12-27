@@ -1,4 +1,4 @@
-// Najm is a fast, offline Markdown viewer for Windows. See README.md and
+// Najm is a fast, offline Markdown viewer and editor for Windows. See README.md and
 // AGENTS.md.
 package main
 
@@ -14,6 +14,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/AhmedElbedfy/najm-md/internal/activity"
+	"github.com/AhmedElbedfy/najm-md/internal/appdata"
 	"github.com/AhmedElbedfy/najm-md/internal/shell"
 	"github.com/AhmedElbedfy/najm-md/internal/viewer"
 	"github.com/AhmedElbedfy/najm-md/internal/winsetup"
@@ -49,6 +50,19 @@ func (h *host) PickFiles() ([]string, error) {
 		AttachToWindow(h.win).
 		PromptForMultipleSelection()
 }
+func (h *host) PickFolder(start string) (string, error) {
+	d := h.app.Dialog.OpenFile().
+		SetTitle("Choose your workspace folder").
+		CanChooseFiles(false).
+		CanChooseDirectories(true).
+		CanCreateDirectories(true).
+		AttachToWindow(h.win)
+	if start != "" {
+		d.SetDirectory(start)
+	}
+	return d.PromptForSingleSelection()
+}
+func (h *host) Quit() { h.app.Quit() }
 
 func main() {
 	started := time.Now()
@@ -84,12 +98,17 @@ func main() {
 		log.Fatal(err)
 	}
 
-	core := viewer.New(nil, act, started)
+	data, err := appdata.Open(dataDir)
+	if err != nil {
+		data = nil // read and save still work, without history, trash or workspace
+		act.Add("data_folder_failed", dataDir, err.Error())
+	}
+	core := viewer.New(nil, act, started, data)
 	h := &host{}
 
 	app := application.New(application.Options{
 		Name:        "Najm",
-		Description: "Fast, offline Markdown viewer",
+		Description: "Fast, offline Markdown viewer and editor",
 		Icon:        appIcon,
 		Services:    []application.Service{application.NewService(viewer.NewAPI(core))},
 		Assets: application.AssetOptions{
@@ -164,6 +183,16 @@ func main() {
 		core.OpenPaths(e.Context().DroppedFiles(), "drop")
 	})
 
+	// Closing with unsaved text asks first. When Windows itself ends Najm (a
+	// silent update, a sign-out) nothing can ask: the text is already kept on
+	// disk and offered the next time.
+	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		if !core.MayClose(time.Now()) {
+			e.Cancel()
+		}
+	})
+
+	core.Begin()
 	wd, _ := os.Getwd()
 	core.OpenPaths(shell.LaunchPaths(os.Args[1:], wd), "argument")
 

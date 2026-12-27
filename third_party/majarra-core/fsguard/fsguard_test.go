@@ -197,8 +197,11 @@ func TestRenameMkdirRemove(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.WriteFile(filepath.Join(ws, "b.md"), []byte("b"), 0o644)
-	if err := g.Rename("b.md", "Guides/VPN/vpn.md"); err == nil {
-		t.Fatal("overwrote existing file")
+	if err := g.Rename("b.md", "Guides/VPN/vpn.md"); !errors.Is(err, ErrExists) {
+		t.Fatalf("rename onto an existing file: %v", err)
+	}
+	if err := g.Rename("missing.md", "c.md"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("renamed a missing file: %v", err)
 	}
 	if err := g.Rename("b.md", "b.exe"); !errors.Is(err, ErrBadType) {
 		t.Fatalf("renamed to .exe: %v", err)
@@ -211,6 +214,41 @@ func TestRenameMkdirRemove(t *testing.T) {
 	}
 	if _, err := g.Stat("b.md"); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("still there: %v", err)
+	}
+}
+
+// On Windows README.md and readme.md are one file, so a check for "already
+// there" must not stop a change of case.
+func TestRenameCaseOnly(t *testing.T) {
+	g, ws, _ := setup(t, Options{Extensions: []string{".md"}})
+	if err := os.WriteFile(filepath.Join(ws, "readme.md"), []byte("r"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Rename("readme.md", "README.md"); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Rename("Network", "NETWORK"); err != nil {
+		t.Fatal(err)
+	}
+	es, err := os.ReadDir(ws)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range es {
+		names = append(names, e.Name())
+	}
+	if got := strings.Join(names, " "); got != "NETWORK README.md" {
+		t.Fatalf("names on disk: %s", got)
+	}
+	// Two different files whose names differ by case (Linux) stay two files.
+	if err := os.WriteFile(filepath.Join(ws, "readme.md"), []byte("other"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := os.ReadDir(ws); err == nil && len(st) == 3 {
+		if err := g.Rename("readme.md", "README.md"); !errors.Is(err, ErrExists) {
+			t.Fatalf("overwrote another file: %v", err)
+		}
 	}
 }
 

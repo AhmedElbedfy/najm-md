@@ -12,18 +12,21 @@
   The MSI to release.
 .PARAMETER Old
   An MSI with a lower version and a different najm.exe, for the update test.
+.PARAMETER Previous
+  The MSI of the last published version, for a real update.
 .PARAMETER Zip
   The portable zip. Its najm.exe must be the one inside the MSI.
 .PARAMETER Out
   Folder for screenshots, Windows Installer logs and results.txt.
 #>
-param([Parameter(Mandatory)][string]$Msi, [Parameter(Mandatory)][string]$Old, [Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out)
+param([Parameter(Mandatory)][string]$Msi, [Parameter(Mandatory)][string]$Old, [Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
 $desktop = Join-Path (Split-Path $PSScriptRoot -Parent) 'scripts\desktop.ps1'
 . $desktop
 
 $Msi = (Resolve-Path -LiteralPath $Msi).ProviderPath
 $Old = (Resolve-Path -LiteralPath $Old).ProviderPath
+$Previous = (Resolve-Path -LiteralPath $Previous).ProviderPath
 $version = [regex]::Match((Split-Path $Msi -Leaf), '\d+\.\d+\.\d+').Value
 $folder = Join-Path $env:ProgramFiles 'Najm'
 $exe = Join-Path $folder 'najm.exe'
@@ -115,6 +118,26 @@ Set-Item -LiteralPath "$hklm\.md" -Value 'Other.Markdown'
 New-ItemProperty -LiteralPath "$hklm\.md\OpenWithProgids" -Name 'Other.Markdown' -Value '' | Out-Null
 
 try {
+    Section "Update from the published $(Split-Path $Previous -Leaf)"
+    $code = Msiexec '/i' $Previous 'install-previous'
+    Check "the published version installs (exit code $code)" { $code -eq 0 } 1
+    $before = Hash $exe
+    [Win]::OpenAs($doc, 'Najm.Markdown')
+    Check 'it opens a file' { Visible $CT::Text 'Installed copy' } 60
+    $key = Hash "$data\instance.key"
+    $code = Msiexec '/i' $Msi 'update-from-previous'
+    Check "it updates while a file is open, no restart needed (exit code $code)" { $code -eq 0 } 1
+    Check 'najm.exe is the new one' { $before -ne $newHash } 1
+    CheckInstalled $newHash $version
+    Check 'settings are kept' { (Hash "$data\instance.key") -eq $key } 1
+    [Win]::OpenAs($doc, 'Najm.Markdown')
+    Check 'the new version opens the file and can edit it' { (Visible $CT::Text 'Installed copy') -and (Visible $CT::Button 'Edit') } 60
+    Shot '0-updated-from-previous'
+    StopNajm
+    $code = Msiexec '/x' $Msi 'uninstall-after-previous'
+    Check "uninstall works (exit code $code)" { $code -eq 0 } 1
+    CheckRemoved
+
     Section 'Silent install over a registered portable copy'
     Register | Out-Null
     Check 'the script registered the portable copy' { (Value "$hkcu\Najm.Markdown\shell\open\command") -like "*$portableExe*" } 1
@@ -135,15 +158,29 @@ try {
 
     Section 'Update while Najm is open'
     $key = Hash "$data\instance.key"
+    # Text that was typed but not saved must survive the update closing Najm.
+    [Windows.Forms.SendKeys]::SendWait('^e')
+    Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15
+    Start-Sleep 1
+    [Windows.Forms.SendKeys]::SendWait('^{END}typed before the update')
+    Check 'the text is typed, not saved' { (Visible $CT::Text 'typed before the update') -and (Hash $doc) -eq $docHash } 10
+    Start-Sleep 2
     $code = Msiexec '/i' $Msi 'update'
     Check "silent update works, no restart needed (exit code $code)" { $code -eq 0 } 1
     CheckInstalled $newHash $version
     Check 'Najm was closed for the update' { (Najm).Count -eq 0 } 5
     Check 'settings are kept' { (Hash "$data\instance.key") -eq $key } 1
+    Check 'the update did not touch the Markdown file' { (Hash $doc) -eq $docHash } 1
     Start-Process $link
-    Check 'the Start menu opens the new version' { (Visible $CT::Text 'Drop a Markdown file here') -and (RunningFrom $exe) } 60
+    Check 'the Start menu opens the new version, which offers the unsaved text' { (Visible $CT::Button 'Continue with it') -and (RunningFrom $exe) } 60
+    Shot '2-unsaved-text-after-update'
+    Click (Find $CT::Button 'Continue with it')
+    Check 'the text typed before the update is back' { Visible $CT::Text 'typed before the update' }
+    Click (Find $CT::Button 'Discard')
+    Check 'discard asks first' { Visible $CT::Text 'Discard your unsaved text?' }
+    Click (Find $CT::Button 'Discard'); Start-Sleep 1
     [Win]::OpenAs($doc, 'Najm.Markdown')
-    Check 'Open with adds the document to that window' { (Visible $CT::Text 'Installed copy') -and (Najm).Count -eq 1 }
+    Check 'Open with uses that window' { (Visible $CT::Text 'Installed copy') -and (Najm).Count -eq 1 }
     Shot '2-after-update'
     StopNajm
 
