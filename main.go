@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -129,6 +130,13 @@ func main() {
 			},
 		},
 		Windows: application.WindowsOptions{
+			// Windows was locked or goes to sleep: open locked files lock too.
+			WndProcInterceptor: func(_ uintptr, msg uint32, wParam, _ uintptr) (uintptr, bool) {
+				if why := shell.LockReason(msg, wParam); why != "" {
+					go core.AutoLock(why) // not here: the page answers through this same loop
+				}
+				return 0, false
+			},
 			// WebView2 profile kept with Najm's data, not next to the exe.
 			WebviewUserDataPath: filepath.Join(dataDir, "WebView2"),
 			// No background networking from the browser engine itself.
@@ -181,6 +189,15 @@ func main() {
 
 	win.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
 		core.OpenPaths(e.Context().DroppedFiles(), "drop")
+	})
+
+	var watch sync.Once
+	win.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		watch.Do(func() {
+			if err := shell.WatchSession(uintptr(win.NativeWindow())); err != nil {
+				act.Add("session_watch_failed", "", err.Error())
+			}
+		})
 	})
 
 	// Closing with unsaved text asks first. When Windows itself ends Najm (a

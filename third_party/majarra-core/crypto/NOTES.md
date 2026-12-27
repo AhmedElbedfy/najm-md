@@ -1,6 +1,6 @@
 # crypto
 
-Version: 0.3.1
+Version: 0.4.0
 Code-SHA256: 70d33402b2165f429165ebbd2c6c9946932863fb37945855197a7863d8e2baad
 
 **What it does:** the primitives behind the file format. AES-256-GCM seal/open, key wrap/unwrap, Argon2id key derivation with hard bounds, secure random, zeroing.

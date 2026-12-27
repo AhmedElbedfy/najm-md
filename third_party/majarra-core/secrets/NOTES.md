@@ -1,6 +1,6 @@
 # secrets
 
-Version: 0.3.1
+Version: 0.4.0
 Code-SHA256: 0c04c3b3be285a96c903a3daea46f2944d959016deafb002811e7a3134acc0a0
 
 **What it does:** finds passwords, keys and tokens in text, masks them for display, and redacts them.

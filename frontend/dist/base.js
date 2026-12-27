@@ -1,4 +1,4 @@
-// Shared by app.js, edit.js and side.js: calls to Go, small helpers,
+// Shared by app.js, edit.js, lock.js and side.js: calls to Go, small helpers,
 // messages and questions. The page never sends paths to Go, only IDs.
 import { Call, Window } from "/wails/runtime.js";
 
@@ -24,9 +24,9 @@ export const button = (cls, text, onClick, label) => {
 export const state = { tabs: new Map(), order: [], active: null, scroll: new Map() };
 export const activeTab = () => state.tabs.get(state.active);
 
-// The Windows title bar and taskbar don't follow document.title by themselves.
+// document.title stays "Najm": the browser engine writes page titles into its
+// own history file, and a title is part of the text.
 export function setTitle(text) {
-  document.title = text;
   Window.SetTitle(text).catch(() => {});
 }
 
@@ -67,8 +67,11 @@ export function fmtSize(n) {
 // null for Cancel and Esc. Questions wait for each other. The first button
 // is the safe one and gets the focus, unless there is a field.
 let last = Promise.resolve();
+let closing = 0;
 export function ask(opt) {
+  const round = closing;
   const p = last.then(() => new Promise((resolve) => {
+    if (round !== closing) { resolve(null); return; } // Najm locked while this one waited
     const d = el("dialog", "dlg" + (opt.wide ? " wide" : ""));
     const f = el("form");
     const h = el("h2", null, opt.title);
@@ -104,6 +107,13 @@ export function ask(opt) {
   }));
   last = p.catch(() => {});
   return p;
+}
+
+// closeDialogs answers every question with Cancel and closes every window in
+// the window, because Najm is locking.
+export function closeDialogs() {
+  closing++;
+  for (const d of [...document.querySelectorAll("dialog[open]")].reverse()) d.close();
 }
 
 export function field(label, value) {

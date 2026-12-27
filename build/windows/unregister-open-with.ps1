@@ -10,7 +10,7 @@ $progId = 'Najm.Markdown'
 
 $hkcu.DeleteSubKeyTree("Software\Classes\$progId", $false)
 $hkcu.DeleteSubKeyTree('Software\Classes\Applications\najm.exe', $false)
-foreach ($ext in '.md', '.markdown') {
+foreach ($ext in '.md', '.markdown', '.enc') {
     $k = $hkcu.OpenSubKey("Software\Classes\$ext\OpenWithProgids", $true)
     if ($k) { try { $k.DeleteValue($progId, $false) } finally { $k.Close() } }
 }

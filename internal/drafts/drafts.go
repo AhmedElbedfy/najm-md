@@ -4,6 +4,7 @@
 package drafts
 
 import (
+	"sync"
 	"time"
 
 	"github.com/AhmedElbedfy/najm-md/internal/appdata"
@@ -17,22 +18,45 @@ type Draft struct {
 	Path string    `json:"path"`
 	Time time.Time `json:"time"`
 	Base string    `json:"base"` // SHA-256 of the file the text was typed over
-	Text string    `json:"text"`
+	Text string    `json:"text,omitempty"`
+	// Sealed is the text of a locked file: a complete .md.enc file under
+	// that file's password. Text is empty then.
+	Sealed []byte `json:"sealed,omitempty"`
 }
 
-// Store keeps drafts in Najm's own folder.
-type Store struct{ dir *appdata.Dir }
+// Store keeps drafts in Najm's own folder. When one can't be written (a full
+// disk) it stays in memory, so locking a file still doesn't lose its text.
+type Store struct {
+	dir  *appdata.Dir
+	mu   sync.Mutex
+	held map[string]Draft // by file name
+}
 
 // New uses dir\drafts.
-func New(dir *appdata.Dir) *Store { return &Store{dir} }
+func New(dir *appdata.Dir) *Store { return &Store{dir: dir, held: map[string]Draft{}} }
 
 func file(path string) string { return "drafts/" + appdata.Key(path) + ".json" }
 
-// Save replaces the file's draft.
-func (s *Store) Save(d Draft) error { return s.dir.WriteJSON(file(d.Path), d) }
+// Save replaces the file's draft. After an error the draft is kept in memory.
+func (s *Store) Save(d Draft) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := file(d.Path)
+	if err := s.dir.WriteJSON(n, d); err != nil {
+		s.held[n] = d
+		return err
+	}
+	delete(s.held, n)
+	return nil
+}
 
 // Load returns the file's draft, if there is one.
 func (s *Store) Load(path string) (Draft, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if d, ok := s.held[file(path)]; ok {
+		return d, true
+	}
 	var d Draft
 	if err := s.dir.ReadJSON(file(path), &d); err != nil || d.Path == "" {
 		return Draft{}, false
@@ -41,7 +65,23 @@ func (s *Store) Load(path string) (Draft, bool) {
 }
 
 // Remove deletes the file's draft.
-func (s *Store) Remove(path string) error { return s.dir.Remove(file(path)) }
+func (s *Store) Remove(path string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.held, file(path))
+	return s.dir.Remove(file(path))
+}
+
+// Flush tries once more to write the drafts that are only in memory.
+func (s *Store) Flush() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for n, d := range s.held {
+		if s.dir.WriteJSON(n, d) == nil {
+			delete(s.held, n)
+		}
+	}
+}
 
 // Move follows a renamed file.
 func (s *Store) Move(from, to string) error {

@@ -70,3 +70,18 @@ func TestLaunchPaths(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestLockReason(t *testing.T) {
+	for _, c := range []struct {
+		msg  uint32
+		w    uintptr
+		want string
+	}{
+		{0x02B1, 7, "windows"}, {0x02B1, 8, ""}, {0x02B1, 2, "windows"}, {0x02B1, 4, "windows"}, {0x02B1, 1, ""}, {0x02B1, 5, ""},
+		{0x0218, 4, "sleep"}, {0x0218, 0x12, "sleep"}, {0x0218, 7, "sleep"}, {0x0218, 10, ""}, {0x0100, 7, ""},
+	} {
+		if got := LockReason(c.msg, c.w); got != c.want {
+			t.Errorf("message %#x %#x: %q, want %q", c.msg, c.w, got, c.want)
+		}
+	}
+}

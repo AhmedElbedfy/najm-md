@@ -235,14 +235,20 @@ func assemble(prefix, kek, fileKey, contentNonce, body []byte) ([]byte, error) {
 
 // Encrypt returns plaintext as a Majarra encrypted file locked by l.
 func Encrypt(plaintext []byte, l Lock, opt *Options) ([]byte, error) {
-	if opt == nil {
-		opt = &Options{}
-	}
 	prefix, kek, err := buildPrefix(l)
 	if err != nil {
 		return nil, err
 	}
 	defer mc.Zero(kek)
+	return seal(plaintext, prefix, kek, opt)
+}
+
+// seal encrypts plaintext with a new file key, wrapped by kek.
+func seal(plaintext, prefix, kek []byte, opt *Options) ([]byte, error) {
+	var extra []byte
+	if opt != nil {
+		extra = opt.ExtraAAD
+	}
 	fileKey, err := mc.NewKey()
 	if err != nil {
 		return nil, err
@@ -253,22 +259,30 @@ func Encrypt(plaintext []byte, l Lock, opt *Options) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	body, err := mc.SealWithNonce(fileKey, cn, plaintext, contentAAD(Version, cn, opt.ExtraAAD))
+	body, err := mc.SealWithNonce(fileKey, cn, plaintext, contentAAD(Version, cn, extra))
 	if err != nil {
 		return nil, err
 	}
 	return assemble(prefix, kek, fileKey, cn, body)
 }
 
-// unwrapFileKey checks size, parses the header and unwraps the file key.
-// The caller must zero the returned key.
-func unwrapFileKey(data []byte, u Unlock, opt *Options) (*Header, []byte, error) {
+// checkSize applies the reader's limit.
+func checkSize(data []byte, opt *Options) error {
 	max := DefaultMaxSize
 	if opt != nil && opt.MaxSize > 0 {
 		max = opt.MaxSize
 	}
 	if len(data) > max {
-		return nil, nil, ErrTooLarge
+		return ErrTooLarge
+	}
+	return nil
+}
+
+// unwrapFileKey checks size, parses the header and unwraps the file key.
+// The caller must zero the returned key.
+func unwrapFileKey(data []byte, u Unlock, opt *Options) (*Header, []byte, error) {
+	if err := checkSize(data, opt); err != nil {
+		return nil, nil, err
 	}
 	h, err := ParseHeader(data)
 	if err != nil {
@@ -311,15 +325,21 @@ func Decrypt(data []byte, u Unlock, opt *Options) ([]byte, *Header, error) {
 		return nil, h, err
 	}
 	defer mc.Zero(fk)
+	pt, err := openContent(data, h, fk, opt)
+	return pt, h, err
+}
+
+// openContent decrypts the part after the header with the file key.
+func openContent(data []byte, h *Header, fileKey []byte, opt *Options) ([]byte, error) {
 	var extra []byte
 	if opt != nil {
 		extra = opt.ExtraAAD
 	}
-	pt, err := mc.Open(fk, h.ContentNonce, data[h.size:], contentAAD(h.Version, h.ContentNonce, extra))
+	pt, err := mc.Open(fileKey, h.ContentNonce, data[h.size:], contentAAD(h.Version, h.ContentNonce, extra))
 	if err != nil {
-		return nil, h, ErrTampered
+		return nil, ErrTampered
 	}
-	return pt, h, nil
+	return pt, nil
 }
 
 // Rewrap changes how a file is unlocked (for example from a password to an

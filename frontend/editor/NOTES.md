@@ -1,6 +1,6 @@
 # frontend/editor
 
-Version: 0.3.0
+Version: 0.4.0
 Code-SHA256: 4cb99ecc118684e37a24d332f36a584579ea026145646aae991ec5b568ae6f56
 
 **What it does:** packs CodeMirror 6 into `frontend/dist/vendor/editor.js`, with its licenses in `LICENSES.txt`. The rest of Najm needs no npm: the packed file is committed.

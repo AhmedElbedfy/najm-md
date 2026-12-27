@@ -1,13 +1,13 @@
 # state
 
-Version: 0.3.0
-Code-SHA256: 41b7bba0723ad257a1f0e905ef88f1085facd5506ada31ca78f4fa9f076a1fe3
+Version: 0.4.0
+Code-SHA256: 9662d6266b7a7cd9973c4d93ded6e9640356d8a8dea40846f96cac81f38ae757
 
-**What it does:** remembers the workspace folder, 15 recent files and up to 100 favorites in `state.json`.
+**What it does:** remembers the workspace folder, 15 recent files up to 100 favorites and the idle time before locked files lock again in `state.json`.
 
 **Files:** `state.go`. Tested in `viewer/space_test.go`.
 
-**Interface:** `Load(dir)`, `Workspace`, `SetWorkspace`, `Recent`, `Opened`, `Favorites`, `Star`, `Forget`, `Moved`.
+**Interface:** `Load(dir)`, `IdleMinutes`, `SetIdleMinutes`, `Workspace`, `SetWorkspace`, `Recent`, `Opened`, `Favorites`, `Star`, `Forget`, `Moved`.
 
 **How to change it:** paths only, nothing from inside a file. Add fields with a default that suits an older file.
 

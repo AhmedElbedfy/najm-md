@@ -1,10 +1,10 @@
 # Najm
 
-**Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, and keep your own notes in one workspace folder. Version **0.3.0** (the password lock comes in v0.4).
+**Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, keep your own notes in one workspace folder, and lock the ones that hold secrets with a password. Version **0.4.0**.
 
 Najm is the desktop half of a pair: **Majarra** is the team docs server. Both share [majarra-core](https://github.com/AhmedElbedfy/majarra-core) for rendering, safe file access, themes and the encrypted file format.
 
-## What it does (v0.3)
+## What it does
 
 - Opens `.md` and `.markdown` files by double-click, **Open with**, drag and drop, the Open button (Ctrl+O) or the command line.
 - One window: opening another file while Najm runs adds a tab.
@@ -14,9 +14,25 @@ Najm is the desktop half of a pair: **Majarra** is the team docs server. Both sh
 - Text you didn't save comes back after a crash or an update.
 - A workspace: your folder as a tree, with search, favorites, recent files, templates, 30 days of history and a trash.
 - Links to other Markdown files near this one open in a new tab. In the workspace that includes `../README.md`. Web links open in your browser after you confirm.
-- `.md.enc` files (Najm/Majarra locked files) are recognised and shown as locked. Unlocking arrives in v0.4.
+- Lock a file with a password: see below.
+- An activity log you can read in Settings: what Najm opened, saved, locked and refused. It never holds text or passwords.
 - Five themes (Night, Leaf, Bloom, Sprout, Ocean), each light, dark or auto.
 - No internet, no telemetry, no account.
+
+## Lock a file with a password
+
+1. Open the file and press **Lock…** (Ctrl+L), or choose **Lock this file instead** when Najm warns about a password in it.
+2. Type a password twice. `notes.md` becomes `notes.md.enc`, and Najm's own copies (history, trash, unsaved text) are encrypted too.
+3. It stays open for you until 5 minutes pass without use (change it in **Settings**), Windows locks, the PC sleeps, or you press **Lock now**. Open it again with the password.
+
+**A lost password can't be recovered. Not by Najm, not by its maker, not by anyone.** Keep it in your password manager.
+
+What the lock can't do:
+
+- The readable file is deleted, not wiped. Recovery tools, backups, and the version history of OneDrive or a file server may still have it. For real secrets, make a new file, tick **Lock it with a password before I type anything**, then type.
+- While a file is open, its text is in memory, where a malicious program running as you could read it, and Windows may write memory to disk (page file, sleep). BitLocker covers the second.
+- The file's name, size and dates stay visible.
+- It is AES-256-GCM with Argon2id, from [majarra-core](https://github.com/AhmedElbedfy/majarra-core), tested against published test vectors. Nobody outside the project has audited it yet.
 
 ## Install (Windows 10/11, 64-bit)
 
@@ -31,7 +47,7 @@ Najm is the desktop half of a pair: **Majarra** is the team docs server. Both sh
 Both hold the same `najm.exe`. Najm isn't signed yet, so Windows SmartScreen may warn you the first time. To check a download, compare this with its `.sha256` file:
 
 ```powershell
-Get-FileHash .\najm-0.3.0.msi -Algorithm SHA256
+Get-FileHash .\najm-0.4.0.msi -Algorithm SHA256
 ```
 
 **WebView2:** Najm needs the Microsoft Edge WebView2 Runtime. Windows 11 and up-to-date Windows 10 have it. Without it, Najm tells you so when it starts. Neither Najm nor its installer downloads it for you.
@@ -42,10 +58,10 @@ Double-click the MSI, or run this in a terminal opened as administrator:
 
 ```powershell
 # Install, or update an older version. /qn shows no window.
-msiexec /i najm-0.3.0.msi /qn /l*v "$env:TEMP\najm-install.log"
+msiexec /i najm-0.4.0.msi /qn /l*v "$env:TEMP\najm-install.log"
 
 # Uninstall
-msiexec /x najm-0.3.0.msi /qn
+msiexec /x najm-0.4.0.msi /qn
 ```
 
 You can also uninstall it in **Settings > Apps**.
@@ -56,7 +72,7 @@ You can also uninstall it in **Settings > Apps**.
 
 ### Company PCs (Group Policy)
 
-1. Put the MSI on a share that **Domain Computers** can read, for example `\\server.example\software\najm-0.3.0.msi`.
+1. Put the MSI on a share that **Domain Computers** can read, for example `\\server.example\software\najm-0.4.0.msi`.
 2. In a GPO linked to the PCs: **Computer Configuration > Policies > Software Settings > Software installation > New > Package**. Pick the MSI by that network path, then **Assigned**.
 3. Najm installs when each PC next starts (some PCs need a second restart). To update, add the newer MSI to the same GPO; it replaces the older one. To remove, use **All Tasks > Remove** on the package.
 
@@ -81,7 +97,7 @@ Right-click a `.md` file > **Open with** > **Choose another app** > **Najm** > *
 
 ### What stays after you remove Najm
 
-Your Markdown files are never touched. Each person's log, settings, history, trash and unsaved text stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
+Your Markdown files are never touched. Locked files need Najm (or Majarra) to open, so remove their passwords first if you won't use it again. Each person's log, settings, history, trash and unsaved text stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
 
 ## Keys
 
@@ -89,6 +105,9 @@ Your Markdown files are never touched. Each person's log, settings, history, tra
 |---|---|
 | Ctrl+E | Edit, or back to reading (Esc too) |
 | Ctrl+S | Save |
+| Ctrl+L | Lock the file with a password, or lock it again |
+| Ctrl+Shift+L | Lock every open file again |
+| Ctrl+, | Settings |
 | Ctrl+F | Find and replace in the editor |
 | Ctrl+B, Ctrl+I | Bold, italic |
 | Ctrl+N | New file in the workspace |

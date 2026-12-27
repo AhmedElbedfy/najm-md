@@ -1,7 +1,7 @@
 # installer
 
-Version: 0.3.0
-Code-SHA256: d092541a851863bb590df74aad390e830d4bf14920106b9b8093d73a2f19e0fb
+Version: 0.4.0
+Code-SHA256: ddd80436a3620d957072e405a429510b43e2fc6989dc848955fe3c1dad35bcab
 
 **What it does:** the Windows installer, `najm-X.Y.Z.msi`, built with WiX Toolset 5 like Fanar's. One MSI for everyone on the PC (per machine, needs an administrator). It holds the same `najm.exe` as the portable zip.
 
@@ -15,7 +15,7 @@ Code-SHA256: d092541a851863bb590df74aad390e830d4bf14920106b9b8093d73a2f19e0fb
 | `dialog.bmp`, `banner.bmp` | Pictures in the installer's windows, drawn by `internal/tools/genassets` |
 | `check.ps1` | CI only: installs, updates, uses and removes the MSI on a real Windows desktop |
 
-**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `windows` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, downloads the last published MSI for a real update, and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
+**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `windows` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, downloads the last published MSI for a real update (with readable history and unsaved text from that version, which must be gone after locking), and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
 
 ## What it installs
 
@@ -23,7 +23,7 @@ Code-SHA256: d092541a851863bb590df74aad390e830d4bf14920106b9b8093d73a2f19e0fb
 |---|---|
 | Program | `%ProgramFiles%\Najm\najm.exe` |
 | Start menu | `Najm`, for everyone |
-| Open with | `HKLM\SOFTWARE\Classes`: `Najm.Markdown`, `Applications\najm.exe`, and `Najm.Markdown` in `OpenWithProgids` of `.md` and `.markdown`. Never the default value of `.md`, so no app loses the file type |
+| Open with | `HKLM\SOFTWARE\Classes`: `Najm.Markdown`, `Applications\najm.exe`, and `Najm.Markdown` in `OpenWithProgids` of `.md`, `.markdown` and `.enc` (Windows sees only the last part of `name.md.enc`). Never their default value, so no app loses the file type |
 | Its own marker | `HKLM\SOFTWARE\Najm`: `Program` is the installed exe; `internal/winsetup` and `register-open-with.ps1` read it |
 
 It never touches `%APPDATA%\Najm` (log, window settings, instance key, browser profile): that belongs to each person and stays after an uninstall. Markdown files are never part of the package.

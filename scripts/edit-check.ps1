@@ -18,12 +18,6 @@ $ErrorActionPreference = 'Stop'
 
 if ((Najm).Count) { throw 'Najm is already running on this machine.' }
 UseBigScreen
-$utf8 = New-Object Text.UTF8Encoding $false
-function Put([string]$path, [string]$text) { New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null; [IO.File]::WriteAllText($path, $text, $utf8) }
-function Text([string]$path) { [IO.File]::ReadAllText($path, $utf8) }
-function Keys([string]$k) { [Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 150 }
-function Press([string]$label) { Check "button: $label" { Visible $CT::Button $label } 15; Click (Find $CT::Button $label); Start-Sleep -Milliseconds 300 } # not $name: a check runs in Check's scope
-function Edit { Keys '^e'; Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15; Start-Sleep -Milliseconds 400 }
 function Row([string]$name) { Find $CT::TreeItem $name }
 
 $work = Join-Path $env:TEMP "Najm edit $([Guid]::NewGuid().ToString('N').Substring(0, 6))"

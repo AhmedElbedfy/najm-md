@@ -18,6 +18,8 @@ var errNoSpace = errors.New("choose a workspace folder first")
 // applies the time limits of history and trash, and brings back files with
 // unsaved text. Call it once, before the window shows.
 func (c *Core) Begin() {
+	c.recoverChanges()
+	go c.watchIdle(5 * time.Second)
 	if dir := c.state.Workspace(); dir != "" {
 		if err := c.setSpace(dir); err != nil {
 			c.log.Add("workspace_failed", dir, err.Error())
@@ -31,7 +33,12 @@ func (c *Core) Begin() {
 			continue
 		}
 		// Its file is gone. The trash is where the user looks for lost text.
-		if _, terr := c.trash.Put(d.Path, name, []byte(d.Text), true); terr == nil {
+		// The text of a locked file is a locked file itself.
+		data := d.Sealed
+		if data == nil {
+			data = []byte(d.Text)
+		}
+		if _, terr := c.trash.Put(d.Path, name, data, true); terr == nil {
 			_ = c.drafts.Remove(d.Path)
 			c.problem(Problem{Name: name, Message: "It had unsaved text, which is now in Najm's trash. You can restore it from there."})
 		}
@@ -39,6 +46,7 @@ func (c *Core) Begin() {
 	go func() {
 		c.history.Prune()
 		c.trash.Prune()
+		c.log.Prune()
 	}()
 }
 
@@ -83,6 +91,9 @@ func (c *Core) setSpace(dir string) error {
 		if v, err := c.view(id); err == nil {
 			c.emit(EventTab, v)
 		}
+	}
+	for _, t := range tabs {
+		c.reveal(t)
 	}
 	old.Close()
 	c.state.SetWorkspace(dir)
@@ -351,7 +362,8 @@ func (c *Core) follow(sp *workspace.Space, f func() (workspace.Moved, error)) (s
 	}
 	c.mu.Unlock()
 	for id, t := range tabs {
-		to := m.Map(t.file.Doc().Path)
+		was := t.file.Doc().Path
+		to := m.Map(was)
 		if to == "" {
 			continue
 		}
@@ -359,6 +371,8 @@ func (c *Core) follow(sp *workspace.Space, f func() (workspace.Moved, error)) (s
 			c.log.Add("rename_tab_failed", to, err.Error())
 			continue
 		}
+		sp.Conceal(was)
+		c.reveal(t)
 		if v, err := c.view(id); err == nil {
 			c.emit(EventTab, v)
 		}
@@ -448,6 +462,9 @@ func (a *API) SaveToWorkspace(id, text string, edited, keepSecrets bool) (SaveRe
 	if err != nil {
 		return SaveResult{}, err
 	}
+	if doc := t.file.Doc(); doc.Locked && edited {
+		return SaveResult{}, open.ErrLocked
+	}
 	var data []byte
 	if edited {
 		if found := c.secrets(t, text, keepSecrets, t.file.Doc().Path); len(found) > 0 {
@@ -456,7 +473,9 @@ func (a *API) SaveToWorkspace(id, text string, edited, keepSecrets bool) (SaveRe
 		c.mu.Lock()
 		format := t.format
 		c.mu.Unlock()
-		data = format.Encode(text)
+		if data, err = t.file.Seal(format.Encode(text)); err != nil {
+			return SaveResult{}, err
+		}
 	} else if data, err = t.file.OnDisk(); err != nil {
 		return SaveResult{}, errors.New("the file on disk can't be read")
 	}
@@ -474,6 +493,22 @@ func (a *API) SaveToWorkspace(id, text string, edited, keepSecrets bool) (SaveRe
 	v, err := c.openOne(made, "workspace")
 	if err != nil {
 		return SaveResult{}, err
+	}
+	if k := t.file.Keys(); k != nil && v.Locked { // the copy opens with the password just used
+		if copied, err := c.tab(v.ID); err == nil {
+			if k, err := k.Clone(); err == nil {
+				c.write.Lock()
+				if c.openWith(copied, k, false) == nil {
+					_, _ = c.unlocked(v.ID, copied)
+				} else {
+					k.Close()
+				}
+				c.write.Unlock()
+				if now, err := c.view(v.ID); err == nil {
+					v = now
+				}
+			}
+		}
 	}
 	return SaveResult{Kind: "saved", Tab: &v}, nil
 }

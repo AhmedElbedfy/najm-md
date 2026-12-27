@@ -18,7 +18,7 @@
   <nav class="tabs" id="tabs" role="tablist" aria-label="Open files"></nav>
   <div class="tools">
     <button type="button" id="btn-open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
-    <button type="button" id="btn-theme" class="btn ghost" title="Theme" aria-haspopup="dialog">Theme</button>
+    <button type="button" id="btn-settings" class="btn ghost" title="Theme, locking and the activity log (Ctrl+,)" aria-haspopup="dialog">Settings</button>
     <button type="button" id="btn-help" class="btn ghost" title="How Najm works (F1)">?</button>
   </div>
 </header>
@@ -58,6 +58,8 @@
     <span class="grow"></span>
     <button type="button" id="btn-star" class="btn ghost" aria-label="Favorite" aria-pressed="false">&#9734;</button>
     <button type="button" id="btn-history" class="btn ghost" title="Earlier versions of this file">History</button>
+    <button type="button" id="btn-pass" class="btn ghost" title="Change or remove the password" hidden>Password</button>
+    <button type="button" id="btn-lock" class="btn ghost">Lock&hellip;</button>
     <button type="button" id="btn-copy" class="btn ghost" title="Copy this file to your workspace">Save to workspace</button>
     <button type="button" id="btn-toc" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
   </div>
@@ -81,8 +83,17 @@
     <div class="locked" id="locked" hidden>
       <div class="lock-card">
         <div class="lock-icon" aria-hidden="true">&#128274;</div>
-        <h2>This file is locked</h2>
-        <p>It is a Najm/Majarra encrypted file. Unlocking with a password arrives in Najm v0.4.</p>
+        <h2 id="lock-title">This file is locked</h2>
+        <p class="mono" id="lock-name" dir="auto"></p>
+        <div id="lock-lines"></div>
+        <form id="unlock">
+          <div id="unlock-field"></div>
+          <label class="check" title="Until Najm locks or closes. The password is never written to disk."><input type="checkbox" id="unlock-remember"><span>Try this password on other locked files too, until Najm locks</span></label>
+          <p class="warn" id="unlock-msg" role="alert" hidden></p>
+          <button class="btn" id="unlock-go">Unlock</button>
+          <p class="muted small">Najm doesn't know your password. If it is lost, nobody can open the file.</p>
+        </form>
+        <button type="button" class="btn" id="unlock-history" hidden>Earlier versions</button>
       </div>
     </div>
   </section>
@@ -106,17 +117,37 @@
   </form>
 </dialog>
 
-<dialog id="dlg-theme" class="dlg">
+<dialog id="dlg-settings" class="dlg wide" aria-labelledby="set-title">
   <form method="dialog">
-    <h2>Theme</h2>
+    <h2 id="set-title">Settings</h2>
+    <h3>Theme</h3>
     <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
     <div class="modes" role="radiogroup" aria-label="Light or dark">
       <label><input type="radio" name="mode" value="auto"> Auto</label>
       <label><input type="radio" name="mode" value="light"> Light</label>
       <label><input type="radio" name="mode" value="dark"> Dark</label>
     </div>
+    <h3>Locked files</h3>
+    <label class="field"><span>Lock open files again after</span><select id="idle"></select></label>
+    <p class="muted">They also lock when Windows locks, another user signs in or this PC goes to sleep. Text you didn't save is kept, encrypted.</p>
+    <h3>Activity log</h3>
+    <div class="line"><p class="muted">What Najm opened, saved, locked and refused, on this PC only, for 90 days.</p><button type="button" class="btn ghost" id="btn-log">Show the log</button></div>
     <div class="row"><button value="close" class="btn">Done</button></div>
   </form>
+</dialog>
+
+<dialog id="dlg-log" class="dlg huge" aria-labelledby="log-title">
+  <h2 id="log-title">Activity log</h2>
+  <div class="line">
+    <select id="log-kind" aria-label="What to show"><option value="all">Everything</option><option value="locks">Locking</option><option value="files">Files</option><option value="refused">Refused and failed</option></select>
+    <input type="search" id="log-find" placeholder="Filter" aria-label="Filter the log" spellcheck="false" autocomplete="off" maxlength="200" dir="auto">
+  </div>
+  <div class="log" tabindex="0" role="region" aria-labelledby="log-title">
+    <table><thead><tr><th>When</th><th>What</th><th>File</th><th>Detail</th></tr></thead><tbody id="log-rows"></tbody></table>
+    <p class="muted pad" id="log-none">Nothing here.</p>
+  </div>
+  <p class="muted">It never holds text from your files, passwords or what you search for. Lines older than 90 days are deleted.</p>
+  <div class="row"><button type="button" class="btn" data-close>Close</button></div>
 </dialog>
 
 <dialog id="dlg-history" class="dlg huge" aria-labelledby="hist-title">
@@ -141,14 +172,17 @@
       <li><b>Saves carefully.</b> A save replaces the file in one step, so a crash never leaves half a file. If the file changed on disk meanwhile, Najm shows the difference and asks. Outside your workspace it asks before the first save.</li>
       <li><b>Keeps text you didn't save.</b> While you type, Najm keeps a copy on this PC. After a crash or an update it offers your text again.</li>
       <li><b>Warns about secrets.</b> Before a save, Najm looks for passwords, keys and tokens. It is a safety net, not a guarantee. Nothing it finds is logged or sent.</li>
-      <li><b>History and trash.</b> Najm keeps the versions of each file it saves, and files you delete here, for 30 days. These copies aren't encrypted. They are in <span class="mono" id="help-datadir"></span>, which other ordinary users of this PC can't open.</li>
+      <li><b>History and trash.</b> Najm keeps the versions of each file it saves, and files you delete here, for 30 days. Copies of a locked file are locked too. Copies of other files are readable, in <span class="mono" id="help-datadir"></span>, which other ordinary users of this PC can't open.</li>
+      <li><b>Locks files with a password.</b> Lock turns <code>notes.md</code> into <code>notes.md.enc</code>, encrypted with AES-256; your password becomes the key through Argon2id, which makes guessing slow. The readable file goes only after the locked one is written and opened again. While you edit, only encrypted text reaches the disk. The same file opens in Majarra.</li>
+      <li><b>Locks again by itself</b> after the time you choose in Settings, and when Windows locks or sleeps.</li>
+      <li><b>What the lock can't promise.</b> A lost password can't be recovered by anyone. The readable file from before the lock is deleted, not wiped, so recovery tools, backups and cloud version histories may still have it. While a file is open its text is in memory, and Najm can't be sure that every trace is cleared or that Windows didn't write some to its page file. A program that runs as you, or someone who records your keys, can read what you can. The file's name, size and dates aren't hidden.</li>
       <li><b>No internet.</b> Najm makes no network connections. Web pictures show as a placeholder. Web links open in your browser only after you confirm.</li>
       <li><b>Safe display.</b> HTML inside a Markdown file is never run. Scripts, forms and frames are removed before anything is shown.</li>
-      <li><b>Local activity log.</b> Najm notes what it opened, saved, deleted and refused, with file paths and times, never file contents or what you search for. It stays on this PC in <span class="mono" id="help-logdir"></span>.</li>
+      <li><b>Local activity log.</b> Najm notes what it opened, saved, locked, deleted and refused, with file paths and times, never file contents, passwords or what you search for. It stays on this PC for 90 days, in <span class="mono" id="help-logdir"></span>. See it in Settings.</li>
       <li><b>One window.</b> Opening another file while Najm runs adds a tab to the same window.</li>
     </ul>
     <h2>Keys</h2>
-    <p class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd> edit or read, <kbd>Ctrl</kbd>+<kbd>S</kbd> save, <kbd>Esc</kbd> back to reading, <kbd>Ctrl</kbd>+<kbd>F</kbd> find in the editor, <kbd>Ctrl</kbd>+<kbd>N</kbd> new file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> search your files, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> show your files, <kbd>Ctrl</kbd>+<kbd>\</kbd> contents. In the file list: <kbd>F2</kbd> rename, <kbd>Delete</kbd> delete.</p>
+    <p class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd> edit or read, <kbd>Ctrl</kbd>+<kbd>S</kbd> save, <kbd>Esc</kbd> back to reading, <kbd>Ctrl</kbd>+<kbd>F</kbd> find in the editor, <kbd>Ctrl</kbd>+<kbd>L</kbd> lock this file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> lock all, <kbd>Ctrl</kbd>+<kbd>N</kbd> new file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> search your files, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> show your files, <kbd>Ctrl</kbd>+<kbd>\</kbd> contents. In the file list: <kbd>F2</kbd> rename, <kbd>Delete</kbd> delete.</p>
     <p class="muted" id="help-facts"></p>
     <div class="row"><button value="close" class="btn">Close</button></div>
   </form>

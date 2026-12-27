@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -98,6 +99,14 @@ func (d *Dir) Rename(from, to string) error {
 	return d.guard.Rename(from, to)
 }
 
+// Make creates a folder.
+func (d *Dir) Make(name string) error {
+	if d == nil {
+		return ErrOff
+	}
+	return d.guard.MkdirAll(name)
+}
+
 // Exists reports whether name is there.
 func (d *Dir) Exists(name string) bool {
 	if d == nil {
@@ -133,6 +142,40 @@ func (d *Dir) List(name string) []Item {
 		out = append(out, Item{Name: rest, IsDir: e.IsDir, Size: e.Size, Modified: e.Info.ModTime()})
 	}
 	return out
+}
+
+// Clear deletes a folder with the files directly inside it.
+func (d *Dir) Clear(name string) error {
+	if !d.Exists(name) {
+		return nil
+	}
+	var errs []error
+	for _, it := range d.List(name) {
+		errs = append(errs, d.Remove(name+"/"+it.Name))
+	}
+	return errors.Join(append(errs, d.Remove(name))...)
+}
+
+var tempRe = regexp.MustCompile(`^\..+\.tmp-[0-9a-f]{16}$`)
+
+// CleanTemp removes half-written files that a crash or a power cut left in
+// folder and below. Call it at start, when nothing else writes here: they
+// may hold text of a file that was locked since.
+func (d *Dir) CleanTemp(folder string) {
+	if d == nil {
+		return
+	}
+	r, err := os.OpenRoot(d.path)
+	if err != nil {
+		return
+	}
+	defer func() { _ = r.Close() }()
+	_ = fs.WalkDir(r.FS(), folder, func(p string, e fs.DirEntry, err error) error {
+		if err == nil && e.Type().IsRegular() && tempRe.MatchString(e.Name()) {
+			_ = r.Remove(p)
+		}
+		return nil
+	})
 }
 
 // WriteJSON and ReadJSON store small records.
