@@ -93,7 +93,11 @@ try {
     Press 'Settings'
     Check 'Settings offers the times' { Find $CT::ComboBox 'Lock open files again after' }
     Shot '8-settings'
-    Click (Find $CT::Text 'Lock open files again after'); Start-Sleep -Milliseconds 300; Keys '{UP}' # its label: from 5 minutes
+    # A list opens on a click, so this one needs SetFocus: again, if the key got lost.
+    foreach ($try in 1..3) {
+        (Find $CT::ComboBox 'Lock open files again after').SetFocus(); Start-Sleep -Milliseconds 300; Keys '{UP}'; Start-Sleep -Milliseconds 500 # from 5 minutes
+        if (@(Log | Where-Object { $_.event -eq 'setting' }).Count) { break }
+    }
     Check 'one minute is chosen' { @(Log | Where-Object { $_.event -eq 'setting' })[-1].detail -like 'lock after 1 idle*' } 5
     Press 'Done'
     Edit; Keys '^{END}'; Keys "{ENTER}idle words $secret"

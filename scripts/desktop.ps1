@@ -55,6 +55,8 @@ function Check([string]$name, [scriptblock]$test, [int]$seconds = 20) {
     } until ($ok -or (Get-Date) -gt $until)
     $line = if ($ok) { "PASS  $name" } else { $script:failed++; "FAIL  $name$why" }
     $results.Add($line); Write-Host $line
+    # After a few failures the rest only waits for things that can't come.
+    if (-not $ok -and $script:failed -ge 5) { throw 'too many checks failed, so the rest was not tried' }
 }
 function Shot([string]$name) {
     Start-Sleep -Milliseconds 700

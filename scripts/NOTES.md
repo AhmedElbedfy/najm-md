@@ -1,7 +1,7 @@
 # scripts
 
 Version: 0.4.0
-Code-SHA256: 81b287edb9859dbdb87fc57d3b716531ba6e126f8b379f92f00ac78cd518d8c5
+Code-SHA256: 9f73f58e97aef8968983d9db38086e860fcd00ec72e1c7ef42d1da0b931727b2
 
 **What it does:** repo checks and the Windows release build.
 
@@ -17,6 +17,6 @@ Code-SHA256: 81b287edb9859dbdb87fc57d3b716531ba6e126f8b379f92f00ac78cd518d8c5
 
 **Interface:** run by `.github/workflows/build.yml`. `windows-check.ps1 -Zip <zip> -Out <folder>` exits 1 if any check fails.
 
-**How to change it:** add a `Check 'name' { condition }` line for each new way a user opens or sees something. A condition is retried until it is true or the time is up. Use `Visible`, not `Find`, for anything the user must see without scrolling: v0.2.0 had the document in the window but below the fold.
+**How to change it:** a script stops after 5 failed checks, because the rest would only wait. Add a `Check 'name' { condition }` line for each new way a user opens or sees something. A condition is retried until it is true or the time is up. Use `Visible`, not `Find`, for anything the user must see without scrolling: v0.2.0 had the document in the window but below the fold.
 
 **Gotchas:** put the cursor in a field with `Focus`, which clicks. UI Automation's `SetFocus` made typed keys disappear in about one run of ten. `windows-check.ps1`, `edit-check.ps1` and `lock-check.ps1` need Windows PowerShell 5.1 (UI Automation) and a throwaway machine: they write to HKCU and `%APPDATA%\Najm`. Keep every `.ps1` file ASCII, because PowerShell 5.1 misreads UTF-8 without a BOM.
