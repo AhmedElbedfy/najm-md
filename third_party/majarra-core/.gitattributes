@@ -1,0 +1,3 @@
+# Same bytes on every machine: vectors, tests and the NOTES stamps depend on it.
+* text=auto eol=lf
+*.enc binary

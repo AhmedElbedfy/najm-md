@@ -1,7 +1,7 @@
 # installer
 
-Version: 0.2.2
-Code-SHA256: 7346434954146342d9ac446c7148975d92746bb5a6c669a506a076d3a4523fac
+Version: 0.3.0
+Code-SHA256: d092541a851863bb590df74aad390e830d4bf14920106b9b8093d73a2f19e0fb
 
 **What it does:** the Windows installer, `najm-X.Y.Z.msi`, built with WiX Toolset 5 like Fanar's. One MSI for everyone on the PC (per machine, needs an administrator). It holds the same `najm.exe` as the portable zip.
 
@@ -15,7 +15,7 @@ Code-SHA256: 7346434954146342d9ac446c7148975d92746bb5a6c669a506a076d3a4523fac
 | `dialog.bmp`, `banner.bmp` | Pictures in the installer's windows, drawn by `internal/tools/genassets` |
 | `check.ps1` | CI only: installs, updates, uses and removes the MSI on a real Windows desktop |
 
-**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `windows` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
+**Interface:** the `msi` job in `.github/workflows/build.yml` takes the exe out of the portable zip the `windows` job made, builds the MSI, builds an older one (0.0.1, a slightly different exe) for the update test, downloads the last published MSI for a real update, and runs `check.ps1`. Screenshots, `results.txt` and the Windows Installer logs are in the run's `msi-check` artifact.
 
 ## What it installs
 
@@ -40,7 +40,7 @@ It never touches `%APPDATA%\Najm` (log, window settings, instance key, browser p
 
 - `MajorUpgrade` with the fixed `UpgradeCode` `C7B07DCC-BBF7-436F-84C6-AA42B180BA9F`. **Never change it**, or a new MSI installs beside the old one.
 - The old version is removed first, then the new one installed. A lower version is refused (exit code 1603).
-- A running Najm is closed by Windows Installer: a silent update closes it without asking. That is fine while Najm only reads. **When editing arrives (v0.3), unsaved text must survive this** (`WM_QUERYENDSESSION`).
+- A running Najm is closed by Windows Installer: a silent update closes it without asking. Text that wasn't saved survives: Najm keeps it on disk while the user types and offers it at the next start (`internal/drafts`). `check.ps1` tests this.
 
 ## How to change it
 

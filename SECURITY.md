@@ -1,10 +1,14 @@
 # Security
 
-Najm reads files that may come from anywhere, so it is built to treat every Markdown file as hostile. See the threat model in [AGENTS.md](AGENTS.md).
+Najm opens files that may come from anywhere, so it is built to treat every Markdown file as hostile. See the threat model in [AGENTS.md](AGENTS.md).
 
 ## Reporting a problem
 
 Please report security issues privately through GitHub's **Report a vulnerability** button on this repository (Security tab), not in a public issue. Include the Najm version, Windows version and, if you can, a small Markdown file that shows the problem. You will get a reply within 7 days.
+
+## What Najm keeps on your PC
+
+Earlier versions, deleted files and unsaved text are plain text in `%APPDATA%\Najm`. Other ordinary users of the PC can't read them; administrators and programs you run can. The secret warning before a save uses patterns: it can miss a secret.
 
 ## Supported versions
 

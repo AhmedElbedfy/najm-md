@@ -1,6 +1,6 @@
 # render
 
-Version: 0.3.0
+Version: 0.3.1
 Code-SHA256: 33c842fd1df8c46efc7185a1aa019ddbf8278d3dc80b48a785f94460cd760d2d
 
 **What it does:** Markdown to sanitized HTML with goldmark (GFM tables, task lists, strikethrough, autolinks, footnotes). Adds `dir="auto"` to text blocks so Arabic reads right to left. Collects headings for a table of contents, reads front matter, and swaps remote images for a placeholder.

@@ -1,10 +1,14 @@
 // Package viewer holds Najm's open tabs and is the only thing the window's
 // page can call.
 //
-// The page never sends a file path. It gets tab IDs, and every image or link
-// it asks about is resolved here against that tab's folder guard. Paths come
-// only from Windows (double-click, Open with, a second launch), a drop on the
-// window or Najm's own Open dialog, all on the Go side.
+// The page never sends a file path. It gets IDs for tabs, for files and
+// folders in the workspace and for recent files, and everything it asks for
+// is resolved here through a folder guard. Paths come only from Windows
+// (double-click, Open with, a second launch), a drop on the window or Najm's
+// own dialogs, all on the Go side.
+//
+// viewer.go holds the tabs, edit.go editing, saving and history, space.go
+// the workspace, trash and search.
 package viewer
 
 import (
@@ -18,11 +22,18 @@ import (
 	"time"
 
 	"github.com/AhmedElbedfy/najm-md/internal/activity"
+	"github.com/AhmedElbedfy/najm-md/internal/appdata"
+	"github.com/AhmedElbedfy/najm-md/internal/drafts"
+	"github.com/AhmedElbedfy/najm-md/internal/editor"
+	"github.com/AhmedElbedfy/najm-md/internal/history"
 	"github.com/AhmedElbedfy/najm-md/internal/open"
+	"github.com/AhmedElbedfy/najm-md/internal/state"
+	"github.com/AhmedElbedfy/najm-md/internal/trash"
+	"github.com/AhmedElbedfy/najm-md/internal/workspace"
 )
 
 // Version is Najm's version, shown in the app.
-const Version = "0.2.2"
+const Version = "0.3.0"
 
 // MaxTabs keeps a runaway drop (or a script) from opening thousands of tabs.
 const MaxTabs = 64
@@ -32,6 +43,11 @@ const (
 	EventOpened = "najm:opened" // Tab
 	EventFocus  = "najm:focus"  // tab ID
 	EventError  = "najm:error"  // Problem
+	EventTab    = "najm:tab"    // Tab: the same document under a new name or place
+	EventGone   = "najm:gone"   // tab ID: its file was deleted here
+	EventDisk   = "najm:disk"   // list of tab IDs whose file changed on disk
+	EventTree   = "najm:tree"   // the workspace changed
+	EventQuit   = "najm:quit"   // the user wants to close Najm, and some text is not saved
 )
 
 // Host is what the viewer needs from the desktop shell (Wails in the app,
@@ -40,12 +56,16 @@ type Host interface {
 	Emit(name string, data any)
 	OpenURL(url string) error
 	PickFiles() ([]string, error)
+	PickFolder(start string) (string, error)
 	Focus()
+	Quit()
 }
 
 // Tab is one open document.
 type Tab struct {
-	ID string `json:"id"`
+	ID      string `json:"id"`
+	Unsaved bool   `json:"unsaved"` // Najm holds text for it that was never saved
+	Starred bool   `json:"starred"`
 	open.Document
 }
 
@@ -55,24 +75,50 @@ type Problem struct {
 	Message string `json:"message"`
 }
 
-// Core holds the tabs. Go code (main.go) calls OpenPaths; the page calls
-// the methods on API.
+// tab is what Core knows about one open document.
+type tab struct {
+	file   *open.File
+	format editor.Format
+	base   [32]byte        // the content the user's text was typed over
+	dirty  bool            // the page holds unsaved text
+	keep   map[string]bool // secrets the user chose to keep
+}
+
+// Core holds the tabs and the workspace. Go code (main.go) calls OpenPaths;
+// the page calls the methods on API.
 type Core struct {
-	mu      sync.Mutex
-	host    Host
-	log     *activity.Log
-	files   map[string]*open.File
-	order   []string
-	ready   bool
-	early   []Problem // problems before the page was ready
-	started time.Time
-	readyAt time.Duration
+	mu       sync.Mutex
+	host     Host
+	log      *activity.Log
+	tabs     map[string]*tab
+	order    []string
+	ready    bool
+	early    []Problem // problems before the page was ready
+	started  time.Time
+	readyAt  time.Duration
+	places   map[string]string // IDs of recent files and favorites
+	approved map[string]bool   // files outside the workspace the user agreed to change
+	space    *workspace.Space
+	askedAt  time.Time // when closing was last held back for unsaved text
+	quitting bool
+
+	write   sync.Mutex // one change to files at a time
+	data    *appdata.Dir
+	state   *state.State
+	history *history.Store
+	drafts  *drafts.Store
+	trash   *trash.Store
 }
 
 // New makes a Core. started is the process start time, for the startup
-// figure shown in About.
-func New(host Host, log *activity.Log, started time.Time) *Core {
-	return &Core{host: host, log: log, files: map[string]*open.File{}, started: started}
+// figure shown in About. data is Najm's own folder; with nil Najm still
+// reads and saves, but keeps no history, trash, workspace or unsaved text.
+func New(host Host, log *activity.Log, started time.Time, data *appdata.Dir) *Core {
+	return &Core{
+		host: host, log: log, tabs: map[string]*tab{}, started: started,
+		places: map[string]string{}, approved: map[string]bool{}, data: data,
+		state: state.Load(data), history: history.New(data), drafts: drafts.New(data), trash: trash.New(data),
+	}
 }
 
 // SetHost sets the desktop shell once it exists.
@@ -122,35 +168,66 @@ func (c *Core) openOne(p, source string) (Tab, error) {
 		return Tab{}, err
 	}
 	c.mu.Lock()
-	for _, id := range c.order {
-		if samePath(c.files[id].Doc.Path, abs) {
-			c.mu.Unlock()
-			c.emit(EventFocus, id)
-			return Tab{ID: id, Document: *c.files[id].Doc}, nil
-		}
+	if id := c.tabOf(abs); id != "" {
+		c.mu.Unlock()
+		c.emit(EventFocus, id)
+		return c.view(id)
 	}
 	if len(c.order) >= MaxTabs {
 		c.mu.Unlock()
 		return Tab{}, errors.New("too many tabs are open; close some first")
 	}
+	var root *open.Root
+	if c.space != nil {
+		root = c.space.Root
+	}
 	c.mu.Unlock()
 
-	f, err := open.Load(abs)
+	f, err := open.LoadIn(abs, root)
 	if err != nil {
 		return Tab{}, err
 	}
 	id := newID()
 	c.mu.Lock()
-	c.files[id] = f
+	c.tabs[id] = &tab{file: f, base: f.Sum(), keep: map[string]bool{}}
 	c.order = append(c.order, id)
 	ready := c.ready
 	c.mu.Unlock()
 	c.log.Add("open", abs, source)
-	t := Tab{ID: id, Document: *f.Doc}
+	c.state.Opened(abs)
+	t, err := c.view(id)
+	if err != nil {
+		return Tab{}, err
+	}
 	if ready {
 		c.emit(EventOpened, t)
 	}
 	return t, nil
+}
+
+// tabOf returns the ID of the tab that shows abs, or "". The caller holds c.mu.
+func (c *Core) tabOf(abs string) string {
+	for _, id := range c.order {
+		if samePath(c.tabs[id].file.Doc().Path, abs) {
+			return id
+		}
+	}
+	return ""
+}
+
+// view is what the page gets to know about a tab.
+func (c *Core) view(id string) (Tab, error) {
+	t, err := c.tab(id)
+	if err != nil {
+		return Tab{}, err
+	}
+	d := t.file.Doc()
+	_, unsaved := c.drafts.Load(d.Path)
+	starred := false
+	for _, p := range c.state.Favorites() {
+		starred = starred || samePath(p, d.Path)
+	}
+	return Tab{ID: id, Document: d, Unsaved: unsaved, Starred: starred}, nil
 }
 
 func (c *Core) problem(p Problem) {
@@ -175,25 +252,34 @@ func (c *Core) emit(name string, data any) {
 	}
 }
 
-func (c *Core) file(id string) (*open.File, error) {
+func (c *Core) tab(id string) (*tab, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	f, ok := c.files[id]
+	t, ok := c.tabs[id]
 	if !ok {
 		return nil, errors.New("this tab is closed")
 	}
-	return f, nil
+	return t, nil
 }
 
-// CloseAll releases every tab (on quit).
+func (c *Core) file(id string) (*open.File, error) {
+	t, err := c.tab(id)
+	if err != nil {
+		return nil, err
+	}
+	return t.file, nil
+}
+
+// CloseAll releases every tab and the workspace (on quit).
 func (c *Core) CloseAll() {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	for _, f := range c.files {
-		f.Close()
+	tabs, sp := c.tabs, c.space
+	c.tabs, c.order, c.space = map[string]*tab{}, nil, nil
+	c.mu.Unlock()
+	for _, t := range tabs {
+		t.file.Close()
 	}
-	c.files = map[string]*open.File{}
-	c.order = nil
+	sp.Close() // waits for a running Scan, which needs c.mu to finish
 }
 
 // API is the set of methods the page can call. It is the only type bound to
@@ -224,10 +310,13 @@ func (a *API) Ready() Start {
 		st.Problems = []Problem{}
 	}
 	c.early = nil
-	for _, id := range c.order {
-		st.Tabs = append(st.Tabs, Tab{ID: id, Document: *c.files[id].Doc})
-	}
+	order := append([]string(nil), c.order...)
 	c.mu.Unlock()
+	for _, id := range order {
+		if t, err := c.view(id); err == nil {
+			st.Tabs = append(st.Tabs, t)
+		}
+	}
 	c.log.Add("ready", "", "startup "+c.readyAt.Round(time.Millisecond).String())
 	return st
 }
@@ -236,9 +325,9 @@ func (a *API) Ready() Start {
 func (a *API) Close(id string) {
 	c := a.c
 	c.mu.Lock()
-	f, ok := c.files[id]
+	t, ok := c.tabs[id]
 	if ok {
-		delete(c.files, id)
+		delete(c.tabs, id)
 		for i, x := range c.order {
 			if x == id {
 				c.order = append(c.order[:i], c.order[i+1:]...)
@@ -248,8 +337,8 @@ func (a *API) Close(id string) {
 	}
 	c.mu.Unlock()
 	if ok {
-		f.Close()
-		c.log.Add("close", f.Doc.Path, "")
+		t.file.Close()
+		c.log.Add("close", t.file.Doc().Path, "")
 	}
 }
 
@@ -260,10 +349,10 @@ func (a *API) Reload(id string) (Tab, error) {
 		return Tab{}, err
 	}
 	if err := f.Reload(); err != nil {
-		a.c.log.Add("reload_failed", f.Doc.Path, err.Error())
+		a.c.log.Add("reload_failed", f.Doc().Path, err.Error())
 		return Tab{}, err
 	}
-	return Tab{ID: id, Document: *f.Doc}, nil
+	return a.c.view(id)
 }
 
 // Image returns a local image for a tab as a data: URL.
@@ -274,7 +363,7 @@ func (a *API) Image(id, src string) (string, error) {
 	}
 	u, err := f.Image(src)
 	if err != nil {
-		a.c.log.Add("image_blocked", f.Doc.Path, trim(src, 200))
+		a.c.log.Add("image_blocked", f.Doc().Path, trim(src, 200))
 	}
 	return u, err
 }
@@ -286,7 +375,7 @@ type LinkResult struct {
 }
 
 // Link resolves a link clicked in a tab. Links to other Markdown files in
-// the same folder open (or focus) a tab. Web links come back as "external"
+// the same folder, or anywhere in the workspace for a file in it, open (or focus) a tab. Web links come back as "external"
 // for the page to confirm; nothing is opened yet.
 func (a *API) Link(id, href string) (LinkResult, error) {
 	f, err := a.c.file(id)
@@ -305,7 +394,7 @@ func (a *API) Link(id, href string) (LinkResult, error) {
 		}
 		res.Target = ""
 	case "blocked":
-		a.c.log.Add("link_blocked", f.Doc.Path, trim(href, 200))
+		a.c.log.Add("link_blocked", f.Doc().Path, trim(href, 200))
 	}
 	return res, nil
 }
@@ -340,6 +429,7 @@ func (a *API) OpenDialog() ([]Tab, error) {
 type About struct {
 	Version   string  `json:"version"`
 	LogDir    string  `json:"logDir"`
+	DataDir   string  `json:"dataDir"`
 	StartupMS float64 `json:"startupMs"`
 	OS        string  `json:"os"`
 }
@@ -350,7 +440,7 @@ func (a *API) Info() About {
 	c.mu.Lock()
 	ms := float64(c.readyAt.Microseconds()) / 1000
 	c.mu.Unlock()
-	return About{Version: Version, LogDir: c.log.Dir(), StartupMS: ms, OS: runtime.GOOS}
+	return About{Version: Version, LogDir: c.log.Dir(), DataDir: c.data.Path(), StartupMS: ms, OS: runtime.GOOS}
 }
 
 func trim(s string, n int) string {

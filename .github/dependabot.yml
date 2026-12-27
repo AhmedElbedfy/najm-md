@@ -4,6 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend/editor
+    schedule:
+      interval: weekly
+    groups:
+      editor:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

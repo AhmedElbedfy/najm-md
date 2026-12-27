@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 (unreleased)
+
+- `fsguard`: `Rename` returns the new `ErrExists` when the target name is taken, and can change only the case of a name (`readme.md` to `README.md`) on Windows.
+- `fsguard`: the `..` error text follows Go's style rule, which had stopped CI before the security scans.
+- CI: newest Go 1.26 patch, tests on Windows too, and every check runs even when an earlier one fails. Actions are pinned to a commit.
+- The first `gosec` run found nothing to fix in the library; three findings are marked with the reason they are safe.
+- No format change and no new dependencies.
+
 ## 0.3.0 (unreleased)
 
 - `fsguard` package: folder-confined file access built on Go's `os.Root`, a strict cross-platform name policy (no `..`, drives, UNC, alternate data streams, Windows device names, invisible characters, trailing dots), extension allow-list, size limits, atomic writes with an optional conflict check, safe Walk, Rename, MkdirAll, Remove.

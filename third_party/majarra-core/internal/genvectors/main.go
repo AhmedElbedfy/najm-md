@@ -36,12 +36,12 @@ func sum(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:
 func main() {
 	out := flag.String("out", "testdata/vectors", "output folder")
 	flag.Parse()
-	if err := os.MkdirAll(*out, 0o755); err != nil {
+	if err := os.MkdirAll(*out, 0o750); err != nil {
 		log.Fatal(err)
 	}
 	var list []vectors.Vector
 	write := func(name string, data []byte, v vectors.Vector) {
-		if err := os.WriteFile(filepath.Join(*out, name), data, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(*out, name), data, 0o600); err != nil {
 			log.Fatal(err)
 		}
 		v.File = name
@@ -63,6 +63,7 @@ func main() {
 	long := []byte(lb.String())
 	ok("long.md.enc", "About 200 KB, password", pw, must(format.Encrypt(long, format.Lock{Password: []byte(pw), Argon2: fast}, nil)), long)
 
+	// #nosec G101 -- a made-up password for a published test file.
 	arPw := "كلمة-سر-تجريبية"
 	ar := []byte("# ملاحظات الفريق\n\nمراجعة سياسات الجدار الناري يوم الخميس.\n")
 	ok("arabic.md.enc", "Arabic text and an Arabic password (UTF-8 bytes, no normalization)", arPw, must(format.Encrypt(ar, format.Lock{Password: []byte(arPw), Argon2: fast}, nil)), ar)
@@ -116,7 +117,7 @@ func main() {
 	bad("plain-markdown.md.enc", "A plain Markdown file renamed to .md.enc", []byte("# Not encrypted\n"), pwV, "ErrNotMajarra")
 
 	j := must(json.MarshalIndent(list, "", "  "))
-	if err := os.WriteFile(filepath.Join(*out, "vectors.json"), append(j, '\n'), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(*out, "vectors.json"), append(j, '\n'), 0o600); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("wrote %d vectors to %s\n", len(list), *out)

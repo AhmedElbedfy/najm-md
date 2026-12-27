@@ -1,0 +1,14 @@
+# workspace
+
+Version: 0.3.0
+Code-SHA256: 5d76684c20d9677c56e04d794ef311c25aa8c24e720e910863298730698ce748
+
+**What it does:** the folder the user picked: its tree, new files from templates, rename, move, delete, restore, and noticing changes made by other programs.
+
+**Files:** `workspace.go`, `templates.go`, `watch.go` (one call after a burst of changes), `watch_windows.go` (ReadDirectoryChangesW), `watch_other.go` (looks every 2 s), `os_windows.go`, `os_other.go`, tests.
+
+**Interface:** `Check`, `Open(dir, dataDir)`, `Space`: `Scan`, `Tree`, `Watch`, `NewFile`, `NewFolder`, `Rename`, `Move`, `Delete(id, keep)`, `Import`, `Restore`, `Path`, `Find`, `Close`; `Moved.Map`; `Suggested`, `Templates`, `Body`.
+
+**How to change it:** the page sends IDs (an HMAC of the relative path) and single names. Never add a method that takes a path. Nothing here may replace an existing file. Names Windows reports are only a hint to list the folder again; don't use them as paths.
+
+**Gotchas:** open documents of the workspace read through one shared root, so no tab holds a subfolder open and Windows can rename it. Junctions, symlinks, hidden names and other file types are not in the tree. A folder is deleted only when it is really empty, hidden files included. Files that OneDrive keeps online are found by name only, because reading them would download them. A network share that can't report changes is listed every 10 s.

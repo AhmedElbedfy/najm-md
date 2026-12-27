@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/AhmedElbedfy/najm-md/internal/activity"
+	"github.com/AhmedElbedfy/najm-md/internal/appdata"
 )
 
 type fakeHost struct {
@@ -15,6 +16,8 @@ type fakeHost struct {
 	events []string
 	urls   []string
 	pick   []string
+	folder string
+	quit   int
 }
 
 func (h *fakeHost) Emit(name string, data any) {
@@ -25,6 +28,21 @@ func (h *fakeHost) Emit(name string, data any) {
 func (h *fakeHost) OpenURL(u string) error       { h.urls = append(h.urls, u); return nil }
 func (h *fakeHost) PickFiles() ([]string, error) { return h.pick, nil }
 func (h *fakeHost) Focus()                       {}
+func (h *fakeHost) PickFolder(string) (string, error) {
+	return h.folder, nil
+}
+func (h *fakeHost) Quit() { h.quit++ }
+func (h *fakeHost) count(name string) int {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	n := 0
+	for _, e := range h.events {
+		if e == name {
+			n++
+		}
+	}
+	return n
+}
 
 func setup(t *testing.T) (string, *Core, *API, *fakeHost) {
 	t.Helper()
@@ -43,7 +61,12 @@ func setup(t *testing.T) (string, *Core, *API, *fakeHost) {
 		t.Fatal(err)
 	}
 	h := &fakeHost{}
-	c := New(h, log, time.Now())
+	data, err := appdata.Open(filepath.Join(t.TempDir(), "Najm"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(data.Close)
+	c := New(h, log, time.Now(), data)
 	t.Cleanup(c.CloseAll) // open tabs hold their folder, so Windows could not delete it
 	return dir, c, NewAPI(c), h
 }

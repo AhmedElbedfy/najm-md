@@ -1,5 +1,6 @@
 /najm.exe
 /bin/
 /dist/
+/frontend/editor/node_modules/
 *.test
 *.out

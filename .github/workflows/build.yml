@@ -27,8 +27,29 @@ jobs:
       - name: majarra-core tests on Windows
         working-directory: third_party/majarra-core
         run: go test -count=1 ./...
+      - name: go.mod is tidy
+        run: |
+          go mod tidy -diff
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+
+  editor:
+    # The packed editor in frontend/dist/vendor must be exactly what the
+    # pinned packages give, so nobody can slip code into it.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/editor
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install the pinned packages, without running their scripts
+        run: npm ci --ignore-scripts
+      - name: Known vulnerabilities
+        run: npm audit --audit-level=high
+      - name: The packed editor is unchanged
+        run: |
+          npm run build
+          git diff --exit-code -- ../dist/vendor
 
   windows:
     # Builds the zip people download, then uses it on a real Windows desktop.
@@ -61,6 +82,16 @@ jobs:
         with:
           name: windows-check
           path: windows-check/
+      - name: Edit, save and organize files
+        if: success() || failure()
+        shell: powershell
+        timeout-minutes: 12
+        run: scripts\edit-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out edit-check
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: edit-check
+          path: edit-check/
 
   msi:
     # Builds the installer around the najm.exe in that zip, then installs,
@@ -97,10 +128,17 @@ jobs:
           name: najm-msi
           path: dist/
           if-no-files-found: error
+      - name: Get the last published MSI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.2.2 --pattern najm-0.2.2.msi --dir previous
+          echo "bfdb13490e36421325f53c20d261b940dbdfccbbf25197e6f34db0d227f2476c  previous/najm-0.2.2.msi" | sha256sum -c
       - name: Install, update, use and remove it
         shell: powershell
-        timeout-minutes: 15
-        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
+        timeout-minutes: 18
+        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Previous previous\najm-0.2.2.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
       - uses: actions/upload-artifact@v7
         if: always()
         with:

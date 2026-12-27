@@ -1,7 +1,7 @@
 # nonet
 
-Version: 0.2.2
-Code-SHA256: 69e938d18df8895b8ed8ffba61f126e415994f555574add34d18c9fcb3825343
+Version: 0.3.0
+Code-SHA256: 823236512f7cfcec7aa1eb18ea3058fddc882532a33b6f900382ea65f38d1e72
 
 **What it does:** one test package. Fails if Najm's non-test Go code (and the majarra-core copy in `third_party/`, which ships inside najm.exe) imports network packages or calls dial/listen/HTTP client functions, and if the page files reference remote URLs, `eval`, WebSocket and similar.
 
