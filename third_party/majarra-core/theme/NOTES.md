@@ -1,6 +1,6 @@
 # theme
 
-Version: 0.3.1
+Version: 0.4.0
 Code-SHA256: b81e16ba22d143f5f0ed65281f5fedfcb89ba039dc5f9375f7e777b28fe13790
 
 **What it does:** the five shared looks (Night default, Leaf, Bloom, Sprout, Ocean), each light and dark, as `--mj-*` CSS custom properties.

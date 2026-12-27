@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Adds Najm to "Open with" for .md and .markdown files, for the current
+  Adds Najm to "Open with" for .md, .markdown and .md.enc files, for the current
   Windows user only. No administrator rights needed.
 
 .DESCRIPTION
@@ -10,6 +10,7 @@
     Applications\najm.exe                makes Najm show in "Open with"
     .md\OpenWithProgids     Najm.Markdown
     .markdown\OpenWithProgids Najm.Markdown
+    .enc\OpenWithProgids    Najm.Markdown (locked files end in .md.enc)
   It never deletes or replaces your current default app. Windows only lets
   you choose the default yourself: right-click a .md file, Open with,
   Choose another app, pick Najm and tick "Always".
@@ -61,7 +62,7 @@ Set-Value "Software\Classes\$progId\shell\open\command" '' $open
 Set-Value 'Software\Classes\Applications\najm.exe' 'FriendlyAppName' 'Najm'
 Set-Value 'Software\Classes\Applications\najm.exe\DefaultIcon' '' $icon
 Set-Value 'Software\Classes\Applications\najm.exe\shell\open\command' '' $open
-foreach ($ext in '.md', '.markdown') {
+foreach ($ext in '.md', '.markdown', '.enc') { # a locked file is name.md.enc
     Set-Value 'Software\Classes\Applications\najm.exe\SupportedTypes' $ext ''
     # An empty value named after the ProgID adds Najm to this type's Open with list.
     $k = $hkcu.CreateSubKey("Software\Classes\$ext\OpenWithProgids")
@@ -72,6 +73,6 @@ foreach ($ext in '.md', '.markdown') {
 Add-Type -Namespace Najm -Name Shell -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e, uint f, System.IntPtr a, System.IntPtr b);'
 [Najm.Shell]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
 
-Write-Host "Najm added to Open with for .md and .markdown (current user only)."
+Write-Host "Najm added to Open with for .md, .markdown and .md.enc (current user only)."
 Write-Host "Opens with: $open"
 Write-Host "To make Najm the default: right-click a .md file > Open with > Choose another app > Najm > Always."

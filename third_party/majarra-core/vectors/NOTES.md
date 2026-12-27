@@ -1,7 +1,7 @@
 # vectors
 
-Version: 0.3.1
-Code-SHA256: 700aef72e923fb977be7946d8a92cac81d7cc14ce01e35af8c3d777ee3751d50
+Version: 0.4.0
+Code-SHA256: ca3b5e88466e3c5946faf41cb73ff077bc97922c061bf509b238a69491e5a936
 
 **What it does:** loads `testdata/vectors/vectors.json` and turns each entry into an `Unlock` and `Options`. The test opens every sample file and checks the result.
 

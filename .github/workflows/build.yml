@@ -23,7 +23,19 @@ jobs:
       - name: Vet
         run: go vet -tags production ./...
       - name: Tests (includes the no-network check)
-        run: go test -race -count=1 ./...
+        run: go test -count=1 ./...
+      - name: Tests again, looking for data races
+        # Without the tests that make a new key hundreds of times: they run
+        # one step after the other, and the race detector makes them very slow.
+        run: go test -race -count=1 -skip '^(TestCrash|TestKilled|TestFailedLock|TestChangeAndRemove)' ./...
+      - name: Lock files on a disk that is really full
+        shell: pwsh
+        run: |
+          $vhd = Join-Path $env:RUNNER_TEMP 'small.vhd'
+          @("create vdisk file=`"$vhd`" maximum=16 type=fixed", "select vdisk file=`"$vhd`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs quick label=small', 'assign letter=T') | Set-Content disk.txt -Encoding ascii
+          diskpart /s disk.txt; Remove-Item disk.txt
+          $env:NAJM_SMALL_DISK = 'T:\'
+          go test -count=1 -v -run '^TestLockOnAFullDisk$' ./internal/viewer
       - name: majarra-core tests on Windows
         working-directory: third_party/majarra-core
         run: go test -count=1 ./...
@@ -92,6 +104,16 @@ jobs:
         with:
           name: edit-check
           path: edit-check/
+      - name: Lock files with a password
+        if: success() || failure()
+        shell: powershell
+        timeout-minutes: 14
+        run: scripts\lock-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out lock-check
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lock-check
+          path: lock-check/
 
   msi:
     # Builds the installer around the najm.exe in that zip, then installs,
@@ -133,12 +155,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.2.2 --pattern najm-0.2.2.msi --dir previous
-          echo "bfdb13490e36421325f53c20d261b940dbdfccbbf25197e6f34db0d227f2476c  previous/najm-0.2.2.msi" | sha256sum -c
+          gh release download v0.3.0 --pattern najm-0.3.0.msi --dir previous
+          echo "209e3e501a750f9d5504a4e4e35496008ad0d5202ee121e8509779d924311046  previous/najm-0.3.0.msi" | sha256sum -c
       - name: Install, update, use and remove it
         shell: powershell
         timeout-minutes: 18
-        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Previous previous\najm-0.2.2.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
+        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Previous previous\najm-0.3.0.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
       - uses: actions/upload-artifact@v7
         if: always()
         with:

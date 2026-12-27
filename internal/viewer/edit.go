@@ -1,6 +1,7 @@
 package viewer
 
 import (
+	"bytes"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -32,7 +33,7 @@ func (a *API) Edit(id string) (Text, error) {
 		return Text{}, err
 	}
 	if t.file.Doc().Locked {
-		return Text{}, errors.New("this file is locked; unlocking arrives in Najm v0.4")
+		return Text{}, open.ErrLocked
 	}
 	if err := t.file.CanWrite(); err != nil {
 		if errors.Is(err, open.ErrReadOnly) {
@@ -64,15 +65,28 @@ func (a *API) Draft(id, text string) error {
 	if err != nil {
 		return err
 	}
-	a.c.mu.Lock()
-	t.dirty = true
-	base := t.base
-	a.c.mu.Unlock()
-	if len(text) > open.MaxDoc {
+	if len(text) > maxDraft {
 		return open.ErrTooLarge
 	}
-	return a.c.drafts.Save(drafts.Draft{Path: t.file.Doc().Path, Time: time.Now().UTC(), Base: hex.EncodeToString(base[:]), Text: text})
+	doc := t.file.Doc()
+	d := drafts.Draft{Path: doc.Path, Time: time.Now().UTC()}
+	if doc.Encrypted {
+		if d.Sealed, err = t.file.Seal([]byte(text)); err != nil {
+			return err
+		}
+	} else {
+		d.Text = text
+	}
+	a.c.mu.Lock()
+	t.dirty = true
+	d.Base = hex.EncodeToString(t.base[:])
+	a.c.mu.Unlock()
+	return a.c.drafts.Save(d)
 }
+
+// maxDraft is more than a file may hold: text that got too large to save
+// must still survive a crash or a lock.
+const maxDraft = 4 * open.MaxDoc
 
 // Restore returns the unsaved text Najm kept for a tab.
 func (a *API) Restore(id string) (Text, error) {
@@ -88,6 +102,13 @@ func (a *API) Restore(id string) (Text, error) {
 	d, ok := a.c.drafts.Load(path)
 	if !ok {
 		return Text{}, errors.New("there is no unsaved text for this file")
+	}
+	if d.Sealed != nil {
+		b, err := t.file.Plain(d.Sealed)
+		if err != nil {
+			return Text{}, errors.New("the unsaved text was locked with another password, so it can't be read with this one")
+		}
+		d.Text = string(b)
 	}
 	out.Text, out.Typed = d.Text, d.Time
 	a.c.mu.Lock()
@@ -125,6 +146,7 @@ type SaveOptions struct {
 	KeepSecrets bool   `json:"keepSecrets"` // save although it seems to hold secrets
 	Overwrite   string `json:"overwrite"`   // the Token of the version the user saw and chose to replace
 	Recreate    bool   `json:"recreate"`    // write a file that was deleted meanwhile
+	Damaged     bool   `json:"-"`           // replace a locked file that doesn't open any more
 }
 
 // SaveResult says what happened, or what Najm needs to know first.
@@ -149,7 +171,7 @@ func (a *API) Save(id, text string, o SaveOptions) (SaveResult, error) {
 	}
 	doc := t.file.Doc()
 	if doc.Locked {
-		return SaveResult{}, errors.New("this file is locked")
+		return SaveResult{}, open.ErrLocked
 	}
 	c.mu.Lock()
 	ok := doc.InWorkspace || o.Confirmed || c.approved[doc.Path]
@@ -172,6 +194,9 @@ func (a *API) Save(id, text string, o SaveOptions) (SaveResult, error) {
 
 // secrets returns what the user still has to decide about.
 func (c *Core) secrets(t *tab, text string, keep bool, path string) []editor.Finding {
+	if t.file.Doc().Encrypted {
+		return nil // a locked file is where they belong
+	}
 	c.mu.Lock()
 	kept := make(map[string]bool, len(t.keep))
 	for k := range t.keep {
@@ -193,14 +218,16 @@ func (c *Core) secrets(t *tab, text string, keep bool, path string) []editor.Fin
 
 // save replaces the file if it still is what the user started from (base),
 // or the version they chose to replace. Both versions end up in history.
-// The caller holds c.write.
-func (c *Core) save(id string, t *tab, data []byte, base [32]byte, o SaveOptions) (SaveResult, error) {
-	path := t.file.Doc().Path
+// text is the file's new text; what goes on disk is encrypted if the file
+// is. The caller holds c.write.
+func (c *Core) save(id string, t *tab, text []byte, base [32]byte, o SaveOptions) (SaveResult, error) {
+	doc := t.file.Doc()
+	path := doc.Path
 	fail := func(err error) (SaveResult, error) {
 		c.log.Add("save_failed", path, err.Error())
 		return SaveResult{}, err
 	}
-	if len(data) > open.MaxDoc {
+	if len(text) > open.MaxDoc {
 		return fail(errors.New("this text is too large to save (more than 8 MB)"))
 	}
 	if err := t.file.CanWrite(); err != nil {
@@ -209,6 +236,7 @@ func (c *Core) save(id string, t *tab, data []byte, base [32]byte, o SaveOptions
 	res := SaveResult{Kind: "saved"}
 	disk, err := t.file.OnDisk()
 	gone := errors.Is(err, fs.ErrNotExist)
+	same := false // a locked file that holds this text already
 	switch {
 	case gone:
 		if !o.Recreate {
@@ -219,30 +247,48 @@ func (c *Core) save(id string, t *tab, data []byte, base [32]byte, o SaveOptions
 	default:
 		sum := fsguard.Sum(disk)
 		token := hex.EncodeToString(sum[:])
-		if sum != base && sum != fsguard.Sum(data) && token != o.Overwrite {
-			d := diff.Compare(string(disk), string(data))
+		was, err := t.file.Plain(disk)
+		if err != nil && !o.Damaged {
+			return fail(errors.New("the file on disk was changed by something else and no longer opens with your password, so Najm didn't replace it; your text is still in the editor, and Save to workspace puts it in a new locked file"))
+		}
+		if sum != base && !bytes.Equal(was, text) && token != o.Overwrite {
+			d := diff.Compare(string(was), string(text))
 			return SaveResult{Kind: "conflict", Diff: &d, Token: token}, nil
 		}
-		if err := c.history.Add(path, disk); err != nil {
+		same = doc.Encrypted && err == nil && bytes.Equal(was, text)
+		if o.Damaged && err != nil {
+			// Kept where the user can find it, not as a version that can't open.
+			if _, err := c.trash.Put(path, doc.Name, disk, false); err != nil {
+				return fail(errors.New("the damaged file could not be copied to Najm's trash first, so it wasn't replaced"))
+			}
+		} else if err := c.history.Add(path, disk, doc.Encrypted); err != nil {
 			res.Warning = "The version before this one could not be kept in history."
 		}
 		base = sum
 	}
-	if err := t.file.Write(data, base); err != nil {
-		if errors.Is(err, fsguard.ErrChanged) {
-			return fail(errors.New("the file changed on disk while Najm was saving; save again to compare"))
+	if !same {
+		data, err := t.file.Seal(text)
+		if err != nil {
+			return fail(err)
 		}
-		return fail(plainWriteError(err))
-	}
-	if err := c.history.Add(path, data); err != nil && res.Warning == "" {
-		res.Warning = "This version could not be added to history."
+		if err := t.file.Write(data, base); err != nil {
+			if errors.Is(err, fsguard.ErrChanged) {
+				return fail(errors.New("the file changed on disk while Najm was saving; save again to compare"))
+			}
+			return fail(plainWriteError(err))
+		}
+		if err := c.history.Add(path, data, doc.Encrypted); err != nil && res.Warning == "" {
+			res.Warning = "This version could not be added to history."
+		}
 	}
 	c.mu.Lock()
 	t.base = t.file.Sum()
 	c.mu.Unlock()
 	_ = c.clean(t)
+	c.idle.Touch(time.Now())
 	c.log.Add("save", path, "")
-	if t.file.Doc().InWorkspace {
+	c.reveal(t)
+	if doc.InWorkspace {
 		go c.rescan()
 	}
 	v, err := c.view(id)
@@ -273,12 +319,17 @@ func (a *API) TakeDisk(id, text string) (Tab, error) {
 	a.c.mu.Lock()
 	format := t.format
 	a.c.mu.Unlock()
-	path := t.file.Doc().Path
+	doc := t.file.Doc()
+	path := doc.Path
 	disk, err := t.file.OnDisk()
 	if err != nil {
 		return Tab{}, errors.New("the file on disk can't be read")
 	}
-	if err := errors.Join(a.c.history.Add(path, format.Encode(text)), a.c.history.Add(path, disk)); err != nil {
+	mine, err := t.file.Seal(format.Encode(text))
+	if err != nil {
+		return Tab{}, err
+	}
+	if err := errors.Join(a.c.history.Add(path, mine, doc.Encrypted), a.c.history.Add(path, disk, doc.Encrypted)); err != nil {
 		return Tab{}, errors.New("your text could not be kept in history, so Najm left everything as it is")
 	}
 	if err := a.c.clean(t); err != nil {
@@ -322,7 +373,7 @@ func (a *API) HistoryDiff(id, version string) (diff.Result, error) {
 	if err != nil {
 		return diff.Result{}, err
 	}
-	old, err := a.c.history.Read(f.Doc().Path, version)
+	old, err := a.c.version(f, version)
 	if err != nil {
 		return diff.Result{}, err
 	}
@@ -330,7 +381,28 @@ func (a *API) HistoryDiff(id, version string) (diff.Result, error) {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return diff.Result{}, errors.New("the file on disk can't be read")
 	}
+	if len(now) > 0 {
+		if now, err = f.Plain(now); err != nil {
+			if !f.Doc().Damaged {
+				return diff.Result{}, err
+			}
+			now = nil // everything in the version comes back
+		}
+	}
 	return diff.Compare(string(now), string(old)), nil
+}
+
+// version returns the text of a stored version.
+func (c *Core) version(f *open.File, id string) ([]byte, error) {
+	data, locked, err := c.history.Read(f.Doc().Path, id)
+	if err != nil || !locked {
+		return data, err
+	}
+	text, err := f.Plain(data)
+	if errors.Is(err, open.ErrWrongPassword) {
+		return nil, errors.New("this version was locked with another password, so it can't be shown")
+	}
+	return text, err
 }
 
 // HistoryRestore puts a stored version back. The content it replaces goes to
@@ -350,7 +422,7 @@ func (a *API) HistoryRestore(id, version string) (SaveResult, error) {
 		return SaveResult{}, errors.New("save or discard your changes first")
 	}
 	path := t.file.Doc().Path
-	old, err := c.history.Read(path, version)
+	old, err := c.version(t.file, version)
 	if err != nil {
 		return SaveResult{}, err
 	}
@@ -359,7 +431,7 @@ func (a *API) HistoryRestore(id, version string) (SaveResult, error) {
 	if disk, err := t.file.OnDisk(); err == nil {
 		base = fsguard.Sum(disk)
 	}
-	res, err := c.save(id, t, old, base, SaveOptions{Recreate: true})
+	res, err := c.save(id, t, old, base, SaveOptions{Recreate: true, Damaged: t.file.Doc().Damaged})
 	if err == nil {
 		c.log.Add("history_restored", path, version)
 	}

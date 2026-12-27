@@ -7,8 +7,8 @@
 // (double-click, Open with, a second launch), a drop on the window or Najm's
 // own dialogs, all on the Go side.
 //
-// viewer.go holds the tabs, edit.go editing, saving and history, space.go
-// the workspace, trash and search.
+// viewer.go holds the tabs, edit.go editing, saving and history, lock.go
+// files with a password, space.go the workspace, trash and search.
 package viewer
 
 import (
@@ -21,11 +21,14 @@ import (
 	"sync"
 	"time"
 
+	"github.com/AhmedElbedfy/majarra-core/format"
+
 	"github.com/AhmedElbedfy/najm-md/internal/activity"
 	"github.com/AhmedElbedfy/najm-md/internal/appdata"
 	"github.com/AhmedElbedfy/najm-md/internal/drafts"
 	"github.com/AhmedElbedfy/najm-md/internal/editor"
 	"github.com/AhmedElbedfy/najm-md/internal/history"
+	"github.com/AhmedElbedfy/najm-md/internal/lock"
 	"github.com/AhmedElbedfy/najm-md/internal/open"
 	"github.com/AhmedElbedfy/najm-md/internal/state"
 	"github.com/AhmedElbedfy/najm-md/internal/trash"
@@ -33,7 +36,7 @@ import (
 )
 
 // Version is Najm's version, shown in the app.
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 // MaxTabs keeps a runaway drop (or a script) from opening thousands of tabs.
 const MaxTabs = 64
@@ -48,6 +51,7 @@ const (
 	EventDisk   = "najm:disk"   // list of tab IDs whose file changed on disk
 	EventTree   = "najm:tree"   // the workspace changed
 	EventQuit   = "najm:quit"   // the user wants to close Najm, and some text is not saved
+	EventLock   = "najm:lock"   // AutoLocked: hand over unsaved text, these files are locking
 )
 
 // Host is what the viewer needs from the desktop shell (Wails in the app,
@@ -66,6 +70,7 @@ type Tab struct {
 	ID      string `json:"id"`
 	Unsaved bool   `json:"unsaved"` // Najm holds text for it that was never saved
 	Starred bool   `json:"starred"`
+	Held    bool   `json:"held"` // locked and damaged, but its earlier versions are open
 	open.Document
 }
 
@@ -73,6 +78,7 @@ type Tab struct {
 type Problem struct {
 	Name    string `json:"name"`
 	Message string `json:"message"`
+	Notice  bool   `json:"notice"` // not about opening: Message stands on its own
 }
 
 // tab is what Core knows about one open document.
@@ -101,8 +107,20 @@ type Core struct {
 	space    *workspace.Space
 	askedAt  time.Time // when closing was last held back for unsaved text
 	quitting bool
+	why      string // why Najm last locked by itself, for the log
+	whyUntil time.Time
+	grace    time.Duration // see pageGrace; shorter in tests
 
-	write   sync.Mutex // one change to files at a time
+	throttle lock.Throttle // wrong passwords
+	idle     lock.Idle
+	idleTest time.Duration // replaces the chosen idle time in tests
+	done     chan struct{} // closed by CloseAll
+	closing  sync.Once
+	step     func(string) error // stops a change of form in tests
+
+	write      sync.Mutex        // one change to files at a time; taken before mu
+	remembered []*format.Keyring // passwords to try on other files; guarded by write
+
 	data    *appdata.Dir
 	state   *state.State
 	history *history.Store
@@ -118,6 +136,7 @@ func New(host Host, log *activity.Log, started time.Time, data *appdata.Dir) *Co
 		host: host, log: log, tabs: map[string]*tab{}, started: started,
 		places: map[string]string{}, approved: map[string]bool{}, data: data,
 		state: state.Load(data), history: history.New(data), drafts: drafts.New(data), trash: trash.New(data),
+		grace: pageGrace, done: make(chan struct{}),
 	}
 }
 
@@ -187,14 +206,22 @@ func (c *Core) openOne(p, source string) (Tab, error) {
 	if err != nil {
 		return Tab{}, err
 	}
+	if d := f.Doc(); d.Damaged && len(c.history.List(abs)) == 0 {
+		f.Close()
+		return Tab{}, open.ErrNotLocked // no earlier version could help
+	}
 	id := newID()
+	nt := &tab{file: f, base: f.Sum(), keep: map[string]bool{}}
 	c.mu.Lock()
-	c.tabs[id] = &tab{file: f, base: f.Sum(), keep: map[string]bool{}}
+	c.tabs[id] = nt
 	c.order = append(c.order, id)
 	ready := c.ready
 	c.mu.Unlock()
 	c.log.Add("open", abs, source)
 	c.state.Opened(abs)
+	c.write.Lock()
+	c.tryRemembered(id, nt)
+	c.write.Unlock()
 	t, err := c.view(id)
 	if err != nil {
 		return Tab{}, err
@@ -227,7 +254,7 @@ func (c *Core) view(id string) (Tab, error) {
 	for _, p := range c.state.Favorites() {
 		starred = starred || samePath(p, d.Path)
 	}
-	return Tab{ID: id, Document: d, Unsaved: unsaved, Starred: starred}, nil
+	return Tab{ID: id, Document: d, Unsaved: unsaved, Starred: starred, Held: d.Locked && t.file.Keys() != nil}, nil
 }
 
 func (c *Core) problem(p Problem) {
@@ -272,6 +299,8 @@ func (c *Core) file(id string) (*open.File, error) {
 
 // CloseAll releases every tab and the workspace (on quit).
 func (c *Core) CloseAll() {
+	c.closing.Do(func() { close(c.done) })
+	c.drafts.Flush()
 	c.mu.Lock()
 	tabs, sp := c.tabs, c.space
 	c.tabs, c.order, c.space = map[string]*tab{}, nil, nil
@@ -279,6 +308,12 @@ func (c *Core) CloseAll() {
 	for _, t := range tabs {
 		t.file.Close()
 	}
+	c.write.Lock()
+	for _, k := range c.remembered {
+		k.Close()
+	}
+	c.remembered = nil
+	c.write.Unlock()
 	sp.Close() // waits for a running Scan, which needs c.mu to finish
 }
 
@@ -338,21 +373,34 @@ func (a *API) Close(id string) {
 	c.mu.Unlock()
 	if ok {
 		t.file.Close()
+		c.conceal(t.file.Doc().Path)
 		c.log.Add("close", t.file.Doc().Path, "")
 	}
 }
 
-// Reload reads a tab's file again.
+// Reload reads a tab's file again. An open locked file that no longer opens
+// with its password (changed by another program) locks.
 func (a *API) Reload(id string) (Tab, error) {
-	f, err := a.c.file(id)
+	c := a.c
+	t, err := c.tab(id)
 	if err != nil {
 		return Tab{}, err
 	}
+	f := t.file
 	if err := f.Reload(); err != nil {
-		a.c.log.Add("reload_failed", f.Doc().Path, err.Error())
-		return Tab{}, err
+		c.log.Add("reload_failed", f.Doc().Path, err.Error())
+		if f.Keys() == nil || errors.Is(err, open.ErrNotFound) || errors.Is(err, open.ErrNoAccess) {
+			return Tab{}, err
+		}
+		c.write.Lock()
+		c.relock(t, "changed on disk")
+		c.write.Unlock()
+		if err := f.Reload(); err != nil {
+			return Tab{}, err
+		}
 	}
-	return a.c.view(id)
+	c.reveal(t)
+	return c.view(id)
 }
 
 // Image returns a local image for a tab as a data: URL.
@@ -363,7 +411,7 @@ func (a *API) Image(id, src string) (string, error) {
 	}
 	u, err := f.Image(src)
 	if err != nil {
-		a.c.log.Add("image_blocked", f.Doc().Path, trim(src, 200))
+		a.c.log.Add("image_blocked", f.Doc().Path, quote(f, src))
 	}
 	return u, err
 }
@@ -394,19 +442,23 @@ func (a *API) Link(id, href string) (LinkResult, error) {
 		}
 		res.Target = ""
 	case "blocked":
-		a.c.log.Add("link_blocked", f.Doc().Path, trim(href, 200))
+		a.c.log.Add("link_blocked", f.Doc().Path, quote(f, href))
 	}
 	return res, nil
 }
 
-// OpenExternal opens an http, https or mailto link in the default browser.
-// The page calls it only after the user confirms.
-func (a *API) OpenExternal(href string) error {
+// OpenExternal opens an http, https or mailto link of a tab in the default
+// browser. The page calls it only after the user confirms.
+func (a *API) OpenExternal(id, href string) error {
+	f, err := a.c.file(id)
+	if err != nil {
+		return err
+	}
 	u, err := open.ExternalURL(href)
 	if err != nil {
 		return err
 	}
-	a.c.log.Add("link_external", "", trim(u, 300))
+	a.c.log.Add("link_external", f.Doc().Path, quote(f, u))
 	if a.c.host == nil {
 		return errors.New("no browser available")
 	}
@@ -441,6 +493,15 @@ func (a *API) Info() About {
 	ms := float64(c.readyAt.Microseconds()) / 1000
 	c.mu.Unlock()
 	return About{Version: Version, LogDir: c.log.Dir(), DataDir: c.data.Path(), StartupMS: ms, OS: runtime.GOOS}
+}
+
+// quote is a link or picture address for the log. In a locked file it is part
+// of the text, which the log must never hold.
+func quote(f *open.File, s string) string {
+	if f.Doc().Encrypted {
+		return "(not noted: the file has a password)"
+	}
+	return trim(s, 200)
 }
 
 func trim(s string, n int) string {

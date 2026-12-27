@@ -24,7 +24,7 @@ func setup(t *testing.T) (*Store, *time.Time) {
 
 func add(t *testing.T, s *Store, p, text string) {
 	t.Helper()
-	if err := s.Add(p, []byte(text)); err != nil {
+	if err := s.Add(p, []byte(text), false); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -33,7 +33,7 @@ func texts(t *testing.T, s *Store, p string) string {
 	t.Helper()
 	var out []string
 	for _, v := range s.List(p) {
-		b, err := s.Read(p, v.ID)
+		b, _, err := s.Read(p, v.ID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -54,7 +54,7 @@ func TestAddListRead(t *testing.T) {
 		t.Fatal(got)
 	}
 	for _, id := range []string{"", "../state", "0000000000000-0000000000000000", "x/../../state.json"} {
-		if _, err := s.Read("/n/a.md", id); err == nil {
+		if _, _, err := s.Read("/n/a.md", id); err == nil {
 			t.Errorf("read %q", id)
 		}
 	}
@@ -93,7 +93,7 @@ func TestLimits(t *testing.T) {
 	if len(vs) != MaxVersions {
 		t.Fatalf("%d versions", len(vs))
 	}
-	if b, _ := s.Read("/a.md", vs[0].ID); string(b) != fmt.Sprint(MaxVersions+4) {
+	if b, _, _ := s.Read("/a.md", vs[0].ID); string(b) != fmt.Sprint(MaxVersions+4) {
 		t.Error("the newest version was removed")
 	}
 	big := strings.Repeat("x", 5<<20)
@@ -129,7 +129,7 @@ func TestDamagedVersionIsNotRestored(t *testing.T) {
 	if err := s.dir.Write(folder("/a.md")+"/"+v.ID+".md", []byte("bad!")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Read("/a.md", v.ID); err == nil {
+	if _, _, err := s.Read("/a.md", v.ID); err == nil {
 		t.Error("damaged text came back as if it were good")
 	}
 }

@@ -139,8 +139,15 @@ func TestLockedFile(t *testing.T) {
 		t.Errorf("locked doc = %+v", f.Doc())
 	}
 	write(t, filepath.Join(dir, "fake.md.enc"), []byte("# not encrypted"))
-	if _, err := Load(filepath.Join(dir, "fake.md.enc")); err == nil {
-		t.Error("fake .md.enc opened")
+	// Something else, or a damaged locked file: it opens as damaged, because
+	// its earlier versions may still be whole.
+	fake, err := Load(filepath.Join(dir, "fake.md.enc"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fake.Close()
+	if d := fake.Doc(); !d.Locked || !d.Damaged || d.HTML != "" {
+		t.Errorf("fake .md.enc: %+v", d)
 	}
 }
 

@@ -62,7 +62,7 @@
 
       <!-- The same entries as build/windows/register-open-with.ps1, for
            everyone on the PC. They only add Najm to the "Open with" list: the
-           default value of .md and .markdown is never written, because that
+           default value of .md, .markdown and .enc is never written, because that
            could take the file type from another app. -->
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Type="string" Value="Markdown document" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Name="FriendlyTypeName" Type="string" Value="Markdown document" />
@@ -74,9 +74,12 @@
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\shell\open\command" Type="string" Value="&quot;[#NajmExe]&quot; &quot;%1&quot;" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\SupportedTypes" Name=".md" Type="string" Value="" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\SupportedTypes" Name=".markdown" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe\SupportedTypes" Name=".enc" Type="string" Value="" />
 
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.md\OpenWithProgids" Name="Najm.Markdown" Type="string" Value="" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.markdown\OpenWithProgids" Name="Najm.Markdown" Type="string" Value="" />
+      <!-- Locked files are called name.md.enc, and Windows looks at the last part only. -->
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.enc\OpenWithProgids" Name="Najm.Markdown" Type="string" Value="" />
 
       <!-- Entries that register-open-with.ps1 made for a portable copy, for the
            person running this installer. Windows prefers them over the ones
@@ -87,6 +90,7 @@
       <RemoveRegistryKey Root="HKCU" Key="Software\Classes\Applications\najm.exe" Action="removeOnInstall" />
       <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.md\OpenWithProgids" Name="Najm.Markdown" />
       <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.markdown\OpenWithProgids" Name="Najm.Markdown" />
+      <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.enc\OpenWithProgids" Name="Najm.Markdown" />
     </Component>
 
     <!-- Welcome, Install, Finish. No license page: Najm has no license yet,

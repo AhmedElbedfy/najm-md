@@ -76,6 +76,7 @@ type Space struct {
 	items     map[string]item
 	order     []string
 	truncated bool
+	shown     map[string]string // slash path -> text of a locked file that is open now
 }
 
 // Check refuses folders that would be a mistake as a workspace: a whole
@@ -121,7 +122,7 @@ func Open(dir, dataDir string) (*Space, error) {
 	if _, err := rand.Read(key); err != nil {
 		return nil, err
 	}
-	return &Space{Root: r, Index: search.New(), dir: dir, guard: g, key: key, stop: make(chan struct{}), items: map[string]item{}}, nil
+	return &Space{Root: r, Index: search.New(), dir: dir, guard: g, key: key, stop: make(chan struct{}), items: map[string]item{}, shown: map[string]string{}}, nil
 }
 
 // Close stops watching and releases the folder.
@@ -209,15 +210,45 @@ func (s *Space) Scan(changed func()) error {
 		case <-s.stop:
 			return nil
 		default:
-			s.Index.Set(it.ID, it.Name, s.text(it))
 		}
+		if it.Locked {
+			s.mu.Lock()
+			s.Index.Set(it.ID, it.Name, s.shown[it.rel])
+			s.mu.Unlock()
+			continue
+		}
+		s.Index.Set(it.ID, it.Name, s.text(it))
 	}
 	return nil
 }
 
-// text is what search looks through: "" for a locked or unreadable file.
+// Reveal lets search find the text of a locked file while it is open. abs is
+// its full path. The text stays in memory.
+func (s *Space) Reveal(abs, text string) { s.show(abs, text, true) }
+
+// Conceal makes search forget it.
+func (s *Space) Conceal(abs string) { s.show(abs, "", false) }
+
+func (s *Space) show(abs, text string, on bool) {
+	rel, ok := s.Root.Rel(abs)
+	if !ok {
+		return
+	}
+	s.mu.Lock() // also around Index.Set, so a running Scan can't put old text back
+	defer s.mu.Unlock()
+	_, was := s.shown[rel]
+	delete(s.shown, rel)
+	if on {
+		s.shown[rel] = text
+	}
+	if it, known := s.items[s.id(rel)]; known && it.Locked && (on || was) {
+		s.Index.Set(it.ID, it.Name, text)
+	}
+}
+
+// text is what search looks through in a plain file: "" if it can't be read.
 func (s *Space) text(it item) string {
-	if it.Locked || it.Size > open.MaxDoc || it.cloud {
+	if it.Size > open.MaxDoc || it.cloud {
 		return ""
 	}
 	b, _, err := s.guard.ReadFile(it.rel)

@@ -83,7 +83,7 @@ func dropOpenWith(root registry.Key, classes string) (string, error) {
 		deleteTree(root, classes+`\`+progID),
 		deleteTree(root, classes+`\`+appKey),
 	}
-	for _, ext := range []string{".md", ".markdown"} {
+	for _, ext := range []string{".md", ".markdown", ".enc"} {
 		errs = append(errs, deleteValue(root, classes+`\`+ext+`\OpenWithProgids`, progID))
 	}
 	notifyShell()

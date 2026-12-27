@@ -1,13 +1,16 @@
 // Package activity keeps Najm's local activity log: one JSON object per line
 // in <config dir>/Najm/logs/activity-YYYY-MM.jsonl (on Windows,
 // %APPDATA%\Najm\logs). It records what Najm did, never file contents,
-// passwords or anything typed into a document. Nothing leaves the PC.
+// passwords, search words or anything typed into a document. Nothing leaves
+// the PC. Lines are kept for 90 days.
 package activity
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -16,6 +19,9 @@ import (
 // MaxFile caps one month's log. When it is full, new lines are dropped and a
 // single "log_full" line is written, so the log can't fill the disk.
 const MaxFile = 5 << 20
+
+// MaxAge is how long a line is kept.
+const MaxAge = 90 * 24 * time.Hour
 
 // Entry is one log line.
 type Entry struct {
@@ -88,6 +94,91 @@ func (l *Log) Add(event, path, detail string) {
 	}
 	defer f.Close()
 	f.Write(append(b, '\n'))
+}
+
+// files lists the monthly logs, newest first.
+func (l *Log) files() []string {
+	es, err := os.ReadDir(l.dir)
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range es {
+		if ok, _ := filepath.Match("activity-????-??.jsonl", e.Name()); ok && e.Type().IsRegular() {
+			out = append(out, filepath.Join(l.dir, e.Name()))
+		}
+	}
+	slices.Sort(out)
+	slices.Reverse(out)
+	return out
+}
+
+func parse(b []byte) (lines [][]byte, entries []Entry) {
+	for _, line := range bytes.Split(b, []byte("\n")) {
+		var e Entry
+		if json.Unmarshal(line, &e) == nil && !e.Time.IsZero() {
+			lines, entries = append(lines, line), append(entries, e)
+		}
+	}
+	return lines, entries
+}
+
+// Read returns up to limit entries, newest first.
+func (l *Log) Read(limit int) []Entry {
+	out := []Entry{}
+	if l == nil || l.dir == "" {
+		return out
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	cutoff := l.now().Add(-MaxAge)
+	for _, f := range l.files() {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		_, es := parse(b)
+		slices.Reverse(es)
+		for _, e := range es {
+			if len(out) >= limit || e.Time.Before(cutoff) {
+				return out
+			}
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// Prune removes lines older than MaxAge. Run it once at start.
+func (l *Log) Prune() {
+	if l == nil || l.dir == "" {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	cutoff := l.now().Add(-MaxAge)
+	for _, f := range l.files() {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		lines, es := parse(b)
+		n := 0
+		for n < len(es) && es[n].Time.Before(cutoff) {
+			n++
+		}
+		switch {
+		case n == 0:
+		case n == len(es):
+			_ = os.Remove(f)
+		default:
+			// Written beside it first, so a crash keeps one of the two whole.
+			tmp := f + ".new"
+			if os.WriteFile(tmp, append(bytes.Join(lines[n:], []byte("\n")), '\n'), 0o600) != nil || os.Rename(tmp, f) != nil {
+				_ = os.Remove(tmp)
+			}
+		}
+	}
 }
 
 // clean keeps log lines on one line and bounded in length.

@@ -41,13 +41,24 @@ func New(dir *appdata.Dir) *Store { return &Store{dir: dir, now: time.Now} }
 
 var idRe = regexp.MustCompile(`^[0-9a-f]{24}$`)
 
+// NewID makes the ID of an item before it is stored.
+func NewID() string {
+	b := make([]byte, 12)
+	_, _ = rand.Read(b) // never fails
+	return hex.EncodeToString(b)
+}
+
 // Put stores a copy and reads it back to be sure.
 func (s *Store) Put(path, name string, data []byte, unsaved bool) (Item, error) {
-	b := make([]byte, 12)
-	if _, err := rand.Read(b); err != nil {
-		return Item{}, err
+	return s.Store(Item{ID: NewID(), Path: path, Name: name, Deleted: s.now().UTC(), Unsaved: unsaved}, data)
+}
+
+// Store is Put for an item that has its ID and time already.
+func (s *Store) Store(it Item, data []byte) (Item, error) {
+	if !idRe.MatchString(it.ID) {
+		return Item{}, ErrGone
 	}
-	it := Item{ID: hex.EncodeToString(b), Path: path, Name: name, Deleted: s.now().UTC(), Size: int64(len(data)), Unsaved: unsaved}
+	it.Size = int64(len(data))
 	f := "trash/" + it.ID
 	fail := func(err error) (Item, error) {
 		_ = s.Remove(it.ID)

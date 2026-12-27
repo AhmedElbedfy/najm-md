@@ -154,7 +154,7 @@ func TestTakeDiskKeepsMyTextInHistory(t *testing.T) {
 	if len(vs) != 2 {
 		t.Fatalf("%d versions", len(vs))
 	}
-	if b, err := c.history.Read(p, vs[1].ID); err != nil || string(b) != "mine\n" {
+	if b, _, err := c.history.Read(p, vs[1].ID); err != nil || string(b) != "mine\n" {
 		t.Fatalf("%q %v", b, err)
 	}
 }

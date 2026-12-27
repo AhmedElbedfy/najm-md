@@ -114,7 +114,8 @@ async function openNode(id, words) {
     if (innerWidth <= 800) $("main").classList.add("no-side"); // it covers the document there
     hooks.addTab(await api("OpenNode", id));
     if (words) hooks.find(words);
-  } catch (e) { toast("Could not open", e); }
+    return true;
+  } catch (e) { toast("Could not open", e); return false; }
 }
 
 function treeKeys(e) {
@@ -151,7 +152,10 @@ function menu(n, at) {
   if (n.dir) {
     item("New file here", () => newFile(n.id));
     item("New folder here", () => newFolder(n.id));
-  } else item("Open", () => openNode(n.id));
+  } else {
+    item("Open", () => openNode(n.id));
+    if (!n.locked) item("Lock with a password\u2026", async () => { if (await openNode(n.id)) hooks.lock(); });
+  }
   item("Rename", () => rename(n));
   item("Move to\u2026", () => move(n));
   item(n.dir ? "Delete empty folder" : "Delete", () => remove(n), "danger");
@@ -191,14 +195,21 @@ export async function newFile(folder) {
     o.append(r, x);
     set.append(o);
   }
+  const lock = el("label", "check");
+  const on = el("input");
+  on.type = "checkbox";
+  lock.append(on, el("span", null, "Lock it with a password before I type anything"));
   const v = await ask({
-    title: folder ? "New file in " + nodes.get(folder).name : "New file", body: [l, set],
+    title: folder ? "New file in " + nodes.get(folder).name : "New file", body: [l, set, lock],
     buttons: [{ text: "Cancel" }, { text: "Create", main: true }],
-    read: () => (input.value.trim() ? [input.value, set.querySelector(":checked").value] : undefined),
+    read: () => (input.value.trim() ? [input.value, set.querySelector(":checked").value, on.checked] : undefined),
   });
   if (!v) return;
   let tab;
-  if (await change("Could not make the file", async () => { tab = await api("NewFile", folder, v[0], v[1]); })) hooks.addTab(tab, true);
+  if (await change("Could not make the file", async () => { tab = await api("NewFile", folder, v[0], v[1]); })) {
+    hooks.addTab(tab, !v[2]);
+    if (v[2] && (await hooks.lock())) hooks.edit();
+  }
 }
 async function newFolder(parent) {
   const [l, input] = field("Name", "");
@@ -308,13 +319,13 @@ function drawPlaces() {
 }
 
 // ---------- Search ----------
-async function find() {
+export async function find() {
   const q = $("search").value.trim();
   const box = $("results");
   $("tree").hidden = Boolean(q);
   $("places").hidden = Boolean(q);
   box.hidden = !q;
-  if (!q) return;
+  if (!q) { box.replaceChildren(); return; }
   let hits;
   try { hits = await api("Search", q); } catch (e) { toast("Search failed", e); return; }
   if ($("search").value.trim() !== q) return;

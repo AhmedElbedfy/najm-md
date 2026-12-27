@@ -25,6 +25,8 @@ Out of scope: hiding the file size, hiding that a file is a Majarra file, protec
 
 A file key encrypts exactly one plaintext, once. Saving a file again creates a new file key and new nonces.
 
+A writer may keep the salt, and so the KEK, when it writes another file with the same password (for example the next save, or an earlier version). The random wrap nonce keeps this safe for far more files than a person can make (2^32 for one KEK). A new password always gets a new salt.
+
 ## 3. Layout
 
 All integers are unsigned big-endian.

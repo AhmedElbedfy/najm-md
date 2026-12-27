@@ -1,5 +1,6 @@
-// Package state remembers the workspace folder, recent files and favorites
-// in Najm's own folder. It holds paths and nothing from inside any file.
+// Package state remembers the workspace folder, recent files, favorites and
+// when open files lock, in Najm's own folder. It holds paths and nothing from
+// inside any file.
 package state
 
 import (
@@ -25,6 +26,7 @@ type data struct {
 	Workspace string   `json:"workspace,omitempty"`
 	Recent    []string `json:"recent"`
 	Favorites []string `json:"favorites"`
+	Idle      *int     `json:"idleMinutes,omitempty"`
 }
 
 // State is safe for use from several goroutines. Problems writing it are
@@ -64,6 +66,32 @@ func (s *State) change(f func(d *data)) {
 	defer s.mu.Unlock()
 	f(&s.d)
 	_ = s.dir.WriteJSON(file, s.d)
+}
+
+// DefaultIdle is when an open locked file locks by itself, in minutes.
+const DefaultIdle = 5
+
+// IdleChoices are what Settings offers. 0 means only when Windows locks or
+// sleeps.
+var IdleChoices = []int{1, 5, 15, 30, 60, 0}
+
+// IdleMinutes is the chosen time, or 0 for only with Windows.
+func (s *State) IdleMinutes() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.Idle == nil || !slices.Contains(IdleChoices, *s.d.Idle) {
+		return DefaultIdle
+	}
+	return *s.d.Idle
+}
+
+// SetIdleMinutes takes one of IdleChoices.
+func (s *State) SetIdleMinutes(m int) error {
+	if !slices.Contains(IdleChoices, m) {
+		return errors.New("choose one of the listed times")
+	}
+	s.change(func(d *data) { d.Idle = &m })
+	return nil
 }
 
 // Workspace is the chosen folder, or "".

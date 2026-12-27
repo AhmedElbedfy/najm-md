@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- `format`: `Keyring` opens and writes many files with one password and runs Argon2id once per salt instead of once per file. Najm needs it for a locked file's history and unsaved text. The files are ordinary version 1 files, and every one still has its own file key and nonces.
+- The test vectors are also opened through a `Keyring`.
+- No format change and no new dependencies.
+
 ## 0.3.1 (unreleased)
 
 - `fsguard`: `Rename` returns the new `ErrExists` when the target name is taken, and can change only the case of a name (`readme.md` to `README.md`) on Windows.
