@@ -12,7 +12,7 @@ Guide for any AI or person working on majarra-core. Read SPEC.md first.
 | `sanitize/` | Allow-list HTML sanitizer |
 | `fsguard/` | Folder-confined file access on `os.Root`, name policy, atomic writes |
 | `secrets/` | Secret scanner and redaction rules |
-| `theme/` | Five shared themes as CSS variables, contrast test |
+| `theme/` | Six shared themes as CSS variables, contrast test |
 | `vectors/` | Loader for `testdata/vectors` plus the test that opens every vector |
 | `internal/genvectors/` | Generates the vector files |
 | `testdata/vectors/` | Sample encrypted files, good and damaged, and `vectors.json` |
