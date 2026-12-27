@@ -898,9 +898,7 @@ func TestAutoLockKeepsUnsavedText(t *testing.T) {
 		t.Error("the page got no time to hand over its text")
 	}
 	wait(t, "the lock", func() bool { v, _ := c.view(id); return v.Locked })
-	if p.host.count(EventTab) == 0 {
-		t.Error("the page wasn't told that it is locked")
-	}
+	wait(t, "the page being told that it is locked", func() bool { return p.host.count(EventTab) > 0 })
 	if v, _ := c.view(plain); v.Locked || v.HTML == "" {
 		t.Error("a plain file was touched")
 	}
