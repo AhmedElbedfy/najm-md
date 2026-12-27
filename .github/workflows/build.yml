@@ -1,49 +1,48 @@
-# Test, build and check Najm on Windows. Used by ci.yml and release.yml, so a
-# release goes through exactly what every change goes through.
+# Test, build and check Najm. Used by ci.yml and release.yml, so a release goes
+# through exactly what every change goes through.
+#
+# Everything that can run side by side does. Only the jobs that need the zip
+# wait for it: package -> desktop, lock, msi. What doesn't need Windows runs on
+# Linux, which is faster and costs less.
 name: build
 on:
   workflow_call:
+    inputs:
+      desktop:
+        description: >-
+          Run the checks on a real Windows desktop. Only ci.yml turns this off,
+          for a merge whose exact files already passed them.
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: windows-latest
+  static:
+    # Reads the code as Windows sees it (GOOS=windows), without running it.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
           check-latest: true
+          # Its own cache: two jobs with one key would keep only the first one's.
+          cache-dependency-path: |
+            go.sum
+            .github/workflows/build.yml
       - name: majarra-core copy is unchanged
-        shell: bash
         run: bash scripts/core-copy.sh
       - name: NOTES stamps
-        shell: bash
         run: bash scripts/notes.sh check
-      - name: Vet
-        run: go vet -tags production ./...
-      - name: Tests (includes the no-network check)
-        run: go test -count=1 ./...
-      - name: Tests again, looking for data races
-        # Without the tests that make a new key hundreds of times: they run
-        # one step after the other, and the race detector makes them very slow.
-        run: go test -race -count=1 -skip '^(TestCrash|TestKilled|TestFailedLock|TestChangeAndRemove)' ./...
-      - name: Lock files on a disk that is really full
-        shell: pwsh
-        run: |
-          $vhd = Join-Path $env:RUNNER_TEMP 'small.vhd'
-          @("create vdisk file=`"$vhd`" maximum=16 type=fixed", "select vdisk file=`"$vhd`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs quick label=small', 'assign letter=T') | Set-Content disk.txt -Encoding ascii
-          diskpart /s disk.txt; Remove-Item disk.txt
-          $env:NAJM_SMALL_DISK = 'T:\'
-          go test -count=1 -v -run '^TestLockOnAFullDisk$' ./internal/viewer
-      - name: majarra-core tests on Windows
-        working-directory: third_party/majarra-core
-        run: go test -count=1 ./...
       - name: go.mod is tidy
-        run: |
-          go mod tidy -diff
+        run: go mod tidy -diff
+      - name: Vet
+        env: { GOOS: windows, CGO_ENABLED: "0" }
+        run: go vet -tags production ./...
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          GOOS=windows CGO_ENABLED=0 "$(go env GOPATH)/bin/govulncheck" ./...
 
   editor:
     # The packed editor in frontend/dist/vendor must be exactly what the
@@ -63,8 +62,7 @@ jobs:
           npm run build
           git diff --exit-code -- ../dist/vendor
 
-  windows:
-    # Builds the zip people download, then uses it on a real Windows desktop.
+  test:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -72,11 +70,56 @@ jobs:
         with:
           go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
           check-latest: true
+          # Its own cache: two jobs with one key would keep only the first one's.
+          cache-dependency-path: |
+            go.sum
+            .github/workflows/build.yml
+      - name: Tests (includes the no-network check)
+        run: go test -count=1 ./...
+      - name: Lock files on a disk that is really full
+        shell: pwsh
+        run: |
+          $vhd = Join-Path $env:RUNNER_TEMP 'small.vhd'
+          @("create vdisk file=`"$vhd`" maximum=16 type=fixed", "select vdisk file=`"$vhd`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs quick label=small', 'assign letter=T') | Set-Content disk.txt -Encoding ascii
+          diskpart /s disk.txt; Remove-Item disk.txt
+          $env:NAJM_SMALL_DISK = 'T:\'
+          go test -count=1 -v -run '^TestLockOnAFullDisk$' ./internal/viewer
+      - name: majarra-core tests on Windows
+        working-directory: third_party/majarra-core
+        run: go test -count=1 ./...
+
+  race:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
+          check-latest: true
+          # Its own cache: two jobs with one key would keep only the first one's.
+          cache-dependency-path: |
+            go.sum
+            .github/workflows/build.yml
+            .github/workflows/ci.yml
+      - name: Tests again, looking for data races
+        # Without the tests that make a new key hundreds of times: they run
+        # one step after the other, and the race detector makes them very slow.
+        run: go test -race -count=1 -skip '^(TestCrash|TestKilled|TestFailedLock|TestChangeAndRemove)' ./...
+
+  package:
+    # Builds the zip people download. The same commit gives the same najm.exe,
+    # byte for byte, on Linux and on Windows.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
+          check-latest: true
       - name: Build the zip
-        shell: powershell
-        run: scripts\package.ps1
+        shell: pwsh
+        run: ./scripts/package.ps1
       - name: Release build has no dev server
-        shell: bash
         run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
       - uses: actions/upload-artifact@v7
         with:
@@ -85,6 +128,18 @@ jobs:
             dist/*.zip
             dist/*.sha256
           if-no-files-found: error
+
+  desktop:
+    # Uses the zip on a real Windows desktop, as a person would.
+    needs: package
+    if: inputs.desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: najm-windows
+          path: dist
       - name: Start Najm and check what the user sees
         shell: powershell
         timeout-minutes: 10
@@ -104,8 +159,19 @@ jobs:
         with:
           name: edit-check
           path: edit-check/
+
+  lock:
+    # On its own because it is the longest: it waits a minute for the idle lock.
+    needs: package
+    if: inputs.desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: najm-windows
+          path: dist
       - name: Lock files with a password
-        if: success() || failure()
         shell: powershell
         timeout-minutes: 14
         run: scripts\lock-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out lock-check
@@ -118,7 +184,8 @@ jobs:
   msi:
     # Builds the installer around the najm.exe in that zip, then installs,
     # updates, uses and removes it on a clean Windows desktop.
-    needs: windows
+    needs: package
+    if: inputs.desktop
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

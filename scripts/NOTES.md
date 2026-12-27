@@ -6,9 +6,10 @@ Code-SHA256: 8019a9798d9e302df2f7314b6f0826940327e096b61a79c71df7844e8c1b7a5c
 **What it does:** repo checks and the Windows release build.
 
 **Files:**
+- `already-passed.sh`: says if a merge holds exactly the files its pull request was tested with, so `ci.yml` needn't repeat the desktop checks. Anything unclear is a "no", and they run.
 - `notes.sh`: NOTES.md stamp check (`check`) and update (`stamp`).
 - `core-copy.sh`: fails if `third_party/majarra-core` differs from its original commit.
-- `package.ps1`: builds `najm.exe` and packs `dist\najm-<version>-windows.zip` with its `.sha256`.
+- `package.ps1`: on Linux or Windows, builds `najm.exe` and packs `dist\najm-<version>-windows.zip` with its `.sha256`.
 - `desktop.ps1`: helpers for the desktop checks (this folder's and `installer/check.ps1`): UI Automation, screenshots, `Check`, results. Dot-source it from a script with an `$Out` parameter.
 - `edit-check.ps1`: edits, saves and organizes files on a Windows desktop with keyboard and mouse, and checks the files on disk.
 - `lock-check.ps1`: locks and unlocks files on a Windows desktop, waits for the idle lock, locks Windows itself, and looks for readable copies in every file Najm and the browser engine keep.
