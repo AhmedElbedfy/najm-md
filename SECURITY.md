@@ -8,7 +8,9 @@ Please report security issues privately through GitHub's **Report a vulnerabilit
 
 ## What Najm keeps on your PC
 
-Earlier versions, deleted files and unsaved text are plain text in `%APPDATA%\Najm`. Other ordinary users of the PC can't read them; administrators and programs you run can. The secret warning before a save uses patterns: it can miss a secret.
+For a file locked with a password, earlier versions, deleted copies and unsaved text are encrypted with that password. For every other file they are plain text in `%APPDATA%\Najm`. Other ordinary users of the PC can't read them; administrators and programs you run can. The secret warning before a save uses patterns: it can miss a secret.
+
+The password itself is never stored, and nobody can recover it. What the lock can't do is in the [README](README.md#lock-a-file-with-a-password) and the threat model.
 
 ## Supported versions
 

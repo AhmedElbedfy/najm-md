@@ -1,6 +1,23 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.4.0 (unreleased)
+
+Files can be locked with a password.
+
+- **Lock a file** (Ctrl+L): `notes.md` becomes `notes.md.enc`, encrypted with AES-256-GCM and a key made from your password with Argon2id. The readable file goes only after the locked one was written, read back and opened. A lost password can't be recovered by anyone, and Najm says so first.
+- **Everything Najm keeps of a locked file is locked too:** earlier versions, deleted copies and unsaved text, including the readable ones v0.3 left.
+- **Locks by itself** after 5 minutes without use (1 to 60 minutes, or never, in Settings), and when Windows locks, switches user or goes to sleep. Text you hadn't saved is kept, encrypted.
+- **"Lock this file instead"** in the warning about passwords and keys, and "Lock it with a password before I type anything" for new files.
+- **Change or remove the password.** A damaged locked file is recognised, and its earlier versions can still be opened with the password.
+- **Search** finds the text of a locked file only while it is open, in memory only.
+- **Activity log** in Settings: what Najm opened, saved, locked and refused, for 90 days, on this PC only.
+- Open with lists Najm for `.enc`, never as the default.
+- A crash, a kill or a full disk while locking loses nothing: the change is finished or undone at the next start.
+- Page titles no longer reach the browser engine's history file.
+- CI locks files on a real Windows desktop and looks for readable copies in every file, fills a real disk, and updates from the published 0.3.0.
+- majarra-core v0.4.0.
+
+## 0.3.0 (2026-12-27)
 
 Najm can write now, and keeps your notes in a workspace folder.
 

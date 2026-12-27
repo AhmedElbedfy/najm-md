@@ -25,7 +25,7 @@ const (
 	OpPassword = "password" // notes.md.enc gets another password
 )
 
-// Stores are the places that hold copies of a file. Changer takes them along
+// Stores are the places that hold copies of a file. A change takes them along
 // when the file is locked, so no plain copy stays behind.
 type Stores struct {
 	Dir     *appdata.Dir

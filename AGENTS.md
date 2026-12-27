@@ -1,6 +1,6 @@
 # AGENTS.md: guide for any AI or person working on Najm
 
-Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, secrets, format, theme). Version 0.3.0.
+Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, secrets, format, theme). Version 0.4.0.
 
 ## Map
 
@@ -8,27 +8,28 @@ Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a pl
 |---|---|
 | `main.go` | Wails wiring only: window options, single instance, drop event, launch arguments. No logic worth testing. |
 | `internal/open/` | Loads and writes one document through an fsguard rooted at its folder or the workspace; images; link resolution. |
-| `internal/viewer/` | Open tabs (`Core`) and the only methods the page can call (`API`): tabs, editing, workspace. |
+| `internal/viewer/` | Open tabs (`Core`) and the only methods the page can call (`API`): tabs, editing, workspace, locking. |
+| `internal/lock/` | Locks a file with a password, or removes or changes it, together with its history, trash and unsaved text; survives a crash at any step. Password rules, idle clock. |
 | `internal/editor/` | Bytes to text and back without other changes; secrets before a save. |
 | `internal/workspace/` | The user's folder: tree, new, rename, move, delete, templates, watching for changes. |
 | `internal/search/` | In-memory search over the workspace. |
 | `internal/history/`, `internal/trash/`, `internal/drafts/`, `internal/state/` | Earlier versions, deleted files, unsaved text, and recent files and favorites, all in `%APPDATA%\Najm`. |
 | `internal/appdata/` | Atomic, guarded access to that folder. |
 | `internal/diff/` | Line comparison. |
-| `internal/activity/` | Local activity log (JSON lines in `%APPDATA%\Najm\logs`). |
-| `internal/shell/` | CSP and security headers, single-instance key, launch-argument parsing. |
+| `internal/activity/` | Local activity log (JSON lines in `%APPDATA%\Najm\logs`), shown in Settings. |
+| `internal/shell/` | CSP and security headers, single-instance key, launch-argument parsing, Windows lock and sleep. |
 | `internal/winsetup/` | At start: says so if WebView2 is missing; the installed copy removes a portable copy's Open with entries. |
 | `internal/nonet/` | Test that Najm's code makes no network connections and the page loads nothing remote. |
 | `internal/tools/genassets/` | Generates `frontend/dist/theme.css`, `themes.json`, `build/appicon.png`, `build/windows/icon.ico` and the installer's pictures. |
 | `internal/tools/gensyso/` | Generates `rsrc_windows_*.syso` (icon, manifest, version). |
-| `frontend/dist/` | The page: `index.html`, `app.js`, `edit.js`, `side.js`, `base.js`, `app.css`, generated theme files, `icon.svg`, and the packed editor in `vendor/`. |
+| `frontend/dist/` | The page: `index.html`, `app.js`, `edit.js`, `side.js`, `lock.js`, `base.js`, `app.css`, generated theme files, `icon.svg`, and the packed editor in `vendor/`. |
 | `frontend/editor/` | Source of the packed editor (CodeMirror 6) and its build. |
 | `build/windows/` | Manifest, icon, Open with register/unregister scripts. |
 | `installer/` | The MSI (WiX 5): package, build and its check on a real Windows desktop. |
 | `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging, the Windows check and the desktop helpers both checks share. |
 | `release-files/` | Test documents that go into the download zip. |
 | `release-notes/` | One `vX.Y.Z.md` per release, shown on its GitHub page. |
-| `third_party/majarra-core/` | Exact copy of majarra-core v0.3.1. Never edit it; see `third_party/README.md`. |
+| `third_party/majarra-core/` | Exact copy of majarra-core v0.4.0. Never edit it; see `third_party/README.md`. |
 
 Each folder with code has a NOTES.md. Read it before changing that folder.
 
@@ -43,7 +44,8 @@ Each folder with code has a NOTES.md. Read it before changing that folder.
 7. **Docs with every change:** update the folder's NOTES.md, run `bash scripts/notes.sh stamp`, add a CHANGELOG line, bump the version in `internal/viewer/viewer.go`, `build/windows/najm.exe.manifest`, README and CHANGELOG together.
 8. **Examples** use documentation IPs (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) and made-up names.
 9. **Never lose text.** Write a copy before removing or replacing anything, check it, and test the failure (disk full, file in use, changed on disk, killed in the middle). Nothing replaces content the user hasn't seen.
-10. Never merge, tag, release, make the repo public or pick a license without Ahmed's explicit yes.
+10. **A locked file never touches the disk readable.** Not in a temporary file, history, trash, unsaved text, the log, a page title or the browser engine's folder. Encrypt in memory first, with majarra-core's `format`; never write crypto here. `scripts/lock-check.ps1` and `TestLockTakesEveryCopyAlong` look for a marker word in every file.
+11. Never merge, tag, release, make the repo public or pick a license without Ahmed's explicit yes.
 
 ## Test
 
@@ -51,10 +53,10 @@ Each folder with code has a NOTES.md. Read it before changing that folder.
 go test -race ./internal/...          # works on Linux, macOS, Windows
 GOOS=windows CGO_ENABLED=0 go build -tags production -ldflags "-H windowsgui" .
 bash scripts/notes.sh check
-for f in app edit side base; do node --check frontend/dist/$f.js; done   # syntax only
+for f in app edit side lock base; do node --check frontend/dist/$f.js; done   # syntax only
 ```
 
-CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving and the workspace. When you change how files open or save, add a check there. It then builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request.
+CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving and the workspace, and `scripts/lock-check.ps1` for locking. A test that fills a real disk runs when `NAJM_SMALL_DISK` names a small one. When you change how files open or save, add a check there. It then builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request.
 
 CI builds with the newest Go 1.26 patch, not the minimum in `go.mod`, and govulncheck fails the build on a known Go bug that Najm's code reaches. Build releases only in CI.
 
@@ -68,6 +70,8 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 
 **What it protects since v0.3:** the user's text (a save or delete must not lose it) and secrets typed into notes.
 
+**What it protects since v0.4:** the text of a locked file, from someone who gets the file, the folder, a backup or the whole disk but not the password. It does **not** protect against a program running as the same user while the file is open or the password is typed (malware, a keylogger), an administrator doing the same, or a weak password.
+
 **Who can reach it:** only the local user. Najm listens on no port. Input is files the user opens and the message a second Najm launch sends to the first.
 
 | Risk | How it is handled |
@@ -80,7 +84,16 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | A workspace that is a whole drive, Windows or Najm's own folder | Refused. |
 | A junction or symlink inside the workspace leads outside | Not listed, not followed (tested on Windows). Saving onto a symlink is refused. |
 | Passwords or keys saved in notes | Scanned before a save, masked in the warning, never logged. A safety net, not a guarantee. |
-| History, trash and unsaved text hold secrets | Plain text in `%APPDATA%\Najm`, readable by the user, administrators and programs the user runs. Kept 30 days (unsaved text 90), and versions can be deleted per file. Encryption for locked files comes in v0.4. |
+| History, trash and unsaved text hold secrets | For a locked file they are encrypted with its password, including copies made before it was locked. For other files they are plain text in `%APPDATA%\Najm`, readable by the user, administrators and programs the user runs. Kept 30 days (unsaved text 90), and versions can be deleted per file. |
+| Someone gets a locked file and guesses the password | AES-256-GCM with a key from Argon2id (64 MiB, 3 passes), from majarra-core, checked in CI against its published test vectors. At least 8 characters; the dialog says when one is easy to guess. The strength of the password is the user's. In Najm wrong passwords wait up to 30 s, which slows a person at the keyboard, not someone with a copy of the file. |
+| The password is lost | Nobody can recover it: no recovery key, no copy, no hint. Said before every lock and password change. |
+| Locking, unlocking or changing a password destroys the file (crash, full disk, file in use) | The new form is written, read back and opened before anything old goes. A journal finishes or undoes a stopped change at the next start. Tested with a crash and an error at every step, random kills, and a really full disk on Linux and Windows. |
+| A readable copy stays behind after locking | History, trash and unsaved text are converted with the file, and CI searches every file for a marker word. The old readable file is **deleted, not wiped**: recovery tools, backups, shadow copies, and OneDrive or file server versions may still have it. The dialog says so, and suggests locking new files while they are empty. |
+| A damaged or tampered locked file | Any changed byte is detected; Najm shows nothing from it, says that it is damaged, and offers the earlier versions. A file can still be replaced by an older copy of itself with the same password; Najm shows that as a change on disk when it is open, not otherwise. |
+| An unlocked file is left open | Locks after 5 minutes without use (1 to 60, or only with Windows), when Windows locks or switches user, and on sleep. Text that isn't saved is kept encrypted. If the page hangs, Go locks after 10 seconds. |
+| Text or passwords in memory | Kept only while the file is open (a password longer if the user ticks "Try this password on other locked files too", until Najm locks), then dropped and overwritten where Go and the browser engine allow it, which is not everywhere. Windows can write memory to disk (page file, hibernation, crash reports). BitLocker covers that; Najm can't. |
+| What a locked file still shows | Its name, size, dates and that it is locked. Recent files, favorites and the log show its path. |
+| Copying from a locked file | The Windows clipboard keeps it, and clipboard history may too. Najm doesn't clear it. |
 | Code slipped into the packed editor | Exact versions in the lock file, installed without scripts, `npm audit`, and CI rebuilds it and compares every byte. |
 | Spelling or text suggestion services see what is typed | Switched off on the editor and every field; the engine can't resolve names. |
 | Dangerous link schemes (`file:`, `javascript:`, `ms-settings:`, custom protocols) | Only http, https and mailto, after a confirm dialog. Everything else is blocked and logged. |
@@ -91,7 +104,7 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | DevTools or a developer web server in a release | `-tags production` turns both off (checked in the build). |
 | Background network from the browser engine | WebView2 started with `--disable-background-networking`, `--disable-component-update`, `--disable-domain-reliability`, `--disable-sync`, `--no-pings`, and no name resolution at all (`--host-resolver-rules`). The Windows check fails if it opens any TCP connection. |
 | Another program on the same login sends files to the running Najm | The single-instance message is encrypted with a per-user random key in `%APPDATA%\Najm\instance.key`. A program running as the same user could still send paths; Najm treats them like a double-click (read-only, Markdown only), so the worst case is an unwanted tab. |
-| Logs leak secrets | The activity log records events, paths and times, never file contents, secrets or search words. It stays local, capped at 5 MiB a month. |
+| Logs leak secrets | The activity log records events, paths and times, never file contents, secrets, passwords or search words, nor links and pictures inside a locked file. It stays local, for 90 days, capped at 5 MiB a month. |
 | Elevation | The manifest asks for `asInvoker`; Najm never needs admin. The portable copy's Open with registration is per-user (HKCU). Only the MSI needs an administrator. It runs no program, script or download of Najm's with those rights: Windows Installer itself writes the file, the shortcut and the registry values. |
 | Another program replaces the installed `najm.exe` | The MSI installs to Program Files only, where ordinary users can't write, and offers no other folder. The check fails if they could. |
 | A tampered download | Not signed yet. Every release file has a SHA-256, and the MSI holds the exact `najm.exe` that passed the Windows check. Code signing is a later step. |
@@ -99,4 +112,4 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 
 ## Phase checklist (every PR)
 
-Go through the playbook's security section and list in the PR anything that doesn't apply, with the reason. For v0.3: server mode, accounts, TLS, CSRF, rate limits and syslog don't apply (no server, no network). Encryption at rest doesn't apply yet: Najm stores no credentials of its own, and encrypted files, history and trash arrive with the lock in v0.4.
+Go through the playbook's security section and list in the PR anything that doesn't apply, with the reason. For v0.4: server mode, accounts, TLS, CSRF and syslog don't apply (no server, no network). Najm stores no credentials of its own: the password of a locked file is never written anywhere.

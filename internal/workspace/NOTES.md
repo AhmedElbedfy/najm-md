@@ -1,13 +1,13 @@
 # workspace
 
-Version: 0.3.0
-Code-SHA256: 5d76684c20d9677c56e04d794ef311c25aa8c24e720e910863298730698ce748
+Version: 0.4.0
+Code-SHA256: 336d165620312aa0d801ef7585a5ef490adc40917e7f4d65868ddd2308c0bfd0
 
 **What it does:** the folder the user picked: its tree, new files from templates, rename, move, delete, restore, and noticing changes made by other programs.
 
 **Files:** `workspace.go`, `templates.go`, `watch.go` (one call after a burst of changes), `watch_windows.go` (ReadDirectoryChangesW), `watch_other.go` (looks every 2 s), `os_windows.go`, `os_other.go`, tests.
 
-**Interface:** `Check`, `Open(dir, dataDir)`, `Space`: `Scan`, `Tree`, `Watch`, `NewFile`, `NewFolder`, `Rename`, `Move`, `Delete(id, keep)`, `Import`, `Restore`, `Path`, `Find`, `Close`; `Moved.Map`; `Suggested`, `Templates`, `Body`.
+**Interface:** `Check`, `Open(dir, dataDir)`, `Space`: `Scan`, `Tree`, `Watch`, `NewFile`, `NewFolder`, `Rename`, `Move`, `Delete(id, keep)`, `Import`, `Restore`, `Reveal`, `Conceal` (a locked file's text for search), `Path`, `Find`, `Close`; `Moved.Map`; `Suggested`, `Templates`, `Body`.
 
 **How to change it:** the page sends IDs (an HMAC of the relative path) and single names. Never add a method that takes a path. Nothing here may replace an existing file. Names Windows reports are only a hint to list the folder again; don't use them as paths.
 
