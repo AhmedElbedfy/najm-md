@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
+    if: false
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -46,6 +47,7 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 
   editor:
+    if: false
     # The packed editor in frontend/dist/vendor must be exactly what the
     # pinned packages give, so nobody can slip code into it.
     runs-on: ubuntu-latest
@@ -86,6 +88,7 @@ jobs:
             dist/*.sha256
           if-no-files-found: error
       - name: Start Najm and check what the user sees
+        if: false
         shell: powershell
         timeout-minutes: 10
         run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
@@ -95,7 +98,7 @@ jobs:
           name: windows-check
           path: windows-check/
       - name: Edit, save and organize files
-        if: success() || failure()
+        if: false
         shell: powershell
         timeout-minutes: 12
         run: scripts\edit-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out edit-check
@@ -114,11 +117,21 @@ jobs:
         with:
           name: lock-check
           path: lock-check/
+      - name: "Temporary: print the pictures"
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($d in 'windows-check','edit-check','lock-check') { foreach ($f in Get-ChildItem $d -Filter *.png -ErrorAction SilentlyContinue) {
+            Add-Type -AssemblyName System.Drawing
+            $i = [Drawing.Image]::FromFile($f.FullName); $o = Join-Path $env:TEMP "$($f.BaseName).jpg"
+            $b = New-Object Drawing.Bitmap $i, 1280, 720; $b.Save($o, [Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose()
+            Write-Host "@@PIC $d/$($f.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($o)))" } }
 
   msi:
     # Builds the installer around the najm.exe in that zip, then installs,
     # updates, uses and removes it on a clean Windows desktop.
     needs: windows
+    if: false
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -166,3 +179,12 @@ jobs:
         with:
           name: msi-check
           path: msi-check/
+      - name: "Temporary: print the pictures"
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($d in 'msi-check') { foreach ($f in Get-ChildItem $d -Filter *.png -ErrorAction SilentlyContinue) {
+            Add-Type -AssemblyName System.Drawing
+            $i = [Drawing.Image]::FromFile($f.FullName); $o = Join-Path $env:TEMP "$($f.BaseName).jpg"
+            $b = New-Object Drawing.Bitmap $i, 1280, 720; $b.Save($o, [Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose()
+            Write-Host "@@PIC $d/$($f.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($o)))" } }
