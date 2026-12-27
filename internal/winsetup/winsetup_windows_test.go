@@ -64,7 +64,7 @@ func TestDropOpenWithKeepsOtherApps(t *testing.T) {
 	set(t, c+`\Applications\najm.exe\shell\open\command`, "", old)
 	set(t, c+`\Applications\najm.exe\SupportedTypes`, ".md", "")
 	set(t, c+`\Applications\other.exe\shell\open\command`, "", "other")
-	for _, ext := range []string{".md", ".markdown"} {
+	for _, ext := range []string{".md", ".markdown", ".enc"} {
 		set(t, c+`\`+ext, "", "Other.Markdown")
 		set(t, c+`\`+ext+`\OpenWithProgids`, "Najm.Markdown", "")
 		set(t, c+`\`+ext+`\OpenWithProgids`, "Other.Markdown", "")
@@ -82,7 +82,7 @@ func TestDropOpenWithKeepsOtherApps(t *testing.T) {
 	if !exists(c + `\Applications\other.exe\shell\open\command`) {
 		t.Error("another app's entry was removed")
 	}
-	for _, ext := range []string{".md", ".markdown"} {
+	for _, ext := range []string{".md", ".markdown", ".enc"} {
 		p := c + `\` + ext + `\OpenWithProgids`
 		if hasValue(t, p, "Najm.Markdown") {
 			t.Errorf("%s still lists Najm", ext)

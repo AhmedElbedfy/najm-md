@@ -30,7 +30,8 @@ export function park() {
 // forget drops a tab's editor with its text and undo steps.
 export function forget(t) {
   if (t.ed) clearTimeout(t.ed.timer);
-  if (t === shown) { shown = null; cm.show(cm.state("")); }
+  if (t === shown) shown = null;
+  if (cm && !shown) cm.show(cm.state("")); // the editor keeps the last text even while it is hidden
   t.ed = null;
 }
 

@@ -417,8 +417,8 @@ func (c *Core) relock(t *tab, why string) {
 	c.conceal(d.Path)
 	c.mu.Lock()
 	t.dirty, t.keep = false, map[string]bool{}
-	if why == "" {
-		why = c.why
+	if why == "" && time.Now().Before(c.whyUntil) {
+		why = c.why // the page answers AutoLock
 	}
 	c.mu.Unlock()
 	c.log.Add("lock", d.Path, why)
@@ -443,7 +443,7 @@ func (c *Core) AutoLock(why string) {
 			open[id] = k
 		}
 	}
-	c.why = why
+	c.why, c.whyUntil = why, time.Now().Add(c.grace)
 	grace := c.grace
 	if !c.ready {
 		grace = 0

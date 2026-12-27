@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
 
@@ -99,6 +100,23 @@ function Click($e) {
     [Win]::SetCursorPos([int]($r.Left + $r.Width / 2), [int]($r.Top + $r.Height / 2)) | Out-Null
     Start-Sleep -Milliseconds 150
     [Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+$utf8 = New-Object Text.UTF8Encoding $false
+function Put([string]$path, [string]$text) { New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null; [IO.File]::WriteAllText($path, $text, $utf8) }
+function Text([string]$path) { [IO.File]::ReadAllText($path, $utf8) }
+function Keys([string]$k) { [Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 150 }
+function Press([string]$label) { Check "button: $label" { Visible $CT::Button $label } 15; Click (Find $CT::Button $label); Start-Sleep -Milliseconds 300 } # not $name: a check runs in Check's scope
+function Edit { Keys '^e'; Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15; Start-Sleep -Milliseconds 400 }
+# Files that hold a word readable, in the folder with the documents and in
+# everything Najm and its browser engine keep. Looks for UTF-8 and UTF-16.
+function Readable([string]$word) {
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $wide = $latin.GetString([Text.Encoding]::Unicode.GetBytes($word))
+    foreach ($f in Get-ChildItem -LiteralPath $docs, "$env:APPDATA\Najm" -Recurse -File -Force -ErrorAction SilentlyContinue) {
+        try { $s = [IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite, Delete') } catch { continue }
+        try { $r = New-Object IO.StreamReader $s, $latin; $t = $r.ReadToEnd() } finally { $s.Dispose() }
+        if ($t.Contains($word) -or $t.Contains($wide)) { $f.FullName }
+    }
 }
 function UseBigScreen {
     try { Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null } catch { Write-Host "Resolution unchanged: $($_.Exception.Message)" }

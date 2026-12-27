@@ -76,8 +76,8 @@ function CheckInstalled([string]$wantHash, [string]$wantVersion) {
     Check 'open command is exact' {
         $want = "`"$exe`" `"%1`""
         (Value "$hklm\Najm.Markdown\shell\open\command") -ceq $want -and (Value "$hklm\Applications\najm.exe\shell\open\command") -ceq $want } 1
-    Check '.md and .markdown list Najm and keep the other app as default' {
-        (HasValue "$hklm\.md\OpenWithProgids" 'Najm.Markdown') -and (HasValue "$hklm\.markdown\OpenWithProgids" 'Najm.Markdown') -and
+    Check '.md, .markdown and .enc list Najm and keep the other app as default' {
+        (HasValue "$hklm\.md\OpenWithProgids" 'Najm.Markdown') -and (HasValue "$hklm\.markdown\OpenWithProgids" 'Najm.Markdown') -and (HasValue "$hklm\.enc\OpenWithProgids" 'Najm.Markdown') -and
         (HasValue "$hklm\.md\OpenWithProgids" 'Other.Markdown') -and (Value "$hklm\.md") -eq 'Other.Markdown' } 1
     Check 'ordinary users cannot change the program' {
         -not ((Get-Acl -LiteralPath $exe).Access | Where-Object { $_.AccessControlType -eq 'Allow' -and "$($_.FileSystemRights)" -match 'Write|Modify|FullControl' -and
@@ -89,7 +89,7 @@ function CheckRemoved {
     Check 'Windows no longer lists Najm' { @(Installed).Count -eq 0 } 1
     Check 'registry entries are gone' {
         -not (Test-Path 'HKLM:\SOFTWARE\Najm') -and -not (Test-Path "$hklm\Najm.Markdown") -and -not (Test-Path "$hklm\Applications\najm.exe") -and
-        -not (HasValue "$hklm\.md\OpenWithProgids" 'Najm.Markdown') -and -not (HasValue "$hklm\.markdown\OpenWithProgids" 'Najm.Markdown') } 1
+        -not (HasValue "$hklm\.md\OpenWithProgids" 'Najm.Markdown') -and -not (HasValue "$hklm\.markdown\OpenWithProgids" 'Najm.Markdown') -and -not (HasValue "$hklm\.enc\OpenWithProgids" 'Najm.Markdown') } 1
     Check 'the other app keeps its .md entries' { (HasValue "$hklm\.md\OpenWithProgids" 'Other.Markdown') -and (Value "$hklm\.md") -eq 'Other.Markdown' } 1
     Check 'the Markdown file is untouched' { (Hash $doc) -eq $docHash } 1
     Check 'Najm''s settings and log are kept' { (Test-Path "$data\instance.key") -and (Test-Path "$data\logs") } 1
@@ -124,6 +124,15 @@ try {
     $before = Hash $exe
     [Win]::OpenAs($doc, 'Najm.Markdown')
     Check 'it opens a file' { Visible $CT::Text 'Installed copy' } 60
+    # The published version keeps earlier versions and unsaved text readable.
+    $word = 'Zircon-Lantern'
+    $plain = Join-Path $docs 'Branch 30.md'
+    Put $plain "# Branch 30 $word`r`n`r`nWAN 203.0.113.9`r`n"
+    [Win]::OpenAs($plain, 'Najm.Markdown')
+    Check 'it opens a second file' { Visible $CT::Text "Branch 30 $word" }
+    Edit; Keys '^{END}'; Keys 'saved once'; Keys '^s'
+    Check 'it saves, with the earlier version readable in history' { (Text $plain) -like '*saved once' -and (Readable $word).Count -ge 2 }
+    Keys '^{END}'; Keys ' not saved'; Start-Sleep 2
     $key = Hash "$data\instance.key"
     $code = Msiexec '/i' $Msi 'update-from-previous'
     Check "it updates while a file is open, no restart needed (exit code $code)" { $code -eq 0 } 1
@@ -133,6 +142,23 @@ try {
     [Win]::OpenAs($doc, 'Najm.Markdown')
     Check 'the new version opens the file and can edit it' { (Visible $CT::Text 'Installed copy') -and (Visible $CT::Button 'Edit') } 60
     Shot '0-updated-from-previous'
+    [Win]::OpenAs($plain, 'Najm.Markdown')
+    Press 'Continue with it'
+    Check 'unsaved text from the published version is back' { Find $CT::Text 'saved once not saved' }
+    Keys '^s'
+    Check 'and saved' { (Text $plain) -like '*saved once not saved' }
+    Press "Lock$([char]0x2026)"
+    Keys 'made-up sentence for tests{TAB}'; (Find $CT::Edit 'The same password again').SetFocus(); Keys 'made-up sentence for tests{ENTER}'
+    Check 'the file can be locked' { (Test-Path -LiteralPath "$plain.enc") -and -not (Test-Path -LiteralPath $plain) }
+    Press 'History'
+    Check 'the versions made before the update are still in its history' { Visible $CT::Button 'Go back to this version' }
+    Shot '0-history-from-before-the-update'
+    Keys '{ESC}'
+    StopNajm; Start-Sleep 2
+    Check 'and nothing the published version kept is readable any more' { $script:left = Readable $word; -not $left } 5
+    if ($left) { $left | ForEach-Object { $results.Add("      readable: $_") } }
+    [Win]::OpenAs("$plain.enc", 'Najm.Markdown')
+    Check 'Open with opens a locked file' { Visible $CT::Text 'This file is locked' } 60
     StopNajm
     $code = Msiexec '/x' $Msi 'uninstall-after-previous'
     Check "uninstall works (exit code $code)" { $code -eq 0 } 1
@@ -150,6 +176,7 @@ try {
         -not (Test-Path "$hkcu\Najm.Markdown") -and -not (Test-Path "$hkcu\Applications\najm.exe") -and -not (HasValue "$hkcu\.md\OpenWithProgids" 'Najm.Markdown') } 1
     $names = OpenWithList '.md'; $results.Add("      Open with for .md: $($names -join ' | ')")
     Check 'Windows lists Najm once under Open with for .md' { @($names | Where-Object { $_ -eq 'Najm' }).Count -eq 1 } 1
+    Check 'and once for .enc, the end of a locked file''s name' { @(OpenWithList '.enc' | Where-Object { $_ -eq 'Najm' }).Count -eq 1 } 1
     Check 'and once for .markdown' { @(OpenWithList '.markdown' | Where-Object { $_ -eq 'Najm' }).Count -eq 1 } 1
     [Win]::OpenAs($doc, 'Najm.Markdown')
     Check 'Open with shows the document' { Visible $CT::Text 'Installed copy' } 60

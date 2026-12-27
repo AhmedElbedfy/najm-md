@@ -1,6 +1,6 @@
 // Files with a password: locking, unlocking, locking by itself, changing the
 // password, and the activity log. Passwords go to Go and are not kept here.
-import { $, activeTab, api, ask, button, closeDialogs, el, state, toast, when } from "./base.js";
+import { $, activeTab, api, ask, button, closeDialogs, el, message as sentence, state, toast, when } from "./base.js";
 import * as ed from "./edit.js";
 
 let hooks = null; // from app.js: redraw(tab), merge(tab), concealed()
@@ -109,7 +109,7 @@ export async function lockFile(t) {
   }
 }
 
-function bdi(text) { const b = el("bdi", "mono", text); return b; }
+const bdi = (text) => el("bdi", "mono", text);
 const until = () => (idle ? (idle === 1 ? "1 minute" : idle + " minutes") + " without use, or until Windows locks" : "Windows locks or sleeps");
 
 // ---------- Locking again ----------
@@ -156,7 +156,13 @@ export function setup(h) {
   $("unlock").addEventListener("submit", (e) => { e.preventDefault(); unlock(); });
   $("unlock-history").addEventListener("click", () => ed.historyDialog(activeTab()));
   let last = 0;
-  const used = () => {
+  let at = "";
+  const used = (e) => {
+    if (e.type === "pointermove") { // the page can move under a mouse that lies still
+      const p = e.screenX + "," + e.screenY;
+      if (p === at) return;
+      at = p;
+    }
     const now = Date.now();
     if (now - last < 5000 || ![...state.tabs.values()].some(isOpen)) return;
     last = now;
@@ -168,7 +174,8 @@ export function setup(h) {
 // card fills the lock card for the tab on screen, or clears it.
 export function card(t) {
   if (!t || !t.locked) { if (shownFor) { field.wipe(); shownFor = null; } return; }
-  if (shownFor !== t.id) {
+  const fresh = shownFor !== t.id;
+  if (fresh) {
     field.wipe();
     $("unlock-remember").checked = false;
     message("");
@@ -190,6 +197,8 @@ export function card(t) {
   $("lock-title").textContent = t.held ? "This file is damaged" : "This file is locked";
   $("unlock").hidden = t.held;
   $("unlock-history").hidden = !t.held;
+  // Ready to type, unless the user is typing somewhere else.
+  if (fresh) setTimeout(() => { if (activeTab() === t && !document.querySelector("dialog[open]") && document.activeElement !== $("search")) focusCard(); });
 }
 export const focusCard = () => (activeTab()?.held ? $("unlock-history") : field.input).focus();
 
@@ -224,7 +233,7 @@ async function unlock() {
   } catch (e) {
     go.disabled = false;
     go.textContent = "Unlock";
-    message(e.message ? cleanError(e) : "It could not be unlocked.");
+    message(sentence(e) || "It could not be unlocked.");
     return;
   }
   if (r.kind === "wrong" || r.kind === "wait") {
@@ -248,8 +257,6 @@ async function unlock() {
   t.resume = false;
   t.why = "";
 }
-
-function cleanError(e) { let m = e.message; try { m = JSON.parse(m).message || m; } catch {} return m[0].toUpperCase() + m.slice(1); }
 
 // ---------- Changing and removing the password ----------
 export async function passwordDialog(t) {

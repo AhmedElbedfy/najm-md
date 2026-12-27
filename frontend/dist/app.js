@@ -112,7 +112,7 @@ function show(id) {
   if (state.active && state.active !== id) state.scroll.set(state.active, $("page").scrollTop);
   state.active = id;
   drawTabs();
-  setTitle((ed.isDirty(t) ? "\u25cf " : "") + (t.title || t.name) + " \u2013 Najm");
+  setTitle((ed.isDirty(t) ? "\u25cf " : "") + (t.encrypted ? t.name : t.title || t.name) + " \u2013 Najm"); // a locked file's title is part of its text
   $("empty").hidden = true;
   const editing = ed.isEditing(t);
   $("main").classList.remove("no-doc");

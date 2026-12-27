@@ -24,9 +24,9 @@ export const button = (cls, text, onClick, label) => {
 export const state = { tabs: new Map(), order: [], active: null, scroll: new Map() };
 export const activeTab = () => state.tabs.get(state.active);
 
-// The Windows title bar and taskbar don't follow document.title by themselves.
+// document.title stays "Najm": the browser engine writes page titles into its
+// own history file, and a title is part of the text.
 export function setTitle(text) {
-  document.title = text;
   Window.SetTitle(text).catch(() => {});
 }
 

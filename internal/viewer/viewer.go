@@ -107,7 +107,8 @@ type Core struct {
 	space    *workspace.Space
 	askedAt  time.Time // when closing was last held back for unsaved text
 	quitting bool
-	why      string        // why Najm last locked by itself
+	why      string // why Najm last locked by itself, for the log
+	whyUntil time.Time
 	grace    time.Duration // see pageGrace; shorter in tests
 
 	throttle lock.Throttle // wrong passwords
