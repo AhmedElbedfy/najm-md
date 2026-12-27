@@ -150,6 +150,7 @@ try {
     Press "Lock$([char]0x2026)"
     Keys 'made-up sentence for tests{TAB}'; (Find $CT::Edit 'The same password again').SetFocus(); Keys 'made-up sentence for tests{ENTER}'
     Check 'the file can be locked' { (Test-Path -LiteralPath "$plain.enc") -and -not (Test-Path -LiteralPath $plain) }
+    Check 'the window shows it' { Visible $CT::Button 'Lock now' } # the buttons move then: a click before that misses
     Press 'History'
     Check 'the versions made before the update are still in its history' { Visible $CT::Button 'Go back to this version' }
     Shot '0-history-from-before-the-update'
