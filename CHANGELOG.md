@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- CI is faster: the desktop, lock and installer checks run side by side, what doesn't need Windows runs on Linux, and a merge doesn't repeat desktop checks that passed on the same files. A release still runs every check.
+
 ## 0.4.0 (unreleased)
 
 Files can be locked with a password.
