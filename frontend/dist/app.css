@@ -74,6 +74,7 @@ kbd{font:12px var(--mj-ui-font);border:1px solid var(--mj-line);border-bottom-wi
 .node:hover .more,.node:focus .more,.place:hover .more,.more:focus-visible{opacity:1}
 .more:hover{background:var(--mj-bg);color:var(--mj-ink)}
 .places{border-top:1px solid var(--mj-line);padding:6px 4px;overflow:auto;max-height:38%;flex:none}
+.trash{flex:none;border-top:1px solid var(--mj-line);padding:8px 14px} /* outside .places, so a long Recent list can't push it away */
 .places summary{cursor:pointer;color:var(--mj-muted);font-size:12px;padding:3px 8px}
 .place .nm small{color:var(--mj-muted);margin-inline-start:7px}
 .dlg h2:focus{outline:none}

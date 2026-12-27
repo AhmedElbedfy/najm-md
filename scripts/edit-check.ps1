@@ -160,6 +160,7 @@ try {
     Check 'delete asks' { Visible $CT::Text 'Delete Switch list.md?' }
     Press 'Delete'
     Check 'the file is gone from the folder' { -not (Test-Path -LiteralPath "$ws\Switch list.md") }
+    # A long Recent list must not push the Trash button out of view (it did once).
     Press 'Trash'
     Check 'it is in the trash' { Visible $CT::Button 'Restore Switch list.md' }
     Shot '12-trash'
