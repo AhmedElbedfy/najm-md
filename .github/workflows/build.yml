@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
+    if: false
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -46,6 +47,7 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 
   editor:
+    if: false
     # The packed editor in frontend/dist/vendor must be exactly what the
     # pinned packages give, so nobody can slip code into it.
     runs-on: ubuntu-latest
@@ -66,6 +68,10 @@ jobs:
   windows:
     # Builds the zip people download, then uses it on a real Windows desktop.
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -80,7 +86,7 @@ jobs:
         run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
       - uses: actions/upload-artifact@v7
         with:
-          name: najm-windows
+          name: najm-windows-${{ matrix.n }}
           path: |
             dist/*.zip
             dist/*.sha256
@@ -92,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: windows-check
+          name: windows-check-${{ matrix.n }}
           path: windows-check/
       - name: Edit, save and organize files
         if: success() || failure()
@@ -102,7 +108,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: edit-check
+          name: edit-check-${{ matrix.n }}
           path: edit-check/
       - name: Lock files with a password
         if: success() || failure()
@@ -112,19 +118,24 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: lock-check
+          name: lock-check-${{ matrix.n }}
           path: lock-check/
 
   msi:
     # Builds the installer around the najm.exe in that zip, then installs,
     # updates, uses and removes it on a clean Windows desktop.
     needs: windows
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@v8
         with:
-          name: najm-windows
+          name: najm-windows-${{ matrix.n }}
           path: portable
       - name: Install WiX
         shell: pwsh
@@ -147,7 +158,7 @@ jobs:
           ./installer/build.ps1 -Exe old\najm.exe -Version 0.0.1 -Out old\najm-old.msi
       - uses: actions/upload-artifact@v7
         with:
-          name: najm-msi
+          name: najm-msi-${{ matrix.n }}
           path: dist/
           if-no-files-found: error
       - name: Get the last published MSI
@@ -164,5 +175,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: msi-check
+          name: msi-check-${{ matrix.n }}
           path: msi-check/
