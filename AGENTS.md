@@ -50,7 +50,7 @@ Each folder with code has a NOTES.md. Read it before changing that folder.
 ## Test
 
 ```bash
-go test -race ./internal/...          # works on Linux, macOS, Windows
+go test ./internal/...                # works on Linux, macOS, Windows; add -race for one package at a time
 GOOS=windows CGO_ENABLED=0 go build -tags production -ldflags "-H windowsgui" .
 bash scripts/notes.sh check
 for f in app edit side lock base; do node --check frontend/dist/$f.js; done   # syntax only

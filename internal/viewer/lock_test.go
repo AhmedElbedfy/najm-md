@@ -734,9 +734,25 @@ func TestKilledWhileLocking(t *testing.T) {
 	p := newPlace(t)
 	dir := filepath.Dir(p.docs)
 	f := put(t, filepath.Join(p.docs, "a.md"), text)
+	// Kill at every part of the cycle, however slow this computer is.
+	probe := newPlace(t)
+	put(t, filepath.Join(probe.docs, "a.md"), text)
+	c, a := probe.start()
+	id := openTab(t, c, filepath.Join(probe.docs, "a.md")).ID
+	begin := time.Now()
+	_, err1 := a.LockFile(id, pass, LockOptions{})
+	_, err2 := a.ChangePassword(id, pass, next)
+	_, err3 := a.RemovePassword(id, next)
+	if err := errors.Join(err1, err2, err3); err != nil {
+		t.Fatal(err)
+	}
+	cycle := time.Since(begin)
+	c.CloseAll()
+
+	const rounds = 20
 	seen := map[string]int{}
 	unfinished := 0
-	for i := 0; i < 20; i++ {
+	for i := 0; i < rounds; i++ {
 		os.Remove(filepath.Join(dir, "ready"))
 		cmd := exec.Command(os.Args[0], "-test.run=^TestKilledWhileLocking$")
 		cmd.Env = append(os.Environ(), "NAJM_LOCK_DIR="+dir)
@@ -755,7 +771,7 @@ func TestKilledWhileLocking(t *testing.T) {
 				t.Fatalf("round %d: the other process never started: %s", i, said.String())
 			}
 		}
-		time.Sleep(time.Duration(i*83%700) * time.Millisecond)
+		time.Sleep(cycle * time.Duration(i) / rounds)
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
 		if js, _ := filepath.Glob(filepath.Join(p.data, "locking", "*.json")); len(js) > 0 {
@@ -789,7 +805,7 @@ func TestKilledWhileLocking(t *testing.T) {
 			t.Fatalf("round %d: %d good copies", i, good)
 		}
 	}
-	t.Logf("20 kills, %d in the middle of a change; found %v", unfinished, seen)
+	t.Logf("%d kills, %d in the middle of a change; found %v", rounds, unfinished, seen)
 	if len(seen) < 2 || unfinished == 0 {
 		t.Error("it was never stopped in the middle, so this proved nothing")
 	}
