@@ -33,7 +33,6 @@ $doc = Join-Path $docs 'Branch 12.md'
 $enc = "$doc.enc"
 Put $doc "# Branch 12 $secret`r`n`r`nWAN 198.51.100.7`r`n"
 
-function Focus([string]$label) { Check "field: $label" { Visible $CT::Edit $label } 15; (Find $CT::Edit $label).SetFocus(); Start-Sleep -Milliseconds 200 }
 function Unlock([string]$with) { Focus 'Password'; Keys '^a'; Keys "$with{ENTER}" }
 function IsLocked { (Visible $CT::Text 'This file is locked') -and -not (Find $CT::Text "Branch 12 $secret") }
 function FileIsLocked { (Test-Path -LiteralPath $enc) -and -not (Test-Path -LiteralPath $doc) -and [IO.File]::ReadAllText($enc, [Text.Encoding]::GetEncoding(28591)).StartsWith('MAJARRA') }
@@ -94,7 +93,7 @@ try {
     Press 'Settings'
     Check 'Settings offers the times' { Find $CT::ComboBox 'Lock open files again after' }
     Shot '8-settings'
-    (Find $CT::ComboBox 'Lock open files again after').SetFocus(); Keys '{UP}' # from 5 minutes
+    Click (Find $CT::Text 'Lock open files again after'); Start-Sleep -Milliseconds 300; Keys '{UP}' # its label: from 5 minutes
     Check 'one minute is chosen' { @(Log | Where-Object { $_.event -eq 'setting' })[-1].detail -like 'lock after 1 idle*' } 5
     Press 'Done'
     Edit; Keys '^{END}'; Keys "{ENTER}idle words $secret"

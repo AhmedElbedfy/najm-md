@@ -19,6 +19,14 @@ $ErrorActionPreference = 'Stop'
 if ((Najm).Count) { throw 'Najm is already running on this machine.' }
 UseBigScreen
 function Row([string]$name) { Find $CT::TreeItem $name }
+# Presses a key on a row until its dialog opens: a click would open the file,
+# and SetFocus can swallow the key (see Focus in desktop.ps1).
+function RowKey([string]$name, [string]$key, [string]$dialog) {
+    foreach ($try in 1..3) {
+        (Row $name).SetFocus(); Start-Sleep -Milliseconds 300; Keys $key
+        foreach ($i in 1..12) { if (Visible $CT::Text $dialog) { return }; Start-Sleep -Milliseconds 400 }
+    }
+}
 
 $work = Join-Path $env:TEMP "Najm edit $([Guid]::NewGuid().ToString('N').Substring(0, 6))"
 Expand-Archive -LiteralPath $Zip -DestinationPath $work
@@ -141,18 +149,18 @@ try {
     Shot '11-search'
     Keys '{ESC}'
     Click (Row 'vpn.md'); Check 'vpn.md is open' { (Title) -like 'VPN failover*' }
-    (Row 'network').SetFocus(); Keys '{F2}'
+    RowKey 'network' '{F2}' 'Rename network'
     Check 'rename dialog' { Visible $CT::Text 'Rename network' }
     Keys 'Network team{ENTER}'
     Check 'a folder with an open file is renamed' { (Test-Path -LiteralPath "$ws\Network team\vpn.md") -and -not (Test-Path -LiteralPath "$ws\network") }
     Edit; Keys '^{END}'; Keys 'after the rename'; Keys '^s'
     Check 'the open file saves in its new place' { (Text "$ws\Network team\vpn.md") -like '*after the rename' }
     Keys '{ESC}'
-    (Row 'README.md').SetFocus(); Keys '{F2}'
+    RowKey 'README.md' '{F2}' 'Rename README.md'
     Check 'rename dialog for a file' { Visible $CT::Text 'Rename README.md' } # typing before it is open goes nowhere
     Keys 'Readme{ENTER}'
     Check 'only the case of a name can change' { @(Get-ChildItem -LiteralPath $ws -Filter 'readme.md').Name -ccontains 'Readme.md' }
-    (Row 'Switch list.md').SetFocus(); Keys '{DELETE}'
+    RowKey 'Switch list.md' '{DELETE}' 'Delete Switch list.md?'
     Check 'delete asks' { Visible $CT::Text 'Delete Switch list.md?' }
     Press 'Delete'
     Check 'the file is gone from the folder' { -not (Test-Path -LiteralPath "$ws\Switch list.md") }
