@@ -39,7 +39,7 @@ function Len([string]$label) { $e = Find $CT::Edit $label; $p = $null; if ($e -a
 function Focus([string]$label) {
     Check "field: $label" { Visible $CT::Edit $label } 15
     $results.Add("      diag before: $(Where1)")
-    (Find $CT::Edit $label).SetFocus(); $t = Get-Date; $ms = -1
+    if ($env:HOW -eq 'click') { Click (Find $CT::Edit $label) } else { (Find $CT::Edit $label).SetFocus() }; $t = Get-Date; $ms = -1
     while (((Get-Date) - $t).TotalMilliseconds -lt 3000) { if ((Find $CT::Edit $label).Current.HasKeyboardFocus) { $ms = [int]((Get-Date) - $t).TotalMilliseconds; break }; Start-Sleep -Milliseconds 30 }
     Start-Sleep -Milliseconds 200
     $results.Add("      diag $label focused after $ms ms; $(Where1)")

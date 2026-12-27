@@ -44,7 +44,7 @@ jobs:
     needs: package
     strategy:
       fail-fast: false
-      matrix: { n: [1, 2, 3, 4, 5, 6] }
+      matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8] }
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -53,13 +53,14 @@ jobs:
           name: najm-windows
           path: dist
       - shell: powershell
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           $zip = (Get-Item dist\*.zip).FullName; $bad = 0
-          foreach ($i in 1..4) {
-            Write-Host "===== round $i"
+          foreach ($i in 1..6) {
+            $env:HOW = if (($i + ${{ matrix.n }}) % 2) { 'click' } else { 'setfocus' }
+            Write-Host "===== round $i $env:HOW"
             powershell -NoProfile -ExecutionPolicy Bypass -File scripts\lock-loop.ps1 -Zip $zip -Out out\$i | Select-String 'FAIL|all text|diag|log:|check\(s\)|All checks'
-            if ($LASTEXITCODE) { $bad++ }
+            if ($LASTEXITCODE) { $bad++; Write-Host "@@ $env:HOW failed" } else { Write-Host "@@ $env:HOW ok" }
             Start-Sleep 2; Remove-Item -Recurse -Force "$env:APPDATA\Najm"
           }
           "ROUNDS FAILED: $bad"; if ($bad) { exit 1 }
