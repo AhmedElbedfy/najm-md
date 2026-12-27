@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/AhmedElbedfy/najm-md/internal/trash"
 	"github.com/AhmedElbedfy/najm-md/internal/workspace"
 )
 
@@ -233,12 +234,11 @@ func TestDeleteAndRestore(t *testing.T) {
 	}
 	// Najm's folder can't be written: nothing is deleted.
 	good := c.trash
-	c.trash = nil
+	c.trash = trash.New(nil) // what a folder that can't be used looks like
 	defer func() { c.trash = good }()
-	func() {
-		defer func() { _ = recover() }()
-		_ = a.Delete(node(t, a, "old/x.md"))
-	}()
+	if err := a.Delete(node(t, a, "old/x.md")); err == nil {
+		t.Error("deleted without a trash to put it in")
+	}
 	if get(t, back.Path) != "x\n" {
 		t.Fatal("deleted without a copy")
 	}
