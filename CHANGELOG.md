@@ -15,6 +15,7 @@ Files can be locked with a password.
 - A crash, a kill or a full disk while locking loses nothing: the change is finished or undone at the next start.
 - Page titles no longer reach the browser engine's history file.
 - CI locks files on a real Windows desktop and looks for readable copies in every file, fills a real disk, and updates from the published 0.3.0.
+- The file list keeps the keyboard on the same file when it redraws, also when a screen reader put it there.
 - The memory Windows fills while Najm watches the workspace can no longer be moved by Go.
 - majarra-core v0.4.0.
 
