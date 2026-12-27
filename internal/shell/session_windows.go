@@ -2,6 +2,7 @@ package shell
 
 import (
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 var wtsRegister = windows.NewLazySystemDLL("wtsapi32.dll").NewProc("WTSRegisterSessionNotification")
@@ -17,4 +18,16 @@ func WatchSession(hwnd uintptr) error {
 		return err
 	}
 	return nil
+}
+
+// DarkMode says whether this user has apps in dark mode in Windows. The window
+// starts in that color, so it doesn't flash before the page is drawn.
+func DarkMode() bool {
+	k, err := registry.OpenKey(registry.CURRENT_USER, `SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize`, registry.QUERY_VALUE)
+	if err != nil {
+		return false
+	}
+	defer k.Close()
+	light, _, err := k.GetIntegerValue("AppsUseLightTheme")
+	return err == nil && light == 0
 }

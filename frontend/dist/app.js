@@ -3,9 +3,12 @@
 // with a password, base.js what they share. The page never sends file paths to Go: it only knows IDs.
 import { Events } from "/wails/runtime.js";
 import { $, activeTab, api, ask, button, el, fmtSize, message, setTitle, state, store, toast } from "./base.js";
+import * as diagrams from "./diagrams.js";
 import * as ed from "./edit.js";
+import { icon, label } from "./icons.js";
 import * as lk from "./lock.js";
 import * as side from "./side.js";
+import * as tools from "./tools.js";
 
 // ---------- Tabs ----------
 function addTab(tab, activate = true, edit = false) {
@@ -40,10 +43,11 @@ function drawTabs() {
     b.setAttribute("aria-selected", String(id === state.active));
     b.tabIndex = 0;
     b.title = t.path;
-    if (t.encrypted) { const k = el("span", "lk", t.locked ? "\u{1F512}" : "\u{1F513}"); k.title = t.locked ? "Locked" : "Locked file, open now"; b.append(k); }
+    if (t.encrypted) { const k = el("span", "lk"); k.append(icon(t.locked ? "lock" : "unlock", 14)); k.title = t.locked ? "Locked" : "Locked file, open now"; k.setAttribute("role", "img"); k.setAttribute("aria-label", k.title); b.append(k); }
     if (ed.isDirty(t) || t.unsaved) { const d = el("span", "dot", "\u25cf"); d.title = "Not saved"; b.append(d); }
     b.append(el("span", "t", t.name));
-    const x = el("button", "x", "\u00d7");
+    const x = el("button", "x");
+    x.append(icon("x", 14));
     x.title = "Close (Ctrl+W)";
     x.type = "button";
     x.setAttribute("aria-label", "Close " + t.name);
@@ -100,6 +104,9 @@ function showEmpty() {
   $("main").classList.remove("editing");
   $("main").classList.add("no-doc");
   $("doc").replaceChildren();
+  $("counts").hidden = true;
+  tools.wipeFind();
+  diagrams.wipe();
   lk.card(null);
   setTitle("Najm");
   drawTabs();
@@ -126,6 +133,8 @@ function show(id) {
     $("doc").replaceChildren(); // its text must not stay in the page
     tocObserver?.disconnect();
     CSS.highlights?.delete("najm-hit");
+    tools.wipeFind();
+    diagrams.wipe();
     $("locked").hidden = false;
     $("toc").replaceChildren();
   } else {
@@ -148,19 +157,16 @@ function preview(t) {
 function drawDocbar(t) {
   $("docbar").hidden = false;
   const editing = ed.isEditing(t), dirty = ed.isDirty(t);
-  $("btn-edit").textContent = editing ? "Read" : "Edit";
-  $("btn-edit").title = editing ? "Back to the read view (Esc)" : "Edit this file (Ctrl+E)";
-  $("btn-edit").classList.toggle("ghost", editing);
-  $("btn-edit").hidden = t.locked;
+  tools.drawView(t);
+  $("btn-more").hidden = t.locked;
   $("btn-toc").hidden = editing || t.locked;
   $("btn-lock").hidden = t.locked;
-  $("btn-lock").textContent = t.encrypted ? "Lock now" : "Lock\u2026";
+  label($("btn-lock"), t.encrypted ? "Lock now" : "Lock\u2026");
   $("btn-lock").title = t.encrypted ? "Close this file with its password (Ctrl+L)" : "Lock this file with a password (Ctrl+L)";
   $("btn-pass").hidden = !lk.isOpen(t);
   $("btn-save").hidden = !t.ed;
   $("btn-save").disabled = !dirty;
   $("btn-discard").hidden = !dirty;
-  $("btn-star").textContent = t.starred ? "\u2605" : "\u2606";
   $("btn-star").setAttribute("aria-pressed", String(t.starred));
   $("btn-star").title = t.starred ? "Remove from favorites" : "Add to favorites";
   $("btn-history").hidden = t.locked && !t.held;
@@ -205,21 +211,26 @@ function renderDoc(t) {
     if (m) {
       pre.classList.add("has-lang");
       pre.prepend(el("span", "lang", m[1]));
-      if (m[1] === "mermaid") {
-        const n = el("p", "mermaid-note", "Mermaid diagrams are shown as text for now.");
-        pre.after(n);
-      }
     }
     const c = el("button", "copy", "Copy");
     c.type = "button";
     pre.append(c);
   }
 
+  // The browser gives a list or table no direction of its own, so in Arabic
+  // the bullets, boxes and columns would stay on the left. It goes by its first letter.
+  for (const e of body.querySelectorAll("ul, ol, table, blockquote")) {
+    const letter = /\p{L}/u.exec(e.textContent);
+    if (letter) e.dir = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(letter[0]) ? "rtl" : "ltr";
+  }
+
   const doc = $("doc");
   doc.replaceChildren(...Array.from(body.childNodes).map((n) => document.adoptNode(n)));
   doc.hidden = false;
   loadImages(t.id, doc);
+  diagrams.draw(doc);
   drawToc(shown);
+  tools.drawn();
 }
 
 async function loadImages(id, root) {
@@ -357,9 +368,19 @@ window.open = () => null;
 
 // ---------- Theme ----------
 function applyTheme() {
-  document.documentElement.dataset.mjTheme = store.get("theme", "night");
+  document.documentElement.dataset.mjTheme = store.get("theme", "plain");
   document.documentElement.dataset.mjMode = store.get("mode", "auto");
+  recolor();
 }
+// recolor draws the diagrams again, in the colors the page has now.
+function recolor() {
+  const t = activeTab();
+  if (!t || t.locked || !$("doc").querySelector(".diagram")) return;
+  const top = $("page").scrollTop;
+  renderDoc(t);
+  $("page").scrollTop = top;
+}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", recolor);
 async function buildThemeDialog() {
   let themes = [];
   try { themes = await (await fetch("themes.json")).json(); } catch {}
@@ -383,7 +404,7 @@ async function buildThemeDialog() {
   markTheme();
 }
 function markTheme() {
-  const cur = store.get("theme", "night");
+  const cur = store.get("theme", "plain");
   for (const o of $("themes").children) o.setAttribute("aria-checked", String(o.dataset.id === cur));
   for (const r of document.querySelectorAll('input[name="mode"]')) r.checked = r.value === store.get("mode", "auto");
 }
@@ -431,7 +452,6 @@ async function help() {
 $("btn-open").addEventListener("click", openDialog);
 $("btn-toc").addEventListener("click", toggleToc);
 $("btn-side").addEventListener("click", toggleSide);
-$("btn-edit").addEventListener("click", toggleEdit);
 // A click on the bar leaves the cursor in the editor, so typing can go on.
 $("docbar").addEventListener("mousedown", (e) => e.preventDefault());
 $("btn-save").addEventListener("click", () => ed.save(activeTab()));
@@ -443,6 +463,7 @@ $("btn-star").addEventListener("click", async () => {
   try { merge(await api("Star", t.id, !t.starred)); redraw(t); side.refresh(); } catch (e) { toast("Favorites unchanged", e); }
 });
 for (const b of document.querySelectorAll("dialog [data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+$("btn-defaults").addEventListener("click", () => api("DefaultApps").catch((e) => toast("Windows settings didn't open", e)));
 async function settings() { markTheme(); await lk.settings(); $("dlg-settings").showModal(); }
 $("btn-settings").addEventListener("click", settings);
 $("btn-lock").addEventListener("click", () => lk.lockFile(activeTab()));
@@ -464,6 +485,13 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape" && !e.defaultPrevented && ed.isEditing(activeTab())) { e.preventDefault(); ed.read(activeTab()); }
   else if (ctrl && e.shiftKey && k === "e") { e.preventDefault(); toggleSide(); }
   else if (ctrl && e.shiftKey && k === "f") { e.preventDefault(); side.showSide(true); $("search").focus(); }
+  else if (ctrl && !e.shiftKey && k === "f") { if (!e.defaultPrevented) { e.preventDefault(); tools.openFind(); } }
+  else if (e.key === "F3" || (ctrl && k === "g")) { if (!e.defaultPrevented) { e.preventDefault(); tools.findStep(e.shiftKey ? -1 : 1); } }
+  else if (ctrl && k === "p") { e.preventDefault(); tools.print(); }
+  else if (ctrl && !e.altKey && (e.key === "+" || e.key === "=" || e.code === "NumpadAdd")) { e.preventDefault(); tools.zoom(1); }
+  else if (ctrl && !e.altKey && (e.key === "-" || e.code === "NumpadSubtract")) { e.preventDefault(); tools.zoom(-1); }
+  else if (ctrl && !e.altKey && (e.key === "0" || e.code === "Numpad0")) { e.preventDefault(); tools.zoom(0); }
+  else if (e.altKey && e.key === "F10" && ed.isEditing(activeTab())) { e.preventDefault(); tools.focusTools(); }
   else if (ctrl && k === "e") { e.preventDefault(); toggleEdit(); }
   else if (ctrl && k === "s") { e.preventDefault(); if (activeTab()?.ed) ed.save(activeTab()); }
   else if (ctrl && e.shiftKey && k === "l") { e.preventDefault(); lk.lockAll(); }
@@ -478,7 +506,7 @@ document.addEventListener("keydown", (e) => {
   else if (ctrl && e.key === "\\") { e.preventDefault(); toggleToc(); }
   else if (e.key === "F1") { e.preventDefault(); help(); }
   else if ((e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || e.key === "BrowserBack" || e.key === "BrowserForward") e.preventDefault();
-  else if (ctrl && (k === "p" || k === "u" || k === "j" || k === "h")) e.preventDefault(); // browser print, save, source, downloads, history
+  else if (ctrl && (k === "u" || k === "j" || k === "h")) e.preventDefault(); // browser source, downloads, history
 });
 
 // ---------- Events from Go ----------
@@ -504,13 +532,13 @@ function trouble(p) {
 
 // ---------- Start ----------
 applyTheme();
+tools.setup({ redraw, recolor, whole: () => diagrams.ready($("doc")) });
 const lock = () => lk.lockFile(activeTab());
-ed.setup({ redraw, preview, merge, lock: lk.lockFile, focusCard: lk.focusCard });
+ed.setup({ redraw, preview, merge, selected: tools.selected, alone: tools.alone, lock: lk.lockFile, focusCard: lk.focusCard });
 lk.setup({ redraw, merge, concealed: side.find, opened: side.find, renamed: side.refresh, status: () => activeTab() && drawStatus(activeTab()) });
 lk.settings();
 side.setup({ lock, edit: () => ed.edit(activeTab()), addTab: (t, edit) => { addTab(t, true, edit); side.refresh().then(side.mark); }, find, dropped: (t) => { ed.forget(t); t.unsaved = false; } });
 if (store.get("toc", "1") === "0") toggleToc();
-buildThemeDialog();
 api("Ready").then((st) => {
   for (const t of st.tabs || []) addTab(t, false);
   if (state.order.length) show(state.order[state.order.length - 1]);
@@ -520,4 +548,4 @@ api("Ready").then((st) => {
     side.mark();
   });
   (st.problems || []).forEach(trouble);
-}).catch((e) => toast("Najm could not start", e));
+}).catch((e) => toast("Najm could not start", e)).finally(buildThemeDialog); // what the first screen doesn't need waits

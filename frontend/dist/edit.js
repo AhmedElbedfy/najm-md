@@ -3,7 +3,7 @@ import { $, api, ask, button, diffView, el, fmtSize, message, state, toast, when
 
 let cm = null;       // the editor, loaded at the first edit
 let shown = null;    // the tab whose text is in it
-let hooks = null;    // from app.js: redraw(tab), preview(tab, html...), merge(tab)
+let hooks = null;    // from app.js: redraw(tab), preview(tab), merge(tab), selected(), alone()
 let rev = 0;         // grows with every change, so Go can tell newer text from older
 
 export function setup(h) { hooks = h; }
@@ -11,8 +11,9 @@ export function setup(h) { hooks = h; }
 async function load() {
   if (cm) return cm;
   const { create } = await import("./vendor/editor.js");
-  cm = create($("editor"), {
+  cm = create($("editor-host"), {
     onChange: () => shown && changed(shown),
+    onSelect: () => shown && hooks.selected(),
     onScroll: () => { if (shown) $("page").scrollTop = cm.ratio() * ($("page").scrollHeight - $("page").clientHeight); },
   });
   return cm;
@@ -21,6 +22,14 @@ async function load() {
 export const isEditing = (t) => Boolean(t?.ed?.open);
 export const isDirty = (t) => Boolean(t?.ed?.dirty);
 export const textOf = (t) => (t === shown && cm ? cm.text() : t.ed.state.doc.toString());
+
+// What the toolbar, the status bar and zoom need from the editor.
+export const format = (name) => { if (shown) cm.format(name); };
+export const active = () => (shown ? cm.active() : null);
+export const info = () => (shown ? cm.info() : null);
+export const find = () => { if (shown) { cm.focus(); cm.find(); } };
+export const focus = () => { if (shown) cm.focus(); };
+export const measure = () => cm?.measure();
 
 // park keeps the cursor and undo steps of the tab that leaves the screen.
 export function park() {
@@ -70,7 +79,9 @@ export async function edit(t) {
 }
 
 // read goes back to the read view. Unsaved text stays, and is what it shows.
-export function read(t) {
+export async function read(t) {
+  if (!isEditing(t)) return;
+  if (t.ed.dirty) await fresh(t);
   if (!isEditing(t)) return;
   if (t.ed.dirty) t.ed.open = false;
   else forget(t);
@@ -108,7 +119,8 @@ function changed(t) {
   ed.timer = setTimeout(() => settle(t), 600);
   ed.since ??= Date.now();
   if (Date.now() - ed.since > 4000) settle(t); // someone who never pauses
-  preview(t);
+  if (hooks.alone()) ed.stale = true; // nobody sees the preview
+  else preview(t);
 }
 
 function settle(t) {
@@ -146,17 +158,26 @@ function preview(t) {
     const x = again;
     again = null;
     const start = performance.now();
-    if (x.ed) {
-      try {
-        const r = await api("Preview", textOf(x));
-        if (x.ed) { x.ed.html = r; hooks.preview(x); }
-      } catch (e) { if (x.ed) toast("No preview", e); }
-    }
+    if (x.ed) await render(x);
     cost = performance.now() - start;
     busy = false;
     if (again) preview(again);
   }, Math.min(1500, 120 + cost * 2));
 }
+
+async function render(t) {
+  const ed = t.ed, n = ed.rev;
+  try {
+    const r = await api("Preview", textOf(t));
+    if (t.ed !== ed) return;
+    ed.html = r;
+    if (ed.rev === n) ed.stale = false;
+    hooks.preview(t);
+  } catch (e) { if (t.ed === ed) toast("No preview", e); }
+}
+
+// fresh brings the page up to date with text typed while only the editor showed.
+export async function fresh(t) { if (t?.ed?.stale) await render(t); }
 
 // ---------- Saving ----------
 // save returns true once the text is on disk. Go asks for whatever it needs

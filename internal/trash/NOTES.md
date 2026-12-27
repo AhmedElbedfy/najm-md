@@ -1,6 +1,6 @@
 # trash
 
-Version: 0.4.0
+Version: 0.5.0
 Code-SHA256: 8608feba8c082953feeb05ccade27485d5c71cb658b7031ef2323857b7a03fc8
 
 **What it does:** holds deleted files for 30 days. The copy is written and read back first; only then may the original go.

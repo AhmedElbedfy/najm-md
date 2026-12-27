@@ -1,6 +1,6 @@
 # appdata
 
-Version: 0.4.0
+Version: 0.5.0
 Code-SHA256: b34491b2c9d19ede05efe1ed2f7f4f274c99325f5541504537df291940bf2ae5
 
 **What it does:** the folder Najm keeps for itself (`%APPDATA%\Najm`): state, unsaved text, history and trash. One fsguard is rooted there and every write is atomic.

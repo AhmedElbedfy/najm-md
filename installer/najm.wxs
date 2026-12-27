@@ -63,10 +63,11 @@
       <!-- The same entries as build/windows/register-open-with.ps1, for
            everyone on the PC. They only add Najm to the "Open with" list: the
            default value of .md, .markdown and .enc is never written, because that
-           could take the file type from another app. -->
+           could take the file type from another app. najm.exe,1 is the icon of
+           a Markdown file, and najm.exe,0 the app's own. -->
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Type="string" Value="Markdown document" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown" Name="FriendlyTypeName" Type="string" Value="Markdown document" />
-      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown\DefaultIcon" Type="string" Value="&quot;[#NajmExe]&quot;,0" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown\DefaultIcon" Type="string" Value="&quot;[#NajmExe]&quot;,1" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Najm.Markdown\shell\open\command" Type="string" Value="&quot;[#NajmExe]&quot; &quot;%1&quot;" />
 
       <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\najm.exe" Name="FriendlyAppName" Type="string" Value="Najm" />

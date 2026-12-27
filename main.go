@@ -159,6 +159,11 @@ func main() {
 	})
 	h.app = app
 
+	// The color of the Plain look's page, for the moment before it is drawn.
+	page := application.NewRGB(255, 255, 255)
+	if shell.DarkMode() {
+		page = application.NewRGB(0, 0, 0)
+	}
 	deny := application.PermissionDeny
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "main",
@@ -168,7 +173,7 @@ func main() {
 		MinWidth:         480,
 		MinHeight:        360,
 		URL:              "/",
-		BackgroundColour: application.NewRGB(15, 13, 43),
+		BackgroundColour: page,
 		EnableFileDrop:   true,
 		// DevTools stay off in release builds (built with -tags production).
 		DefaultContextMenuDisabled: true,

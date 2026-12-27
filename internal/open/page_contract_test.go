@@ -62,7 +62,7 @@ func TestPageCallsRealMethods(t *testing.T) {
 		methods[m[1]] = n
 	}
 	called := map[string]bool{}
-	for _, f := range []string{"app.js", "edit.js", "lock.js", "side.js"} {
+	for _, f := range []string{"app.js", "edit.js", "lock.js", "side.js", "tools.js", "diagrams.js", "icons.js"} {
 		b, err := os.ReadFile("../../frontend/dist/" + f)
 		if err != nil {
 			t.Fatal(err)

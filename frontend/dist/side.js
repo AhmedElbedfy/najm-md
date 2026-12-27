@@ -1,6 +1,7 @@
 // The sidebar: workspace tree, search, favorites, recent files and trash.
 // Files and folders are known here by ID and name only.
-import { $, activeTab, api, ask, button, el, field, fmtSize, state, store, toast, when } from "./base.js";
+import { $, activeTab, api, ask, button, el, field, fmtSize, popup, state, store, toast, when } from "./base.js";
+import { icon } from "./icons.js";
 import { askSecrets, isDirty, textOf } from "./edit.js";
 
 let hooks = null;  // from app.js: addTab(tab), find(words)
@@ -26,7 +27,6 @@ export function setup(h) {
   $("tree").addEventListener("keydown", treeKeys);
   // However a row got the focus (a screen reader too), a redraw keeps it there.
   $("tree").addEventListener("focusin", (e) => { current = e.target.closest(".node")?.dataset.id ?? current; });
-  document.addEventListener("click", closeMenu);
 }
 let timer;
 
@@ -73,7 +73,9 @@ function draw() {
       r.dataset.id = n.id;
       r.style.paddingInlineStart = 6 + (level - 1) * 14 + "px";
       if (n.dir) r.setAttribute("aria-expanded", String(open));
-      r.append(el("span", "ico", n.dir ? (open ? "\u25be" : "\u25b8") : n.locked ? "\u{1F512}" : ""));
+      const i = el("span", "ico");
+      i.append(icon(n.dir ? (open ? "down" : "right") : n.locked ? "lock" : "file", 15));
+      r.append(i);
       const name = el("span", "nm", n.dir ? n.name : n.name.replace(/\.(md|markdown|md\.enc)$/i, ""));
       name.dir = "auto";
       name.title = n.name;
@@ -145,38 +147,14 @@ function treeKeys(e) {
 }
 
 // ---------- Menu and changes ----------
-function closeMenu() { $("menu").hidden = true; }
 function menu(n, at) {
-  const m = $("menu");
   current = n.id;
-  m.replaceChildren();
-  const item = (text, f, cls) => { const b = button(cls || "", text, () => { closeMenu(); f(); }); b.setAttribute("role", "menuitem"); m.append(b); };
-  if (n.dir) {
-    item("New file here", () => newFile(n.id));
-    item("New folder here", () => newFolder(n.id));
-  } else {
-    item("Open", () => openNode(n.id));
-    if (!n.locked) item("Lock with a password\u2026", async () => { if (await openNode(n.id)) hooks.lock(); });
-  }
-  item("Rename", () => rename(n));
-  item("Move to\u2026", () => move(n));
-  item(n.dir ? "Delete empty folder" : "Delete", () => remove(n), "danger");
-  m.hidden = false;
-  m.style.left = Math.min(at.left, innerWidth - m.offsetWidth - 8) + "px";
-  m.style.top = Math.min(at.bottom, innerHeight - m.offsetHeight - 8) + "px";
-  m.firstElementChild.focus();
+  const items = n.dir
+    ? [{ text: "New file here", run: () => newFile(n.id) }, { text: "New folder here", run: () => newFolder(n.id) }]
+    : [{ text: "Open", run: () => openNode(n.id) }, ...(n.locked ? [] : [{ text: "Lock with a password\u2026", run: async () => { if (await openNode(n.id)) hooks.lock(); } }])];
+  popup([...items, { text: "Rename", run: () => rename(n) }, { text: "Move to\u2026", run: () => move(n) },
+    { text: n.dir ? "Delete empty folder" : "Delete", run: () => remove(n), cls: "danger" }], at, () => $("tree").querySelector('[tabindex="0"]')?.focus());
 }
-document.addEventListener("keydown", (e) => {
-  const m = document.getElementById("menu");
-  if (m.hidden) return;
-  const items = [...m.children], i = items.indexOf(document.activeElement);
-  if (e.key === "Escape") closeMenu();
-  else if (e.key === "ArrowDown") items[(i + 1) % items.length].focus();
-  else if (e.key === "ArrowUp") items[(i - 1 + items.length) % items.length].focus();
-  else return;
-  e.preventDefault();
-  e.stopPropagation();
-}, true);
 
 async function change(what, f) {
   try { await f(); await refresh(); mark(); return true; } catch (e) { toast(what, e); return false; }
@@ -337,8 +315,9 @@ export async function find() {
     if (!n) continue;
     const marked = h.rows.flatMap((r) => r.parts.filter((p) => p.hit).map((p) => p.text));
     const b = button("hit", null, () => openNode(n.id, marked));
-    const name = el("b", null, (n.locked ? "\u{1F512} " : "") + n.name);
+    const name = el("b", null, n.name);
     name.dir = "auto";
+    if (n.locked) name.prepend(icon("lock", 14));
     b.append(name);
     for (const r of h.rows) {
       const line = el("span", "ln");

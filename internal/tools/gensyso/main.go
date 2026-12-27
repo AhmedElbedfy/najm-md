@@ -1,5 +1,5 @@
 // Command gensyso writes rsrc_windows_amd64.syso and rsrc_windows_arm64.syso
-// at the repo root: the Windows icon, the app manifest (per-monitor DPI,
+// at the repo root: the app's icon and a Markdown file's, the app manifest (per-monitor DPI,
 // modern controls, never asks for administrator) and version details. Go
 // links a .syso into the Windows build automatically. Run from the repo root
 // after changing the icon, manifest or version:
@@ -29,17 +29,22 @@ func main() {
 
 func run() error {
 	rs := winres.ResourceSet{}
-	f, err := os.Open("build/windows/icon.ico")
-	if err != nil {
-		return err
-	}
-	ico, err := winres.LoadICO(f)
-	f.Close()
-	if err != nil {
-		return err
-	}
-	if err := rs.SetIcon(winres.RT_ICON, ico); err != nil {
-		return err
+	// Windows counts icons by their number's order: the app's is najm.exe,0
+	// and a Markdown file's is najm.exe,1 (DefaultIcon in installer/najm.wxs
+	// and register-open-with.ps1). Wails loads the app's by its number, 3.
+	for id, name := range map[winres.ID]string{winres.RT_ICON: "icon.ico", winres.RT_ICON + 1: "file.ico"} {
+		f, err := os.Open("build/windows/" + name)
+		if err != nil {
+			return err
+		}
+		ico, err := winres.LoadICO(f)
+		f.Close()
+		if err != nil {
+			return err
+		}
+		if err := rs.SetIcon(id, ico); err != nil {
+			return err
+		}
 	}
 	m, err := os.ReadFile("build/windows/najm.exe.manifest")
 	if err != nil {

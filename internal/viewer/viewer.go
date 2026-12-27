@@ -36,7 +36,7 @@ import (
 )
 
 // Version is Najm's version, shown in the app.
-const Version = "0.4.0"
+const Version = "0.5.0"
 
 // MaxTabs keeps a runaway drop (or a script) from opening thousands of tabs.
 const MaxTabs = 64
@@ -478,6 +478,15 @@ func (a *API) OpenDialog() ([]Tab, error) {
 		return nil, nil
 	}
 	return a.c.OpenPaths(paths, "dialog"), nil
+}
+
+// DefaultApps opens the page of Windows' settings where the user can choose
+// which app opens a file type. Windows doesn't let Najm choose for them.
+func (a *API) DefaultApps() error {
+	if a.c.host == nil {
+		return errors.New("not available")
+	}
+	return a.c.host.OpenURL("ms-settings:defaultapps")
 }
 
 // About is shown on the How it works page.

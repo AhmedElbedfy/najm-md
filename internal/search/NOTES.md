@@ -1,6 +1,6 @@
 # search
 
-Version: 0.4.0
+Version: 0.5.0
 Code-SHA256: 8e506febfd536932aaf814821d4be441720869d316a7ff280102c4a036d6682c
 
 **What it does:** finds files by name and text, in memory only. Every word must match; "quotes" keep words together. Case, Arabic vowel marks and the usual spellings of alef, ya and ta marbuta make no difference.

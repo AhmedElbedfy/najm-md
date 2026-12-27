@@ -1,6 +1,6 @@
 # drafts
 
-Version: 0.4.0
+Version: 0.5.0
 Code-SHA256: 78a61bada2e66c335730b7a4f001332b0ca596a2468cf2d9c2e366fddd5fcd8e
 
 **What it does:** keeps text that was typed but not saved, one JSON file per document, for 90 days. It is why a crash or a silent MSI update loses nothing.

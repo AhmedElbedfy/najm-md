@@ -58,6 +58,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Known vulnerabilities
         run: npm audit --audit-level=high
+      - name: Formatting, counting and diagrams
+        run: npm test
       - name: The packed editor is unchanged
         run: |
           npm run build
