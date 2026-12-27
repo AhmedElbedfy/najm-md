@@ -17,6 +17,29 @@ on:
 permissions:
   contents: read
 jobs:
+  package:
+    # Builds the zip people download. The same commit gives the same najm.exe,
+    # byte for byte, on Linux and on Windows.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
+          check-latest: true
+      - name: Build the zip
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - name: Release build has no dev server
+        run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: najm-windows
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
   loop:
     needs: package
     strategy:
