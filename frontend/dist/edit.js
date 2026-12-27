@@ -27,6 +27,13 @@ export function park() {
   shown = null;
 }
 
+// forget drops a tab's editor with its text and undo steps.
+export function forget(t) {
+  if (t.ed) clearTimeout(t.ed.timer);
+  if (t === shown) { shown = null; cm.show(cm.state("")); }
+  t.ed = null;
+}
+
 // place puts a tab's text on screen.
 export function place(t) {
   if (shown === t) return;
@@ -40,7 +47,8 @@ function begin(t, e) {
 }
 
 export async function edit(t) {
-  if (!t || t.locked) return;
+  if (!t) return;
+  if (t.locked) { hooks.focusCard(); return; }
   try {
     await load();
     if (t.ed) t.ed.open = true;
@@ -63,7 +71,7 @@ export async function edit(t) {
 export function read(t) {
   if (!isEditing(t)) return;
   if (t.ed.dirty) t.ed.open = false;
-  else { park(); t.ed = null; }
+  else forget(t);
   hooks.redraw(t);
   $("page").focus();
 }
@@ -182,29 +190,13 @@ async function saveNow(t) {
       if (!a) return false;
       o.confirmed = true;
     } else if (r.kind === "secrets") {
-      const a = await askSecrets(r.findings);
+      const a = await askSecrets(r.findings, true);
       if (!a) return false;
+      if (a === "lock") return hooks.lock(t);
       if (a === "keep") o.keepSecrets = true;
       else if (!(await redact(t))) return false;
     } else if (r.kind === "conflict") {
-      const a = await ask({
-        title: "This file changed on disk", wide: true,
-        body: [`Someone or something else changed ${t.name} after you opened it. Red is what is in the file now, green is your text.`, diffView(r.diff)],
-        buttons: [{ text: "Keep editing" }, { text: "Use the file on disk", value: "disk" }, { text: "Replace with my text", value: "mine", main: true }],
-      });
-      if (a === "mine") o.overwrite = r.token;
-      else if (a === "disk") {
-        try {
-          const v = await api("TakeDisk", t.id, text);
-          park();
-          t.ed = null;
-          t.disk = false;
-          hooks.merge(v);
-          hooks.redraw(t);
-          toast("Showing the file on disk", "Your text is in this file's history.", true);
-        } catch (e) { toast("Nothing changed", e); }
-        return false;
-      } else return false;
+      if (!(await askConflict(t, r, o))) return false;
     } else if (r.kind === "gone") {
       const a = await ask({ title: "This file is no longer there", body: [el("p", "mono", t.path), "It was deleted, renamed or moved outside Najm."], buttons: [{ text: "Cancel" }, { text: "Write it again", value: true, main: true }] });
       if (!a) return false;
@@ -213,7 +205,29 @@ async function saveNow(t) {
   }
 }
 
-export function askSecrets(found) {
+// askConflict shows what changed on disk. True means: replace it, and o says
+// which version the user saw.
+export async function askConflict(t, r, o) {
+  const a = await ask({
+    title: "This file changed on disk", wide: true,
+    body: [`Someone or something else changed ${t.name} after you opened it. Red is what is in the file now, green is your text.`, diffView(r.diff)],
+    buttons: [{ text: "Keep editing" }, { text: "Use the file on disk", value: "disk" }, { text: "Replace with my text", value: "mine", main: true }],
+  });
+  if (a === "mine") { o.overwrite = r.token; return true; }
+  if (a === "disk") {
+    try {
+      const v = await api("TakeDisk", t.id, textOf(t));
+      forget(t);
+      t.disk = false;
+      hooks.merge(v);
+      hooks.redraw(t);
+      toast("Showing the file on disk", "Your text is in this file's history.", true);
+    } catch (e) { toast("Nothing changed", e); }
+  }
+  return false;
+}
+
+export function askSecrets(found, canLock) {
   const list = el("ul", "found");
   for (const f of found.slice(0, 20)) {
     const li = el("li");
@@ -225,9 +239,9 @@ export function askSecrets(found) {
     title: found.length === 1 ? "This looks like a password or key" : `${found.length} passwords or keys found`, wide: true,
     body: [
       "Saved as text, anyone who can open the file can read it.", list,
-      el("p", "muted", "A placeholder replaces it with <REDACTED>, so keep the real one in your password manager first. Locking the whole file with a password arrives in Najm v0.4."),
+      el("p", "muted", "A placeholder replaces it with <REDACTED>, so keep the real one in your password manager first." + (canLock ? " Or lock the whole file with a password: then it can hold secrets." : "")),
     ],
-    buttons: [{ text: "Cancel" }, { text: "Keep it", value: "keep" }, { text: "Use a placeholder", value: "redact", main: true }],
+    buttons: [{ text: "Cancel" }, { text: "Keep it", value: "keep" }, ...(canLock ? [{ text: "Lock this file instead", value: "lock" }] : []), { text: "Use a placeholder", value: "redact", main: true }],
   });
 }
 
@@ -250,8 +264,7 @@ export async function drop(t) {
   try {
     if (t.ed) { clearTimeout(t.ed.timer); await t.ed.queue; }
     await api("Discard", t.id);
-    if (t === shown) park();
-    t.ed = null;
+    forget(t);
     t.unsaved = false;
     if (t.disk) { t.disk = false; hooks.merge(await api("Reload", t.id)); }
     hooks.redraw(t);
@@ -301,9 +314,11 @@ export async function onDisk(ids) {
     try {
       const v = await api("Reload", id);
       const open = isEditing(t);
-      if (t.ed) { if (t === shown) park(); t.ed = null; }
+      const was = t.encrypted && !t.locked;
+      forget(t);
       hooks.merge(v);
-      if (open) begin(t, await api("Edit", id));
+      if (was && t.locked) toast(t.name + " needs its password again", "Another program changed it, and it no longer opens with the password you gave.");
+      else if (open) begin(t, await api("Edit", id));
       t.gone = false;
       hooks.redraw(t);
     } catch (e) {
@@ -346,7 +361,7 @@ export async function historyDialog(t) {
     try {
       const r = await api("HistoryRestore", t.id, picked.id);
       if (r.kind !== "saved") throw new Error("the file could not be replaced");
-      if (t.ed) { if (t === shown) park(); t.ed = null; }
+      forget(t);
       hooks.merge(r.tab);
       hooks.redraw(t);
       d.close();
@@ -358,6 +373,7 @@ export async function historyDialog(t) {
     const a = await ask({ title: "Delete all versions of this file?", body: `The file itself stays. The ${vs.length} stored version(s) can't come back.`, buttons: [{ text: "Cancel" }, { text: "Delete versions", value: true, main: true, danger: true }] });
     if (a) api("HistoryClear", t.id).then(() => toast("Versions deleted", "", true), (e) => toast("Not deleted", e));
   };
+  d.onclose = () => { list.replaceChildren(); view.replaceChildren(); }; // nothing of a locked file stays in the page
   d.showModal();
   list.firstElementChild?.click();
 }

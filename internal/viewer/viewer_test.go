@@ -117,11 +117,11 @@ func TestLinksAndExternal(t *testing.T) {
 	if len(h.urls) != 0 {
 		t.Fatal("Link must not open a browser by itself")
 	}
-	if err := api.OpenExternal(r.Target); err != nil || len(h.urls) != 1 {
+	if err := api.OpenExternal(tab.ID, r.Target); err != nil || len(h.urls) != 1 {
 		t.Fatalf("OpenExternal: %v %v", err, h.urls)
 	}
 	for _, bad := range []string{"javascript:alert(1)", "file:///C:/x", "ms-settings:", "C:\\Windows\\notepad.exe", ""} {
-		if err := api.OpenExternal(bad); err == nil {
+		if err := api.OpenExternal(tab.ID, bad); err == nil {
 			t.Errorf("OpenExternal(%q) allowed", bad)
 		}
 	}

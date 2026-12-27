@@ -46,7 +46,7 @@ func TestHiddenRule(t *testing.T) {
 // a typo would show only when someone presses that button.
 func TestPageCallsRealMethods(t *testing.T) {
 	src := ""
-	for _, f := range []string{"viewer.go", "edit.go", "space.go"} {
+	for _, f := range []string{"viewer.go", "edit.go", "lock.go", "space.go"} {
 		b, err := os.ReadFile("../viewer/" + f)
 		if err != nil {
 			t.Fatal(err)
@@ -62,7 +62,7 @@ func TestPageCallsRealMethods(t *testing.T) {
 		methods[m[1]] = n
 	}
 	called := map[string]bool{}
-	for _, f := range []string{"app.js", "edit.js", "side.js"} {
+	for _, f := range []string{"app.js", "edit.js", "lock.js", "side.js"} {
 		b, err := os.ReadFile("../../frontend/dist/" + f)
 		if err != nil {
 			t.Fatal(err)

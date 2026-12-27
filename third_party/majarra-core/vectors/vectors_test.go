@@ -49,5 +49,27 @@ func TestAllVectors(t *testing.T) {
 				t.Fatal("plaintext returned with an error")
 			}
 		})
+		if v.Password == "" {
+			continue
+		}
+		// A Keyring must give exactly the same answers.
+		t.Run(v.File+"/keyring/"+v.Expect, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join(dir, v.File))
+			if err != nil {
+				t.Fatal(err)
+			}
+			k := format.NewKeyring([]byte(v.Password))
+			defer k.Close()
+			for range 2 { // the second time with the key it remembers
+				pt, _, err := k.Decrypt(data, v.Options())
+				sum := sha256.Sum256(pt)
+				switch {
+				case v.Expect == "ok" && (err != nil || hex.EncodeToString(sum[:]) != v.PlaintextSHA256):
+					t.Fatalf("want ok, got %v", err)
+				case v.Expect != "ok" && (!errors.Is(err, Errors[v.Expect]) || pt != nil):
+					t.Fatalf("want %s, got %v", v.Expect, err)
+				}
+			}
+		})
 	}
 }

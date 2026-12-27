@@ -35,7 +35,10 @@ const (
 
 // DocExtensions are the only files Najm opens. Order matters: ".md.enc"
 // is checked before ".md".
-var DocExtensions = []string{".md.enc", ".markdown", ".md"}
+var DocExtensions = []string{LockedExt, ".markdown", ".md"}
+
+// LockedExt is the ending of a file locked with a password.
+const LockedExt = ".md.enc"
 
 // ImageExtensions are the only local images the read view loads. SVG is left
 // out on purpose: it can carry scripts.
@@ -51,6 +54,15 @@ var (
 	ErrBadLink     = errors.New("link not allowed")
 	ErrIsLink      = errors.New("this name is a symbolic link; open the file it points to and edit that")
 	ErrReadOnly    = errors.New("this file is read-only")
+	ErrExists      = errors.New("there is already a file with this name")
+
+	// For locked files (.md.enc).
+	ErrLocked        = errors.New("this file is locked; unlock it first")
+	ErrWrongPassword = errors.New("this password doesn't open the file")
+	ErrDamaged       = errors.New("the password is right, but the file is damaged or was changed by something other than Najm")
+	ErrNotLocked     = errors.New("this .md.enc file is not a Najm or Majarra locked file, or it is damaged")
+	ErrServerKey     = errors.New("this file is locked with the key of a Majarra server, not with a password; open it there")
+	ErrNewer         = errors.New("this file was locked by a newer version of Najm or Majarra; update Najm to open it")
 )
 
 // Heading is one contents-panel entry, with the field names the page reads.
@@ -68,7 +80,9 @@ type Document struct {
 	Name         string    `json:"name"`
 	Size         int64     `json:"size"`
 	Modified     time.Time `json:"modified"`
-	Locked       bool      `json:"locked"`
+	Locked       bool      `json:"locked"`    // a .md.enc file whose text Najm can't read now
+	Encrypted    bool      `json:"encrypted"` // a .md.enc file, locked or not
+	Damaged      bool      `json:"damaged"`   // a .md.enc file that isn't whole
 	InWorkspace  bool      `json:"inWorkspace"`
 	HTML         string    `json:"html"`
 	Headings     []Heading `json:"headings"`
@@ -177,14 +191,17 @@ type File struct {
 	doc  *Document
 	sum  [32]byte
 	root *Root
-	own  bool   // root is this file's own folder, not the workspace
-	rel  string // slash path inside root
+	own  bool            // root is this file's own folder, not the workspace
+	rel  string          // slash path inside root
+	keys *format.Keyring // holds the password while a locked file is open
 }
 
 // Close releases the file's own folder. The workspace is not this file's to close.
 func (f *File) Close() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.keys.Close()
+	f.keys = nil
 	if f.own {
 		f.root.Close()
 	}
@@ -280,23 +297,29 @@ func (f *File) show(abs string, data []byte, info fs.FileInfo) error {
 		Size: info.Size(), Modified: info.ModTime().UTC(),
 		Headings: make([]Heading, 0),
 	}
-	if kind == ".md.enc" {
-		if _, err := format.ParseHeader(data); err != nil {
-			return fmt.Errorf("this .md.enc file is not a Najm or Majarra locked file")
+	text := data
+	if kind == LockedExt {
+		doc.Encrypted = true
+		if f.keys == nil {
+			_, err := format.ParseHeader(data)
+			doc.Locked, doc.Title = true, stem
+			doc.Damaged = err != nil && !errors.Is(err, format.ErrUnsupportedVersion)
+			f.doc, f.sum = doc, fsguard.Sum(data)
+			return nil
 		}
-		doc.Locked = true
-		doc.Title = stem
-	} else {
-		start := time.Now()
-		r, err := Render(data)
-		if err != nil {
+		if text, err = decrypt(f.keys, data); err != nil {
 			return err
 		}
-		doc.RenderMS = float64(time.Since(start).Microseconds()) / 1000
-		doc.HTML, doc.Headings, doc.RemoteImages, doc.Title = r.HTML, r.Headings, r.RemoteImages, r.Title
-		if doc.Title == "" {
-			doc.Title = stem
-		}
+	}
+	start := time.Now()
+	r, err := Render(text)
+	if err != nil {
+		return err
+	}
+	doc.RenderMS = float64(time.Since(start).Microseconds()) / 1000
+	doc.HTML, doc.Headings, doc.RemoteImages, doc.Title = r.HTML, r.Headings, r.RemoteImages, r.Title
+	if doc.Title == "" {
+		doc.Title = stem
 	}
 	f.doc, f.sum = doc, fsguard.Sum(data)
 	return nil
@@ -339,7 +362,7 @@ func (f *File) Reload() error {
 	return f.read(f.doc.Path)
 }
 
-// Source reads the file again and returns its bytes, for the editor.
+// Source reads the file again and returns its text, for the editor.
 func (f *File) Source() ([]byte, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -352,7 +375,7 @@ func (f *File) Source() ([]byte, error) {
 			return nil, err
 		}
 	}
-	return data, nil
+	return f.plain(data)
 }
 
 // OnDisk returns the bytes on disk now, without changing what is shown.
@@ -405,20 +428,17 @@ func (f *File) CanWrite() error {
 	return nil
 }
 
-// Write replaces the file in one step and shows the new content. The file on
-// disk must still have the SHA-256 expect, or fsguard.ErrChanged comes back
-// and nothing is written.
+// Write replaces the file in one step and shows the new content. data is what
+// goes on disk (for a locked file, what Seal returned). The file on disk must
+// still have the SHA-256 expect, or fsguard.ErrChanged comes back and nothing
+// is written.
 func (f *File) Write(data []byte, expect [32]byte) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(data) > MaxDoc {
+	if len(data) > MaxDoc+1024 { // encryption adds less than 200 bytes
 		return ErrTooLarge
 	}
-	perm := fs.FileMode(0o644)
-	if st, err := f.root.docs.Stat(f.rel); err == nil {
-		perm = st.Mode().Perm()
-	}
-	if err := f.root.docs.WriteFileAtomic(f.rel, data, perm, &expect); err != nil {
+	if err := f.spot(f.rel).Replace(data, expect); err != nil {
 		return err
 	}
 	got, info, err := f.root.docs.ReadFile(f.rel)

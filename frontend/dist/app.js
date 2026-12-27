@@ -1,9 +1,10 @@
 // Najm window script: tabs, the read view and the start. Plain JavaScript
-// with no build step. edit.js holds editing, side.js the sidebar, base.js
-// what they share. The page never sends file paths to Go: it only knows IDs.
+// with no build step. edit.js holds editing, side.js the sidebar, lock.js files
+// with a password, base.js what they share. The page never sends file paths to Go: it only knows IDs.
 import { Events } from "/wails/runtime.js";
-import { $, activeTab, api, button, el, fmtSize, message, setTitle, state, store, toast } from "./base.js";
+import { $, activeTab, api, ask, button, el, fmtSize, message, setTitle, state, store, toast } from "./base.js";
 import * as ed from "./edit.js";
+import * as lk from "./lock.js";
 import * as side from "./side.js";
 
 // ---------- Tabs ----------
@@ -39,7 +40,7 @@ function drawTabs() {
     b.setAttribute("aria-selected", String(id === state.active));
     b.tabIndex = 0;
     b.title = t.path;
-    if (t.locked) b.append(el("span", "lk", "\u{1F512}"));
+    if (t.encrypted) { const k = el("span", "lk", t.locked ? "\u{1F512}" : "\u{1F513}"); k.title = t.locked ? "Locked" : "Locked file, open now"; b.append(k); }
     if (ed.isDirty(t) || t.unsaved) { const d = el("span", "dot", "\u25cf"); d.title = "Not saved"; b.append(d); }
     b.append(el("span", "t", t.name));
     const x = el("button", "x", "\u00d7");
@@ -98,6 +99,8 @@ function showEmpty() {
   $("notes").replaceChildren();
   $("main").classList.remove("editing");
   $("main").classList.add("no-doc");
+  $("doc").replaceChildren();
+  lk.card(null);
   setTitle("Najm");
   drawTabs();
   side.mark();
@@ -117,8 +120,12 @@ function show(id) {
   if (editing) ed.place(t); else ed.park();
   drawDocbar(t);
   drawNotes(t);
+  lk.card(t);
   if (t.locked) {
     $("doc").hidden = true;
+    $("doc").replaceChildren(); // its text must not stay in the page
+    tocObserver?.disconnect();
+    CSS.highlights?.delete("najm-hit");
     $("locked").hidden = false;
     $("toc").replaceChildren();
   } else {
@@ -145,15 +152,19 @@ function drawDocbar(t) {
   $("btn-edit").title = editing ? "Back to the read view (Esc)" : "Edit this file (Ctrl+E)";
   $("btn-edit").classList.toggle("ghost", editing);
   $("btn-edit").hidden = t.locked;
-  $("btn-toc").hidden = editing;
+  $("btn-toc").hidden = editing || t.locked;
+  $("btn-lock").hidden = t.locked;
+  $("btn-lock").textContent = t.encrypted ? "Lock now" : "Lock\u2026";
+  $("btn-lock").title = t.encrypted ? "Close this file with its password (Ctrl+L)" : "Lock this file with a password (Ctrl+L)";
+  $("btn-pass").hidden = !lk.isOpen(t);
   $("btn-save").hidden = !t.ed;
   $("btn-save").disabled = !dirty;
   $("btn-discard").hidden = !dirty;
   $("btn-star").textContent = t.starred ? "\u2605" : "\u2606";
   $("btn-star").setAttribute("aria-pressed", String(t.starred));
   $("btn-star").title = t.starred ? "Remove from favorites" : "Add to favorites";
-  $("btn-history").hidden = t.locked;
-  $("btn-copy").hidden = t.inWorkspace;
+  $("btn-history").hidden = t.locked && !t.held;
+  $("btn-copy").hidden = t.inWorkspace || t.damaged;
 }
 
 // Bars above the document: unsaved text from last time, changes on disk.
@@ -161,7 +172,7 @@ function drawNotes(t) {
   const box = $("notes");
   box.replaceChildren();
   const note = (text, ...buttons) => { const n = el("div", "note"); n.setAttribute("role", "status"); n.append(el("span", null, text), ...buttons); box.append(n); };
-  if (t.unsaved && !t.ed) note("Najm kept text you typed here but didn't save.", button("btn", "Continue with it", () => ed.restore(t)), button("btn ghost", "Discard", () => ed.discard(t)));
+  if (t.unsaved && !t.ed && !t.locked) note("Najm kept text you typed here but didn't save.", button("btn", "Continue with it", () => ed.restore(t)), button("btn ghost", "Discard", () => ed.discard(t)));
   if (t.disk && ed.isDirty(t)) note("This file changed on disk. Saving will show you the difference.");
   else if (t.gone) note("This file is no longer there. It was deleted, renamed or moved outside Najm.");
   if (ed.isDirty(t) && !ed.isEditing(t)) note("You are reading text that isn't saved yet.", button("btn", "Save", () => ed.save(t)));
@@ -295,6 +306,7 @@ function drawStatus(t) {
   if (t.modified) s.append(el("span", null, "Modified " + new Date(t.modified).toLocaleString()));
   if (t.ed) s.append(el("span", null, t.ed.crlf ? "Windows line endings" : "Unix line endings"));
   if (t.ed?.mixed) s.append(el("span", "warn", "Mixed line endings: saving makes them the same"));
+  if (lk.isOpen(t)) s.append(el("span", null, lk.statusText()));
   if (!t.locked && !t.ed) s.append(el("span", null, "Rendered in " + t.renderMs.toFixed(1) + " ms"));
   if (t.remoteImages) s.append(el("span", "warn", t.remoteImages + " web picture(s) not loaded"));
 }
@@ -302,12 +314,13 @@ function drawStatus(t) {
 // ---------- Links ----------
 const dlgLink = $("dlg-link");
 function confirmOpen(url) {
+  const id = state.active;
   $("link-url").textContent = url;
   dlgLink.returnValue = "";
   dlgLink.showModal();
   dlgLink.addEventListener("close", function onClose() {
     dlgLink.removeEventListener("close", onClose);
-    if (dlgLink.returnValue === "open") api("OpenExternal", url).catch((e) => toast("Could not open link", e));
+    if (dlgLink.returnValue === "open") api("OpenExternal", id, url).catch((e) => toast("Could not open link", e));
   });
 }
 
@@ -430,7 +443,13 @@ $("btn-star").addEventListener("click", async () => {
   try { merge(await api("Star", t.id, !t.starred)); redraw(t); side.refresh(); } catch (e) { toast("Favorites unchanged", e); }
 });
 for (const b of document.querySelectorAll("dialog [data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
-$("btn-theme").addEventListener("click", () => { markTheme(); $("dlg-theme").showModal(); });
+async function settings() { markTheme(); await lk.settings(); $("dlg-settings").showModal(); }
+$("btn-settings").addEventListener("click", settings);
+$("btn-lock").addEventListener("click", () => lk.lockFile(activeTab()));
+$("btn-pass").addEventListener("click", () => lk.passwordDialog(activeTab()));
+$("btn-log").addEventListener("click", () => { $("dlg-settings").close(); lk.logDialog(); });
+$("log-kind").addEventListener("change", lk.drawLog);
+$("log-find").addEventListener("input", lk.drawLog);
 $("btn-help").addEventListener("click", help);
 
 document.addEventListener("keydown", (e) => {
@@ -447,6 +466,9 @@ document.addEventListener("keydown", (e) => {
   else if (ctrl && e.shiftKey && k === "f") { e.preventDefault(); side.showSide(true); $("search").focus(); }
   else if (ctrl && k === "e") { e.preventDefault(); toggleEdit(); }
   else if (ctrl && k === "s") { e.preventDefault(); if (activeTab()?.ed) ed.save(activeTab()); }
+  else if (ctrl && e.shiftKey && k === "l") { e.preventDefault(); lk.lockAll(); }
+  else if (ctrl && k === "l") { e.preventDefault(); const t = activeTab(); if (t) t.locked ? lk.focusCard() : lk.lockFile(t); }
+  else if (ctrl && k === ",") { e.preventDefault(); settings(); }
   else if (ctrl && k === "n") { e.preventDefault(); side.newFile(""); }
   else if (ctrl && k === "o") { e.preventDefault(); openDialog(); }
   else if (ctrl && k === "w") { e.preventDefault(); if (state.active) closeTab(state.active); }
@@ -462,18 +484,31 @@ document.addEventListener("keydown", (e) => {
 // ---------- Events from Go ----------
 Events.On("najm:opened", (ev) => addTab(ev.data));
 Events.On("najm:focus", (ev) => show(ev.data));
-Events.On("najm:tab", (ev) => { const t = state.tabs.get(ev.data.id); if (t) { merge(ev.data); redraw(t); } });
+Events.On("najm:tab", (ev) => { const t = state.tabs.get(ev.data.id); if (!t) return;
+  if (ev.data.locked && t.ed) ed.forget(t);
+  merge(ev.data);
+  redraw(t);
+  if (t.locked) side.find();
+});
+Events.On("najm:lock", (ev) => lk.auto(ev.data));
 Events.On("najm:gone", (ev) => forget(ev.data));
 Events.On("najm:disk", (ev) => ed.onDisk(ev.data));
 Events.On("najm:tree", () => side.refresh().then(side.mark));
 Events.On("najm:quit", () => ed.quit());
 window.addEventListener("focus", () => api("CheckDisk").then(ed.onDisk, () => {}));
-Events.On("najm:error", (ev) => toast("Could not open " + (ev.data?.name || "file"), ev.data?.message));
+Events.On("najm:error", (ev) => trouble(ev.data || {}));
+function trouble(p) {
+  if (p.notice) ask({ title: p.name, body: p.message, buttons: [{ text: "OK", value: true, main: true }] });
+  else toast("Could not open " + (p.name || "file"), p.message);
+}
 
 // ---------- Start ----------
 applyTheme();
-ed.setup({ redraw, preview, merge });
-side.setup({ addTab: (t, edit) => { addTab(t, true, edit); side.refresh().then(side.mark); }, find, dropped: (t) => { ed.park(); t.ed = null; t.unsaved = false; } });
+const lock = () => lk.lockFile(activeTab());
+ed.setup({ redraw, preview, merge, lock: lk.lockFile, focusCard: lk.focusCard });
+lk.setup({ redraw, merge, concealed: side.find, opened: side.find, status: () => activeTab() && drawStatus(activeTab()) });
+lk.settings();
+side.setup({ lock, edit: () => ed.edit(activeTab()), addTab: (t, edit) => { addTab(t, true, edit); side.refresh().then(side.mark); }, find, dropped: (t) => { ed.forget(t); t.unsaved = false; } });
 if (store.get("toc", "1") === "0") toggleToc();
 buildThemeDialog();
 api("Ready").then((st) => {
@@ -484,5 +519,5 @@ api("Ready").then((st) => {
     side.showSide(side.hasSpace() && store.get("side", "1") === "1");
     side.mark();
   });
-  for (const p of st.problems || []) toast("Could not open " + p.name, p.message);
+  (st.problems || []).forEach(trouble);
 }).catch((e) => toast("Najm could not start", e));

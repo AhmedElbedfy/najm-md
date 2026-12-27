@@ -1,6 +1,6 @@
 # fsguard
 
-Version: 0.3.1
+Version: 0.4.0
 Code-SHA256: 77e91534bb18f88e3da323ce17b9a0ac254aac1b643efcfe00e64ceb91ab0bbd
 
 **What it does:** keeps all file access inside one folder. Built on Go's `os.Root` (blocks `..`, absolute paths and symlinks that leave the folder, without race windows on Linux and Windows), plus a strict name policy.

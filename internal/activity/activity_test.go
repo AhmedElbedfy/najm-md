@@ -61,3 +61,40 @@ func TestNilLogIsSafe(t *testing.T) {
 		t.Fatal("nil log has a dir")
 	}
 }
+
+func TestReadAndPrune(t *testing.T) {
+	l, err := New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)
+	l.now = func() time.Time { return now }
+	for _, d := range []int{0, 5, 40, 95, 100} { // January 10 and 15, February 19, April 15 and 20
+		now = time.Date(2026, 1, 10+d, 12, 0, 0, 0, time.UTC)
+		l.Add("open", "/n/"+now.Format("0102")+".md", "")
+	}
+	if got := l.Read(10); len(got) != 3 || got[0].Path != "/n/0420.md" || got[2].Path != "/n/0219.md" {
+		t.Fatalf("%+v", got)
+	}
+	if got := l.Read(1); len(got) != 1 {
+		t.Fatalf("%d entries", len(got))
+	}
+	now = now.AddDate(0, 0, 87) // April 15 is 92 days old, April 20 is 87
+	l.Prune()
+	fs, _ := filepath.Glob(filepath.Join(l.Dir(), "*"))
+	if len(fs) != 1 {
+		t.Fatalf("%v", fs)
+	}
+	b, _ := os.ReadFile(fs[0])
+	if strings.Count(string(b), "\n") != 1 || !strings.Contains(string(b), "0420") {
+		t.Fatalf("%s", b)
+	}
+	l.Add("open", "/n/new.md", "")
+	if got := l.Read(10); len(got) != 2 {
+		t.Fatalf("%+v", got)
+	}
+	if (*Log)(nil).Read(5) == nil {
+		t.Error("the page needs a list")
+	}
+	(*Log)(nil).Prune()
+}
