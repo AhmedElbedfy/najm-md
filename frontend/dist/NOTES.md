@@ -1,7 +1,7 @@
 # frontend
 
 Version: 0.4.0
-Code-SHA256: f2e90bfc1ba700c0da67ade3d29d3eb303e0f8cf5907ac784d8509813e5253c0
+Code-SHA256: de77a49f8b5930ef3489709908ccaff9a3a3c40f7fe7ed8f1f726a952ccf5467
 
 **What it does:** the window's page. Plain HTML, CSS and JavaScript with no build step. The only third-party code is the packed editor in `vendor/` (from `frontend/editor`), loaded at the first edit. Talks to Go only through `/wails/runtime.js` (`Call.ByName`, `Events.On`).
 

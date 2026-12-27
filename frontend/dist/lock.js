@@ -3,7 +3,7 @@
 import { $, activeTab, api, ask, button, closeDialogs, el, message as sentence, state, toast, when } from "./base.js";
 import * as ed from "./edit.js";
 
-let hooks = null; // from app.js: redraw(tab), merge(tab), concealed()
+let hooks = null; // from app.js
 let idle = 5;     // minutes, for the texts
 
 export const isOpen = (t) => Boolean(t?.encrypted && !t.locked);
@@ -95,6 +95,7 @@ export async function lockFile(t) {
       t.disk = false;
       hooks.merge(r.tab);
       hooks.redraw(t);
+      hooks.renamed();
       if (editing) await ed.edit(t);
       if (r.warning) toast("Locked, with a problem", r.warning);
       else toast("Locked: " + t.name, `It stays open for you until ${until()}.`, true);
@@ -302,6 +303,7 @@ async function apply(t, bad, good, f) {
     ed.forget(t);
     hooks.merge(r.tab);
     hooks.redraw(t);
+    hooks.renamed();
     if (r.warning) toast(good + ", with a problem", r.warning);
     else toast(good, "", true);
   } catch (e) { toast(bad, e); }

@@ -94,8 +94,8 @@ try {
     Press 'Settings'
     Check 'Settings offers the times' { Find $CT::ComboBox 'Lock open files again after' }
     Shot '8-settings'
-    (Find $CT::ComboBox 'Lock open files again after').SetFocus(); Keys '1 minute'
-    Check 'one minute is chosen' { Log | Where-Object { $_.event -eq 'setting' -and $_.detail -like 'lock after 1 idle*' } } 5
+    (Find $CT::ComboBox 'Lock open files again after').SetFocus(); Keys '{UP}' # from 5 minutes
+    Check 'one minute is chosen' { @(Log | Where-Object { $_.event -eq 'setting' })[-1].detail -like 'lock after 1 idle*' } 5
     Press 'Done'
     Edit; Keys '^{END}'; Keys "{ENTER}idle words $secret"
     $since = Get-Date
@@ -170,7 +170,32 @@ try {
     Check 'removing the password gives the plain file back' { (Test-Path -LiteralPath $doc) -and -not (Test-Path -LiteralPath $enc) -and (Text $doc) -like "*$secret*beforecrash" }
     Shot '12-password-removed'
 
-    # 10. The network, then Windows really locks. Nothing can be seen after that.
+
+    # 10. A new file, locked before anything is typed, and search.
+    $ws = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Najm'
+    if (-not (Visible $CT::Button 'New')) { Press 'Use this folder' }
+    Check 'the workspace is open' { Visible $CT::Button 'New' }
+    Keys '^n'; Check 'new file dialog' { Visible $CT::Text 'New file' }
+    Keys 'Router secrets'
+    Click (Find $CT::CheckBox 'Lock it with a password before I type anything'); Start-Sleep -Milliseconds 300
+    Shot '13-new-locked-file'
+    Press 'Create'
+    Focus 'Password'; Keys $pw; Focus 'The same password again'; Keys "$pw{ENTER}"
+    $new = Join-Path $ws 'Router secrets.md.enc'
+    Check 'the new file is locked and ready to type' { (Test-Path -LiteralPath $new) -and -not (Test-Path -LiteralPath (Join-Path $ws 'Router secrets.md')) -and (Visible $CT::Edit 'Editor') }
+    Start-Sleep -Milliseconds 500
+    Keys '^{END}'; Keys '{ENTER}Quasar-Pebble 192.0.2.1'; Keys '^s'; Start-Sleep 1
+    Keys '^+f'; Keys 'quasar-pebble'
+    Check 'search finds the text while it is open' { Visible $CT::Text '1 file' }
+    Shot '14-search-while-open'
+    Keys '^+l'
+    Check 'and not once it is locked' { (Visible $CT::Text 'Nothing found.') -and (Visible $CT::Text 'This file is locked') }
+    Check 'it is not readable anywhere on disk' { $docs = $ws; -not (Readable 'Quasar-Pebble') } 5
+    Keys '^+f'; Keys '^a{DEL}'
+    Start-Process $exe "`"$doc`""
+    Check 'back to the first file' { Visible $CT::Text "Branch 12 $secret" }
+
+    # 11. The network, then Windows really locks. Nothing can be seen after that.
     $ids = @((Najm)[0].Id) + @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'").ProcessId
     Check 'network: no TCP connection after all this' {
         -not (Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.State -ne 'Bound' }) } 3

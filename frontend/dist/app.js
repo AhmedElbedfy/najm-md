@@ -506,7 +506,7 @@ function trouble(p) {
 applyTheme();
 const lock = () => lk.lockFile(activeTab());
 ed.setup({ redraw, preview, merge, lock: lk.lockFile, focusCard: lk.focusCard });
-lk.setup({ redraw, merge, concealed: side.find, opened: side.find, status: () => activeTab() && drawStatus(activeTab()) });
+lk.setup({ redraw, merge, concealed: side.find, opened: side.find, renamed: side.refresh, status: () => activeTab() && drawStatus(activeTab()) });
 lk.settings();
 side.setup({ lock, edit: () => ed.edit(activeTab()), addTab: (t, edit) => { addTab(t, true, edit); side.refresh().then(side.mark); }, find, dropped: (t) => { ed.forget(t); t.unsaved = false; } });
 if (store.get("toc", "1") === "0") toggleToc();

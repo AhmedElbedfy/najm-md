@@ -109,13 +109,19 @@ function Press([string]$label) { Check "button: $label" { Visible $CT::Button $l
 function Edit { Keys '^e'; Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15; Start-Sleep -Milliseconds 400 }
 # Files that hold a word readable, in the folder with the documents and in
 # everything Najm and its browser engine keep. Looks for UTF-8 and UTF-16.
+# The engine keeps a few files to itself while it runs; those are read once
+# Najm is closed, and then a file that can't be read counts as readable.
 function Readable([string]$word) {
     $latin = [Text.Encoding]::GetEncoding(28591)
     $wide = $latin.GetString([Text.Encoding]::Unicode.GetBytes($word))
     foreach ($f in Get-ChildItem -LiteralPath $docs, "$env:APPDATA\Najm" -Recurse -File -Force -ErrorAction SilentlyContinue) {
-        try { $s = [IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite, Delete') } catch { continue }
-        try { $r = New-Object IO.StreamReader $s, $latin; $t = $r.ReadToEnd() } finally { $s.Dispose() }
-        if ($t.Contains($word) -or $t.Contains($wide)) { $f.FullName }
+        $s = $null
+        try {
+            $s = [IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite, Delete')
+            $t = (New-Object IO.StreamReader $s, $latin).ReadToEnd()
+            if ($t.Contains($word) -or $t.Contains($wide)) { $f.FullName }
+        } catch { if (-not (Najm).Count -and (Test-Path -LiteralPath $f.FullName)) { "$($f.FullName) can't be read" } }
+        finally { if ($s) { $s.Dispose() } }
     }
 }
 function UseBigScreen {

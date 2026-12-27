@@ -122,6 +122,7 @@ body.file-drop-target-active .page{outline:3px dashed var(--mj-accent);outline-o
 .field{display:grid;gap:4px;margin:10px 0}
 .field small{min-height:0;line-height:1.35}
 .pw{display:flex;gap:6px}
+.pw input::-ms-reveal{display:none} /* Show does it */
 .pw input{flex:1;min-width:0;font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--mj-line);background:var(--mj-bg);color:var(--mj-ink)}
 .alarm{border:1px solid var(--mj-bad);border-inline-start-width:4px;border-radius:8px;padding:8px 12px;font-weight:600}
 .limits summary{cursor:pointer;color:var(--mj-muted)}
