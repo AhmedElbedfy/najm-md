@@ -159,7 +159,7 @@ try {
 
     # 8. The activity log.
     Press 'Settings'; Press 'Show the log'
-    Check 'the log opens' { (Visible $CT::Text 'Activity log') -and (Find $CT::Text 'Locked with a password') }
+    Check 'the log opens' { (Visible $CT::Text 'Activity log') -and (Window).FindFirst($all, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, 'Locked with a password'))) }
     Shot '11-activity-log'
     Keys '{ESC}'
     $log = (Get-ChildItem "$data\logs\*.jsonl" | Get-Content -Raw -Encoding UTF8) -join ''
@@ -174,7 +174,7 @@ try {
 
     # 10. A new file, locked before anything is typed, and search.
     $ws = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Najm'
-    if (-not (Visible $CT::Button 'New')) { Press 'Use this folder' }
+    if (-not (Visible $CT::Button 'New')) { Keys '^n'; Press 'Use this folder' }
     Check 'the workspace is open' { Visible $CT::Button 'New' }
     Keys '^n'; Check 'new file dialog' { Visible $CT::Text 'New file' }
     Keys 'Router secrets'

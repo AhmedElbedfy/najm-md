@@ -342,6 +342,13 @@ const EVENTS = {
   image_blocked: ["Picture refused", "refused"], link_blocked: ["Link refused", "refused"], link_external: ["Web link opened in the browser", "files"],
 };
 const WHY = { idle: "no use for a while", windows: "Windows was locked", sleep: "the PC went to sleep" };
+const FROM = { argument: "from Windows", "second-launch": "from Windows", drop: "dropped on Najm", dialog: "with the Open button", link: "from a link", recent: "from recent files", workspace: "from the workspace", trash: "from the trash", "unsaved-text": "it had unsaved text", new: "new file" };
+function detailOf(e) {
+  if (e.event === "lock") return WHY[e.detail] || e.detail || "";
+  if (e.event === "open") return FROM[e.detail] || e.detail || "";
+  if (e.event === "history_restored") return ""; // the version's ID
+  return e.detail || "";
+}
 let entries = [];
 
 export async function logDialog() {
@@ -359,7 +366,7 @@ export function drawLog() {
   for (const e of entries) {
     const [text, k] = EVENTS[e.event] || [e.event.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), /failed|damaged/.test(e.event) ? "refused" : "other"];
     if (kind !== "all" && k !== kind) continue;
-    const detail = e.event === "lock" ? WHY[e.detail] || e.detail || "" : e.detail || "";
+    const detail = detailOf(e);
     if (q && !`${text} ${e.path || ""} ${detail}`.toLowerCase().includes(q)) continue;
     const r = el("tr", k === "refused" || e.event === "unlock_failed" ? "bad" : k);
     r.append(el("td", "nowrap", when(e.time)), el("td", "what", text));
