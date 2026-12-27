@@ -233,3 +233,26 @@ jobs:
         with:
           name: msi-check
           path: msi-check/
+
+  temp-compare:
+    # Temporary, not for main: is the zip built on Linux the same as on Windows?
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: najm-windows
+          path: linux
+      - shell: powershell
+        run: |
+          scripts\package.ps1
+          function List($zip, $to) { Expand-Archive $zip $to; $r = (Resolve-Path $to).Path; Get-ChildItem $to -Recurse -File -Force | ForEach-Object { "$((Get-FileHash $_.FullName).Hash)  $($_.FullName.Substring($r.Length))" } | Sort-Object }
+          $w = List (Get-Item dist\*.zip).FullName w; $l = List (Get-Item linux\*.zip).FullName l
+          $l
+          if (Compare-Object $w $l) { Compare-Object $w $l | Out-String; throw 'different' }
+          "SAME: $($l.Count) files"
