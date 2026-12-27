@@ -106,6 +106,25 @@ function Put([string]$path, [string]$text) { New-Item -ItemType Directory -Force
 function Text([string]$path) { [IO.File]::ReadAllText($path, $utf8) }
 function Keys([string]$k) { [Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 150 }
 function Press([string]$label) { Check "button: $label" { Visible $CT::Button $label } 15; Click (Find $CT::Button $label); Start-Sleep -Milliseconds 300 } # not $name: a check runs in Check's scope
+# Puts the cursor in a field with a mouse click, as a person does. UI
+# Automation's SetFocus hands the keyboard over later, now and then after the
+# typing: on GitHub's machines about 1 in 30 passwords went nowhere.
+function Focus([string]$label) {
+    Check "field: $label" { Visible $CT::Edit $label } 15
+    Click (Find $CT::Edit $label)
+    Check "the cursor is in it" { (Find $CT::Edit $label).Current.HasKeyboardFocus } 5
+    Start-Sleep -Milliseconds 200
+}
+# Presses a key on a row of the file list, where a click would open the file.
+# So this does need SetFocus: again, if the question didn't come.
+function RowKey([string]$row, [string]$key, [string]$asks) {
+    foreach ($try in 1..3) {
+        (Find $CT::TreeItem $row).SetFocus(); Start-Sleep -Milliseconds 300; Keys $key
+        $until = (Get-Date).AddSeconds(3)
+        do { if (Visible $CT::Text $asks) { return }; Start-Sleep -Milliseconds 200 } until ((Get-Date) -gt $until)
+        $results.Add("      $key on $row did nothing, try $try")
+    }
+}
 function Edit { Keys '^e'; Check 'the editor opens' { Visible $CT::Edit 'Editor' } 15; Start-Sleep -Milliseconds 400 }
 # Files that hold a word readable, in the folder with the documents and in
 # everything Najm and its browser engine keep. Looks for UTF-8 and UTF-16.

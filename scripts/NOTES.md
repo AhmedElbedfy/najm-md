@@ -1,7 +1,7 @@
 # scripts
 
 Version: 0.4.0
-Code-SHA256: 9cf51ec1dd3b0a0d9129a300ff7520ff815a1e311fd1621defdd6057ef3a474e
+Code-SHA256: 6f84aad51598cf9493ab919731a62a07ff63a297547ee8b6606156baa44a57f4
 
 **What it does:** repo checks and the Windows release build.
 
@@ -19,4 +19,4 @@ Code-SHA256: 9cf51ec1dd3b0a0d9129a300ff7520ff815a1e311fd1621defdd6057ef3a474e
 
 **How to change it:** add a `Check 'name' { condition }` line for each new way a user opens or sees something. A condition is retried until it is true or the time is up. Use `Visible`, not `Find`, for anything the user must see without scrolling: v0.2.0 had the document in the window but below the fold.
 
-**Gotchas:** `windows-check.ps1`, `edit-check.ps1` and `lock-check.ps1` need Windows PowerShell 5.1 (UI Automation) and a throwaway machine: they write to HKCU and `%APPDATA%\Najm`. Keep every `.ps1` file ASCII, because PowerShell 5.1 misreads UTF-8 without a BOM.
+**Gotchas:** use `Focus` for a field and `RowKey` for a row of the file list, never `SetFocus` before `Keys`: the typing can get lost. `windows-check.ps1`, `edit-check.ps1` and `lock-check.ps1` need Windows PowerShell 5.1 (UI Automation) and a throwaway machine: they write to HKCU and `%APPDATA%\Najm`. Keep every `.ps1` file ASCII, because PowerShell 5.1 misreads UTF-8 without a BOM.
