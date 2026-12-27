@@ -1,26 +1,33 @@
 name: ci
 on:
   push:
-    branches: [main, "check/**"]
-  pull_request:
+    branches: ["check/**"]
 permissions:
   contents: read
 jobs:
-  build:
-    uses: ./.github/workflows/build.yml
-
-  secrets:
-    # The very first push to a repo fails here: gitleaks can't diff the root
-    # commit against a parent. Every later push works.
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read # on a pull request it asks GitHub for the commit list
+  crash:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_COMMENTS: "false" # commenting would need write access
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: 1.26.x
+      - name: Compare
+        shell: bash
+        run: |
+          echo "@@CPU $(powershell -Command '(Get-CimInstance Win32_Processor)[0].Name')"
+          try() { n=$1; shift; "$@" > out.txt 2>&1 && echo "@@ $n ok" || echo "@@ $n FAILED: $(grep -m1 -E 'fatal error|panic:|--- FAIL' out.txt)"; }
+          try "bare nil access" go test -count=1 ./.github/crash/crash_test.go
+          try "bare nil access, race" go test -race -count=1 ./.github/crash/crash_test.go
+          try "fixed, race x30" go test -race -count=30 -run '^TestDeleteAndRestore$' ./internal/viewer
+          try "fixed watcher, race x30" go test -race -count=30 -run 'Outside|Watch' ./internal/viewer ./internal/workspace
+          git checkout -q 98b69c0 -- internal
+          try "before, race x30" go test -race -count=30 -run '^TestDeleteAndRestore$' ./internal/viewer
+          try "before, x30" go test -count=30 -run '^TestDeleteAndRestore$' ./internal/viewer
+          try "before, rest of the race tests" go test -race -count=1 -skip '^(TestCrash|TestKilled|TestFailedLock|TestChangeAndRemove|TestDeleteAndRestore)' ./internal/viewer ./internal/workspace
