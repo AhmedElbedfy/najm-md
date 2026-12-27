@@ -174,6 +174,7 @@ func contentAAD(version byte, nonce, extra []byte) []byte {
 	b = append(b, Magic...)
 	b = append(b, version)
 	b = append(b, nonce...)
+	// #nosec G115 -- extra is an app's space ID and path, a few hundred bytes.
 	b = binary.BigEndian.AppendUint32(b, uint32(len(extra)))
 	return append(b, extra...)
 }

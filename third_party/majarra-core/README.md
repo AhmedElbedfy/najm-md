@@ -5,7 +5,7 @@ Shared, security-critical Go code for two apps:
 - **Najm** (نجم), a fast desktop Markdown viewer: repo `najm-md`
 - **Majarra** (مجرة), a self-hosted team docs server: repo `majarra-docs`
 
-Version 0.3.0. Status: early, not audited. Do not rely on it for real secrets yet.
+Version 0.3.1. Status: early, not audited. Do not rely on it for real secrets yet.
 
 ## What's in it
 

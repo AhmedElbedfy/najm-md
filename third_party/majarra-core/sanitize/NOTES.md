@@ -1,6 +1,6 @@
 # sanitize
 
-Version: 0.3.0
+Version: 0.3.1
 Code-SHA256: 1bf2ae1cdb6fb5e064726cb97bb4dad021edc647d42b0f1adfe966abf84fafc2
 
 **What it does:** an allow-list HTML sanitizer (bluemonday) for everything both apps show.

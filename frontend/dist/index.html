@@ -13,24 +13,69 @@
 </head>
 <body data-file-drop-target>
 <header class="bar">
+  <button type="button" id="btn-side" class="btn ghost" title="Show or hide your files (Ctrl+Shift+E)" aria-pressed="false">Files</button>
   <div class="brand" title="Najm"><img src="icon.svg" alt="" width="22" height="22"><span>Najm</span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Open files"></nav>
   <div class="tools">
-    <button id="btn-open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
-    <button id="btn-toc" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
-    <button id="btn-theme" class="btn ghost" title="Theme" aria-haspopup="dialog">Theme</button>
-    <button id="btn-help" class="btn ghost" title="How Najm works (F1)">?</button>
+    <button type="button" id="btn-open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
+    <button type="button" id="btn-theme" class="btn ghost" title="Theme" aria-haspopup="dialog">Theme</button>
+    <button type="button" id="btn-help" class="btn ghost" title="How Najm works (F1)">?</button>
   </div>
 </header>
 
-<main class="main" id="main">
-  <aside class="toc" id="toc" aria-label="Contents"></aside>
-  <section class="page" id="page" tabindex="-1">
+<main class="main no-side no-doc" id="main">
+  <aside class="side" id="side" aria-label="Files">
+    <div id="setup" class="setup">
+      <h2>Your workspace</h2>
+      <p>One folder for your notes, with search, favorites, history and a trash.</p>
+      <button type="button" class="btn" id="setup-suggested">Use this folder</button>
+      <p class="mono muted suggested"></p>
+      <button type="button" class="btn ghost" id="setup-pick">Choose another folder&hellip;</button>
+    </div>
+    <div id="space" class="space" hidden>
+      <div class="shead">
+        <button type="button" id="btn-space" class="sname"><span id="space-name" dir="auto"></span></button>
+        <button type="button" id="btn-new" class="btn" title="New file (Ctrl+N)">New</button>
+        <button type="button" id="btn-folder" class="btn ghost" title="New folder">+ Folder</button>
+      </div>
+      <input type="search" id="search" class="search" placeholder="Search your files" aria-label="Search your files" title="Ctrl+Shift+F" spellcheck="false" autocomplete="off" maxlength="200" dir="auto">
+      <div class="scroll">
+        <div id="results" class="results" aria-live="polite" hidden></div>
+        <div id="tree" class="tree" role="tree" aria-label="Files in your workspace"></div>
+      </div>
+    </div>
+    <div id="places" class="places">
+      <details id="favorites-box" open><summary>Favorites</summary><div id="favorites"></div></details>
+      <details id="recent-box" open><summary>Recent</summary><div id="recent"></div></details>
+      <button type="button" id="btn-trash" class="link">Trash</button>
+    </div>
+  </aside>
+  <div class="work">
+  <div class="docbar" id="docbar" hidden>
+    <button type="button" id="btn-edit" class="btn">Edit</button>
+    <button type="button" id="btn-save" class="btn" title="Save (Ctrl+S)" hidden>Save</button>
+    <button type="button" id="btn-discard" class="btn ghost" hidden>Discard</button>
+    <span class="grow"></span>
+    <button type="button" id="btn-star" class="btn ghost" aria-label="Favorite" aria-pressed="false">&#9734;</button>
+    <button type="button" id="btn-history" class="btn ghost" title="Earlier versions of this file">History</button>
+    <button type="button" id="btn-copy" class="btn ghost" title="Copy this file to your workspace">Save to workspace</button>
+    <button type="button" id="btn-toc" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
+  </div>
+  <div class="notes" id="notes"></div>
+  <div class="panes">
+  <div class="editor" id="editor"></div>
+  <section class="page" id="page" tabindex="-1" aria-label="Document">
     <div class="empty" id="empty">
       <img src="icon.svg" alt="" width="72" height="72">
       <h1>Drop a Markdown file here</h1>
       <p>Or press <kbd>Ctrl</kbd>+<kbd>O</kbd>. In Windows, right-click a <code>.md</code> file and choose <b>Open with</b> &gt; <b>Najm</b>.</p>
-      <p class="muted">Najm reads files on this PC only. It never connects to the internet.</p>
+      <p class="muted">Najm works with files on this PC only. It never connects to the internet.</p>
+      <div class="setup-card" id="setup-card" hidden>
+        <h2>Keep your notes in one place</h2>
+        <p>Pick a workspace folder to write new files, search them and get deleted ones back.</p>
+        <p class="mono muted suggested"></p>
+        <div class="row"><button type="button" class="btn ghost" id="setup-pick-2">Choose another folder&hellip;</button><button type="button" class="btn" id="setup-suggested-2">Use this folder</button></div>
+      </div>
     </div>
     <article class="doc mj-doc" id="doc" hidden></article>
     <div class="locked" id="locked" hidden>
@@ -41,7 +86,12 @@
       </div>
     </div>
   </section>
+  <aside class="toc" id="toc" aria-label="Contents"></aside>
+  </div>
+  </div>
 </main>
+
+<div class="menu" id="menu" role="menu" hidden></div>
 
 <footer class="status" id="status" aria-live="polite"></footer>
 
@@ -69,17 +119,36 @@
   </form>
 </dialog>
 
+<dialog id="dlg-history" class="dlg huge" aria-labelledby="hist-title">
+  <h2 id="hist-title">History of <span id="hist-name" dir="auto"></span></h2>
+  <div class="hist"><div id="hist-list" class="hist-list"></div><div id="hist-view" class="hist-view"></div></div>
+  <div class="row"><button type="button" class="btn ghost" id="hist-clear">Delete all versions</button><span class="grow"></span><button type="button" class="btn ghost" data-close>Close</button><button type="button" class="btn" id="hist-restore" disabled>Go back to this version</button></div>
+</dialog>
+
+<dialog id="dlg-trash" class="dlg wide" aria-labelledby="trash-title">
+  <h2 id="trash-title">Trash</h2>
+  <p class="muted">Deleted files stay here for 30 days, on this PC only.</p>
+  <div id="trash-list" class="trash-list"></div>
+  <div class="row"><button type="button" class="btn" data-close autofocus>Close</button></div>
+</dialog>
+
 <dialog id="dlg-help" class="dlg wide">
   <form method="dialog">
-    <h2>How Najm works</h2>
+    <h2 tabindex="-1" autofocus>How Najm works</h2>
     <ul class="how">
-      <li><b>Reads only what you open.</b> A file opens when you double-click it, use Open with, drop it on the window or pick it in Open. Najm opens .md, .markdown and .md.enc files only.</li>
-      <li><b>Stays in the file's folder.</b> Pictures and links to other Markdown files load only from the same folder or its subfolders. Shortcuts, symlinks and junctions that lead outside are refused.</li>
+      <li><b>Opens only what you pick.</b> A file opens when you double-click it, use Open with, drop it on the window, or pick it in Open or in your workspace. Najm opens .md, .markdown and .md.enc files only.</li>
+      <li><b>Stays in its folder.</b> Pictures and links load from the file's own folder and its subfolders. For a file in your workspace, from anywhere in the workspace, so <code>../README.md</code> works. Shortcuts, symlinks and junctions that lead outside are refused.</li>
+      <li><b>Saves carefully.</b> A save replaces the file in one step, so a crash never leaves half a file. If the file changed on disk meanwhile, Najm shows the difference and asks. Outside your workspace it asks before the first save.</li>
+      <li><b>Keeps text you didn't save.</b> While you type, Najm keeps a copy on this PC. After a crash or an update it offers your text again.</li>
+      <li><b>Warns about secrets.</b> Before a save, Najm looks for passwords, keys and tokens. It is a safety net, not a guarantee. Nothing it finds is logged or sent.</li>
+      <li><b>History and trash.</b> Najm keeps the versions of each file it saves, and files you delete here, for 30 days. These copies aren't encrypted. They are in <span class="mono" id="help-datadir"></span>, which other ordinary users of this PC can't open.</li>
       <li><b>No internet.</b> Najm makes no network connections. Web pictures show as a placeholder. Web links open in your browser only after you confirm.</li>
       <li><b>Safe display.</b> HTML inside a Markdown file is never run. Scripts, forms and frames are removed before anything is shown.</li>
-      <li><b>Local activity log.</b> Najm notes what it opened and refused, with file paths and times, never file contents. It stays on this PC in <span class="mono" id="help-logdir"></span>.</li>
+      <li><b>Local activity log.</b> Najm notes what it opened, saved, deleted and refused, with file paths and times, never file contents or what you search for. It stays on this PC in <span class="mono" id="help-logdir"></span>.</li>
       <li><b>One window.</b> Opening another file while Najm runs adds a tab to the same window.</li>
     </ul>
+    <h2>Keys</h2>
+    <p class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd> edit or read, <kbd>Ctrl</kbd>+<kbd>S</kbd> save, <kbd>Esc</kbd> back to reading, <kbd>Ctrl</kbd>+<kbd>F</kbd> find in the editor, <kbd>Ctrl</kbd>+<kbd>N</kbd> new file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> search your files, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> show your files, <kbd>Ctrl</kbd>+<kbd>\</kbd> contents. In the file list: <kbd>F2</kbd> rename, <kbd>Delete</kbd> delete.</p>
     <p class="muted" id="help-facts"></p>
     <div class="row"><button value="close" class="btn">Close</button></div>
   </form>

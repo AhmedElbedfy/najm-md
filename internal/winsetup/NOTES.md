@@ -1,6 +1,6 @@
 # winsetup
 
-Version: 0.2.2
+Version: 0.3.0
 Code-SHA256: 9157e3ea4e770f511b95067e9d41eb25891edee93a848c7b4860a7d72eb2b3d4
 
 **What it does:** two checks when Najm starts. Without the WebView2 Runtime it shows a plain Windows message that says what to install, because Najm has no window without it (before 0.2.2 it just ended silently). And when the running copy is the one the MSI installed, it removes the per-user "Open with" entries that `register-open-with.ps1` made for a portable copy, because Windows prefers those over the MSI's.

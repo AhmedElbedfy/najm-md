@@ -1,32 +1,31 @@
-// Najm window script. Plain JavaScript, no build step, no third-party code.
-// The page never sends file paths to Go: it only knows tab IDs.
-import { Call, Events, Window } from "/wails/runtime.js";
-
-const SVC = "github.com/AhmedElbedfy/najm-md/internal/viewer.API.";
-const api = (method, ...args) => Call.ByName(SVC + method, ...args);
-
-const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-};
-
-// The Windows title bar and taskbar don't follow document.title by themselves.
-function setTitle(text) {
-  document.title = text;
-  Window.SetTitle(text).catch(() => {});
-}
-
-const state = { tabs: new Map(), order: [], active: null, scroll: new Map() };
+// Najm window script: tabs, the read view and the start. Plain JavaScript
+// with no build step. edit.js holds editing, side.js the sidebar, base.js
+// what they share. The page never sends file paths to Go: it only knows IDs.
+import { Events } from "/wails/runtime.js";
+import { $, activeTab, api, button, el, fmtSize, message, setTitle, state, store, toast } from "./base.js";
+import * as ed from "./edit.js";
+import * as side from "./side.js";
 
 // ---------- Tabs ----------
-function addTab(tab, activate = true) {
+function addTab(tab, activate = true, edit = false) {
   if (!tab || !tab.id) return;
   if (!state.tabs.has(tab.id)) state.order.push(tab.id);
-  state.tabs.set(tab.id, tab);
+  merge(tab);
   if (activate) show(tab.id);
+  else drawTabs();
+  if (edit) ed.edit(state.tabs.get(tab.id));
+}
+
+// merge updates what is known about a tab and keeps its editor.
+function merge(tab) {
+  const t = state.tabs.get(tab.id);
+  if (t) { const unsaved = tab.unsaved && !t.ed; Object.assign(t, tab, { unsaved }); }
+  else state.tabs.set(tab.id, tab);
+}
+
+// redraw shows a tab's new state, if it is on screen.
+function redraw(t) {
+  if (state.active === t.id) show(t.id);
   else drawTabs();
 }
 
@@ -41,9 +40,11 @@ function drawTabs() {
     b.tabIndex = 0;
     b.title = t.path;
     if (t.locked) b.append(el("span", "lk", "\u{1F512}"));
+    if (ed.isDirty(t) || t.unsaved) { const d = el("span", "dot", "\u25cf"); d.title = "Not saved"; b.append(d); }
     b.append(el("span", "t", t.name));
     const x = el("button", "x", "\u00d7");
     x.title = "Close (Ctrl+W)";
+    x.type = "button";
     x.setAttribute("aria-label", "Close " + t.name);
     x.addEventListener("click", (e) => { e.stopPropagation(); closeTab(id); });
     b.append(x);
@@ -55,8 +56,19 @@ function drawTabs() {
   }
 }
 
-function closeTab(id) {
+async function closeTab(id) {
+  const t = state.tabs.get(id);
+  if (!t || t.closing) return;
+  t.closing = true;
+  if (ed.isDirty(t)) show(id);
+  const go = await ed.mayClose(t);
+  t.closing = false;
+  if (go) forget(id);
+}
+
+function forget(id) {
   if (!state.tabs.has(id)) return;
+  if (id === state.active) ed.park();
   const i = state.order.indexOf(id);
   state.order.splice(i, 1);
   state.tabs.delete(id);
@@ -82,8 +94,13 @@ function showEmpty() {
   $("locked").hidden = true;
   $("toc").replaceChildren();
   $("status").replaceChildren();
+  $("docbar").hidden = true;
+  $("notes").replaceChildren();
+  $("main").classList.remove("editing");
+  $("main").classList.add("no-doc");
   setTitle("Najm");
   drawTabs();
+  side.mark();
 }
 
 function show(id) {
@@ -92,8 +109,14 @@ function show(id) {
   if (state.active && state.active !== id) state.scroll.set(state.active, $("page").scrollTop);
   state.active = id;
   drawTabs();
-  setTitle((t.title || t.name) + " \u2013 Najm");
+  setTitle((ed.isDirty(t) ? "\u25cf " : "") + (t.title || t.name) + " \u2013 Najm");
   $("empty").hidden = true;
+  const editing = ed.isEditing(t);
+  $("main").classList.remove("no-doc");
+  $("main").classList.toggle("editing", editing);
+  if (editing) ed.place(t); else ed.park();
+  drawDocbar(t);
+  drawNotes(t);
   if (t.locked) {
     $("doc").hidden = true;
     $("locked").hidden = false;
@@ -104,11 +127,50 @@ function show(id) {
   }
   drawStatus(t);
   $("page").scrollTop = state.scroll.get(id) || 0;
+  side.mark();
+}
+
+// A preview arrived for the text being edited.
+function preview(t) {
+  if (state.active !== t.id) return;
+  const top = $("page").scrollTop;
+  renderDoc(t);
+  $("page").scrollTop = top;
+}
+
+function drawDocbar(t) {
+  $("docbar").hidden = false;
+  const editing = ed.isEditing(t), dirty = ed.isDirty(t);
+  $("btn-edit").textContent = editing ? "Read" : "Edit";
+  $("btn-edit").title = editing ? "Back to the read view (Esc)" : "Edit this file (Ctrl+E)";
+  $("btn-edit").classList.toggle("ghost", editing);
+  $("btn-edit").hidden = t.locked;
+  $("btn-toc").hidden = editing;
+  $("btn-save").hidden = !t.ed;
+  $("btn-save").disabled = !dirty;
+  $("btn-discard").hidden = !dirty;
+  $("btn-star").textContent = t.starred ? "\u2605" : "\u2606";
+  $("btn-star").setAttribute("aria-pressed", String(t.starred));
+  $("btn-star").title = t.starred ? "Remove from favorites" : "Add to favorites";
+  $("btn-history").hidden = t.locked;
+  $("btn-copy").hidden = t.inWorkspace;
+}
+
+// Bars above the document: unsaved text from last time, changes on disk.
+function drawNotes(t) {
+  const box = $("notes");
+  box.replaceChildren();
+  const note = (text, ...buttons) => { const n = el("div", "note"); n.setAttribute("role", "status"); n.append(el("span", null, text), ...buttons); box.append(n); };
+  if (t.unsaved && !t.ed) note("Najm kept text you typed here but didn't save.", button("btn", "Continue with it", () => ed.restore(t)), button("btn ghost", "Discard", () => ed.discard(t)));
+  if (t.disk && ed.isDirty(t)) note("This file changed on disk. Saving will show you the difference.");
+  else if (t.gone) note("This file is no longer there. It was deleted, renamed or moved outside Najm.");
+  if (ed.isDirty(t) && !ed.isEditing(t)) note("You are reading text that isn't saved yet.", button("btn", "Save", () => ed.save(t)));
 }
 
 function renderDoc(t) {
   // DOMParser builds an inert document: nothing in it loads or runs.
-  const parsed = new DOMParser().parseFromString("<body>" + (t.html || "") + "</body>", "text/html");
+  const shown = t.ed?.html || t;
+  const parsed = new DOMParser().parseFromString("<body>" + (shown.html || "") + "</body>", "text/html");
   const body = parsed.body;
 
   for (const img of body.querySelectorAll("img")) {
@@ -146,7 +208,7 @@ function renderDoc(t) {
   doc.replaceChildren(...Array.from(body.childNodes).map((n) => document.adoptNode(n)));
   doc.hidden = false;
   loadImages(t.id, doc);
-  drawToc(t);
+  drawToc(shown);
 }
 
 async function loadImages(id, root) {
@@ -158,7 +220,7 @@ async function loadImages(id, root) {
       img.src = url;
     } catch {
       img.classList.add("missing");
-      img.title = "Picture not shown: only PNG, JPEG, GIF and WebP files from this folder load.";
+      img.title = "Picture not shown: only PNG, JPEG, GIF and WebP files from this folder, or from your workspace, load.";
     }
   }
 }
@@ -199,12 +261,31 @@ function scrollToId(id) {
   if (target && $("doc").contains(target)) target.scrollIntoView({ block: "start" });
 }
 
-// ---------- Status ----------
-function fmtSize(n) {
-  if (n < 1024) return n + " B";
-  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
-  return (n / 1048576).toFixed(1) + " MB";
+// find scrolls to the first of the words and marks them all for a moment.
+function find(words) {
+  if (!globalThis.Highlight || !words.length) return;
+  const want = [...new Set(words.map((w) => w.toLowerCase()))];
+  const ranges = [];
+  const walk = document.createTreeWalker($("doc"), NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n && ranges.length < 500; n = walk.nextNode()) {
+    const low = n.data.toLowerCase();
+    if (low.length !== n.data.length) continue;
+    for (const w of want) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) {
+      const x = document.createRange();
+      x.setStart(n, i);
+      x.setEnd(n, i + w.length);
+      ranges.push(x);
+    }
+  }
+  if (!ranges.length) return;
+  ranges.sort((x, y) => x.compareBoundaryPoints(Range.START_TO_START, y));
+  CSS.highlights.set("najm-hit", new Highlight(...ranges));
+  ranges[0].startContainer.parentElement.scrollIntoView({ block: "center" });
+  clearTimeout(find.timer);
+  find.timer = setTimeout(() => CSS.highlights.delete("najm-hit"), 15000);
 }
+
+// ---------- Status ----------
 function drawStatus(t) {
   const s = $("status");
   s.replaceChildren();
@@ -212,7 +293,9 @@ function drawStatus(t) {
   p.title = t.path;
   s.append(p, el("span", null, fmtSize(t.size)));
   if (t.modified) s.append(el("span", null, "Modified " + new Date(t.modified).toLocaleString()));
-  if (!t.locked) s.append(el("span", null, "Rendered in " + t.renderMs.toFixed(1) + " ms"));
+  if (t.ed) s.append(el("span", null, t.ed.crlf ? "Windows line endings" : "Unix line endings"));
+  if (t.ed?.mixed) s.append(el("span", "warn", "Mixed line endings: saving makes them the same"));
+  if (!t.locked && !t.ed) s.append(el("span", null, "Rendered in " + t.renderMs.toFixed(1) + " ms"));
   if (t.remoteImages) s.append(el("span", "warn", t.remoteImages + " web picture(s) not loaded"));
 }
 
@@ -259,22 +342,7 @@ document.addEventListener("auxclick", (e) => { if (e.target.closest("a")) e.prev
 document.addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest("a, img")) e.preventDefault(); });
 window.open = () => null;
 
-// ---------- Toasts ----------
-function toast(title, detail) {
-  const t = el("div", "toast");
-  t.setAttribute("role", "alert");
-  t.append(el("b", null, title));
-  const msg = detail && (detail.message || String(detail));
-  if (msg) t.append(el("span", null, msg));
-  $("toasts").append(t);
-  setTimeout(() => t.remove(), 6000);
-}
-
 // ---------- Theme ----------
-const store = {
-  get: (k, d) => { try { return localStorage.getItem("najm." + k) || d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem("najm." + k, v); } catch {} },
-};
 function applyTheme() {
   document.documentElement.dataset.mjTheme = store.get("theme", "night");
   document.documentElement.dataset.mjMode = store.get("mode", "auto");
@@ -320,9 +388,16 @@ async function openDialog() {
 async function reload() {
   if (!state.active) return;
   const id = state.active;
+  if (ed.isDirty(activeTab())) { toast("Not reloaded", "Save or discard your changes first."); return; }
   state.scroll.set(id, $("page").scrollTop);
+  if (activeTab().ed) return ed.onDisk([id]);
   try { addTab(await api("Reload", id)); } catch (e) { toast("Could not reload", e); }
 }
+function toggleEdit() {
+  const t = activeTab();
+  if (t) ed.isEditing(t) ? ed.read(t) : ed.edit(t);
+}
+function toggleSide() { side.showSide($("main").classList.contains("no-side")); }
 function toggleToc() {
   const m = $("main");
   m.classList.toggle("no-toc");
@@ -334,6 +409,7 @@ async function help() {
   try {
     const info = await api("Info");
     $("help-logdir").textContent = info.logDir || "(log is off)";
+    $("help-datadir").textContent = info.dataDir || "(not available)";
     $("help-facts").textContent = `Najm ${info.version}. This window was ready ${info.startupMs.toFixed(0)} ms after Najm started.`;
   } catch {}
   $("dlg-help").showModal();
@@ -341,13 +417,38 @@ async function help() {
 
 $("btn-open").addEventListener("click", openDialog);
 $("btn-toc").addEventListener("click", toggleToc);
+$("btn-side").addEventListener("click", toggleSide);
+$("btn-edit").addEventListener("click", toggleEdit);
+// A click on the bar leaves the cursor in the editor, so typing can go on.
+$("docbar").addEventListener("mousedown", (e) => e.preventDefault());
+$("btn-save").addEventListener("click", () => ed.save(activeTab()));
+$("btn-discard").addEventListener("click", () => ed.discard(activeTab()));
+$("btn-history").addEventListener("click", () => ed.historyDialog(activeTab()));
+$("btn-copy").addEventListener("click", () => side.saveCopy(activeTab()));
+$("btn-star").addEventListener("click", async () => {
+  const t = activeTab();
+  try { merge(await api("Star", t.id, !t.starred)); redraw(t); side.refresh(); } catch (e) { toast("Favorites unchanged", e); }
+});
+for (const b of document.querySelectorAll("dialog [data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
 $("btn-theme").addEventListener("click", () => { markTheme(); $("dlg-theme").showModal(); });
 $("btn-help").addEventListener("click", help);
 
 document.addEventListener("keydown", (e) => {
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
-  if (ctrl && k === "o") { e.preventDefault(); openDialog(); }
+  const dlg = [...document.querySelectorAll("dialog[open]")].pop();
+  if (dlg) {
+    // A question is open: Esc answers "Cancel" (WebView2 leaves that to the
+    // page), and the browser's own keys stay off.
+    if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); dlg.close(); }
+    if (e.key === "F5" || (ctrl && /^[rpsujhotnw]$/.test(k))) e.preventDefault();
+  } else if (e.key === "Escape" && !e.defaultPrevented && ed.isEditing(activeTab())) { e.preventDefault(); ed.read(activeTab()); }
+  else if (ctrl && e.shiftKey && k === "e") { e.preventDefault(); toggleSide(); }
+  else if (ctrl && e.shiftKey && k === "f") { e.preventDefault(); side.showSide(true); $("search").focus(); }
+  else if (ctrl && k === "e") { e.preventDefault(); toggleEdit(); }
+  else if (ctrl && k === "s") { e.preventDefault(); if (activeTab()?.ed) ed.save(activeTab()); }
+  else if (ctrl && k === "n") { e.preventDefault(); side.newFile(""); }
+  else if (ctrl && k === "o") { e.preventDefault(); openDialog(); }
   else if (ctrl && k === "w") { e.preventDefault(); if (state.active) closeTab(state.active); }
   else if (ctrl && e.key === "Tab") { e.preventDefault(); cycle(e.shiftKey ? -1 : 1); }
   else if (ctrl && /^[1-9]$/.test(e.key)) { e.preventDefault(); const id = state.order[Number(e.key) - 1]; if (id) show(id); }
@@ -355,21 +456,33 @@ document.addEventListener("keydown", (e) => {
   else if (ctrl && e.key === "\\") { e.preventDefault(); toggleToc(); }
   else if (e.key === "F1") { e.preventDefault(); help(); }
   else if ((e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || e.key === "BrowserBack" || e.key === "BrowserForward") e.preventDefault();
-  else if (ctrl && (k === "p" || k === "s" || k === "u" || k === "j" || k === "h")) e.preventDefault(); // browser print, save, source, downloads, history
+  else if (ctrl && (k === "p" || k === "u" || k === "j" || k === "h")) e.preventDefault(); // browser print, save, source, downloads, history
 });
 
 // ---------- Events from Go ----------
 Events.On("najm:opened", (ev) => addTab(ev.data));
 Events.On("najm:focus", (ev) => show(ev.data));
+Events.On("najm:tab", (ev) => { const t = state.tabs.get(ev.data.id); if (t) { merge(ev.data); redraw(t); } });
+Events.On("najm:gone", (ev) => forget(ev.data));
+Events.On("najm:disk", (ev) => ed.onDisk(ev.data));
+Events.On("najm:tree", () => side.refresh().then(side.mark));
+Events.On("najm:quit", () => ed.quit());
+window.addEventListener("focus", () => api("CheckDisk").then(ed.onDisk, () => {}));
 Events.On("najm:error", (ev) => toast("Could not open " + (ev.data?.name || "file"), ev.data?.message));
 
 // ---------- Start ----------
 applyTheme();
+ed.setup({ redraw, preview, merge });
+side.setup({ addTab: (t, edit) => { addTab(t, true, edit); side.refresh().then(side.mark); }, find, dropped: (t) => { ed.park(); t.ed = null; t.unsaved = false; } });
 if (store.get("toc", "1") === "0") toggleToc();
 buildThemeDialog();
 api("Ready").then((st) => {
   for (const t of st.tabs || []) addTab(t, false);
   if (state.order.length) show(state.order[state.order.length - 1]);
   else showEmpty();
+  side.refresh().then(() => {
+    side.showSide(side.hasSpace() && store.get("side", "1") === "1");
+    side.mark();
+  });
   for (const p of st.problems || []) toast("Could not open " + p.name, p.message);
 }).catch((e) => toast("Najm could not start", e));

@@ -3,7 +3,7 @@ module github.com/AhmedElbedfy/najm-md
 go 1.26.0
 
 require (
-	github.com/AhmedElbedfy/majarra-core v0.3.0
+	github.com/AhmedElbedfy/majarra-core v0.3.1
 	github.com/tc-hib/winres v0.3.1
 )
 

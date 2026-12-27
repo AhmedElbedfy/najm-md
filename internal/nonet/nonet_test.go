@@ -94,7 +94,7 @@ func TestNoNetworkInNajmCode(t *testing.T) {
 	// Najm's own code, and the majarra-core copy that ships inside najm.exe.
 	for _, must := range []string{
 		"main.go", "internal/open/open.go", "internal/viewer/viewer.go", "internal/shell/shell.go",
-		"internal/activity/activity.go", "third_party/majarra-core/render/render.go", "third_party/majarra-core/fsguard/fsguard.go",
+		"internal/activity/activity.go", "internal/viewer/edit.go", "internal/viewer/space.go", "internal/workspace/watch_windows.go", "third_party/majarra-core/render/render.go", "third_party/majarra-core/fsguard/fsguard.go",
 	} {
 		if !checked[must] {
 			t.Errorf("%s was not checked; is the walk broken?", must)
@@ -102,20 +102,24 @@ func TestNoNetworkInNajmCode(t *testing.T) {
 	}
 }
 
-// The page must not reference anything outside the app.
+// The page must not reference anything outside the app. That includes the
+// packed editor library.
 func TestFrontendHasNoRemoteURLs(t *testing.T) {
 	dir := filepath.Join("..", "..", "frontend", "dist")
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
+	seen := map[string]bool{}
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
 		}
-		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		rel, _ := filepath.Rel(dir, p)
+		rel = filepath.ToSlash(rel)
+		seen[rel] = true
+		if rel == "vendor/LICENSES.txt" { // plain text, never loaded by the page
+			return nil
+		}
+		b, err := os.ReadFile(p)
 		if err != nil {
-			t.Fatal(err)
+			return err
 		}
 		s := string(b)
 		// XML namespaces are identifiers, not requests (SVG, and the C2PA
@@ -124,8 +128,17 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 		s = strings.ReplaceAll(s, "http://c2pa.org/manifest", "")
 		for _, bad := range []string{"http://", "https://", "//cdn", "fetch(\"http", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "eval(", "new Function"} {
 			if strings.Contains(s, bad) {
-				t.Errorf("%s contains %q", e.Name(), bad)
+				t.Errorf("%s contains %q", rel, bad)
 			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, must := range []string{"index.html", "app.js", "edit.js", "side.js", "base.js", "vendor/editor.js", "vendor/LICENSES.txt"} {
+		if !seen[must] {
+			t.Errorf("%s was not checked", must)
 		}
 	}
 }

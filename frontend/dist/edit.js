@@ -1,0 +1,363 @@
+// Editing: the editor beside a live preview, saving, unsaved text and history.
+import { $, api, ask, button, diffView, el, fmtSize, message, state, toast, when } from "./base.js";
+
+let cm = null;       // the editor, loaded at the first edit
+let shown = null;    // the tab whose text is in it
+let hooks = null;    // from app.js: redraw(tab), preview(tab, html...), merge(tab)
+
+export function setup(h) { hooks = h; }
+
+async function load() {
+  if (cm) return cm;
+  const { create } = await import("./vendor/editor.js");
+  cm = create($("editor"), {
+    onChange: () => shown && changed(shown),
+    onScroll: () => { if (shown) $("page").scrollTop = cm.ratio() * ($("page").scrollHeight - $("page").clientHeight); },
+  });
+  return cm;
+}
+
+export const isEditing = (t) => Boolean(t?.ed?.open);
+export const isDirty = (t) => Boolean(t?.ed?.dirty);
+export const textOf = (t) => (t === shown && cm ? cm.text() : t.ed.state.doc.toString());
+
+// park keeps the cursor and undo steps of the tab that leaves the screen.
+export function park() {
+  if (shown?.ed && cm) shown.ed.state = cm.current();
+  shown = null;
+}
+
+// place puts a tab's text on screen.
+export function place(t) {
+  if (shown === t) return;
+  park();
+  cm.show(t.ed.state);
+  shown = t;
+}
+
+function begin(t, e) {
+  t.ed = { open: true, dirty: false, saved: e.text, state: cm.state(e.text), crlf: e.crlf, mixed: e.mixed, html: null, queue: Promise.resolve() };
+}
+
+export async function edit(t) {
+  if (!t || t.locked) return;
+  try {
+    await load();
+    if (t.ed) t.ed.open = true;
+    else if (t.unsaved) {
+      const a = await ask({
+        title: "Continue with your unsaved text?", body: "Najm kept text you typed in " + t.name + " but didn't save.",
+        buttons: [{ text: "Cancel" }, { text: "Start from the file", value: "file" }, { text: "Continue with it", value: "text", main: true }],
+      });
+      if (!a) return;
+      if (a === "text") return restore(t);
+      if (!(await discard(t))) return;
+      begin(t, await api("Edit", t.id));
+    } else begin(t, await api("Edit", t.id));
+    hooks.redraw(t);
+    cm.focus();
+  } catch (e) { toast("Can't edit " + t.name, e); }
+}
+
+// read goes back to the read view. Unsaved text stays, and is what it shows.
+export function read(t) {
+  if (!isEditing(t)) return;
+  if (t.ed.dirty) t.ed.open = false;
+  else { park(); t.ed = null; }
+  hooks.redraw(t);
+  $("page").focus();
+}
+
+export async function restore(t) {
+  try {
+    await load();
+    const e = await api("Restore", t.id);
+    begin(t, e);
+    t.ed.saved = null; // nothing it equals is on disk
+    t.ed.dirty = true;
+    t.unsaved = false;
+    hooks.redraw(t);
+    cm.focus();
+    preview(t);
+    toast("Your text is back", e.moved ? "The file changed since you typed it. Saving will show you the difference." : "It isn't saved yet.", !e.moved);
+  } catch (e) { toast("Could not bring the text back", e); }
+}
+
+// ---------- Typing ----------
+function changed(t) {
+  const ed = t.ed;
+  if (!ed.dirty) {
+    ed.dirty = true;
+    keep(t); // at once, so Najm knows there is something to lose
+    hooks.redraw(t);
+  }
+  clearTimeout(ed.timer);
+  ed.timer = setTimeout(() => settle(t), 600);
+  ed.since ??= Date.now();
+  if (Date.now() - ed.since > 4000) settle(t); // someone who never pauses
+  preview(t);
+}
+
+function settle(t) {
+  const ed = t.ed;
+  if (!ed) return;
+  clearTimeout(ed.timer);
+  ed.since = null;
+  if (ed.dirty && textOf(t) === ed.saved) { // undone back to the file
+    ed.dirty = false;
+    ed.queue = ed.queue.then(() => api("Discard", t.id)).catch(() => {});
+    hooks.redraw(t);
+  } else if (ed.dirty) keep(t);
+}
+
+let warned = false;
+function keep(t) {
+  const text = textOf(t);
+  t.ed.queue = t.ed.queue.then(() => api("Draft", t.id, text)).catch((e) => {
+    if (!warned) toast("Unsaved text isn't protected", "Najm could not keep a copy while you type, so save often. " + message(e));
+    warned = true;
+  });
+}
+
+// The preview follows typing, and slows down for large files.
+let cost = 0, busy = false, again = null;
+function preview(t) {
+  again = t;
+  if (busy) return;
+  busy = true;
+  setTimeout(async () => {
+    const x = again;
+    again = null;
+    const start = performance.now();
+    if (x.ed) {
+      try {
+        const r = await api("Preview", textOf(x));
+        if (x.ed) { x.ed.html = r; hooks.preview(x); }
+      } catch (e) { if (x.ed) toast("No preview", e); }
+    }
+    cost = performance.now() - start;
+    busy = false;
+    if (again) preview(again);
+  }, Math.min(1500, 120 + cost * 2));
+}
+
+// ---------- Saving ----------
+// save returns true once the text is on disk. Go asks for whatever it needs
+// first; "Cancel" anywhere leaves the text in the editor.
+export async function save(t) {
+  if (!t?.ed) return true;
+  if (t.ed.saving) return t.ed.saving;
+  const run = saveNow(t).finally(() => { if (t.ed) t.ed.saving = null; });
+  t.ed.saving = run;
+  return run;
+}
+
+async function saveNow(t) {
+  const ed = t.ed;
+  const o = {};
+  clearTimeout(ed.timer);
+  await ed.queue;
+  for (;;) {
+    const text = textOf(t);
+    let r;
+    try { r = await api("Save", t.id, text, o); } catch (e) { toast("Not saved: " + t.name, e); return false; }
+    if (r.kind === "saved") {
+      ed.saved = text;
+      ed.dirty = textOf(t) !== text; // typed on while saving
+      t.unsaved = false;
+      t.disk = false;
+      hooks.merge(r.tab);
+      if (ed.dirty) keep(t);
+      hooks.redraw(t);
+      if (r.warning) toast("Saved, with a problem", r.warning);
+      else toast("Saved " + t.name, "", true);
+      return true;
+    }
+    if (r.kind === "confirm") {
+      const a = await ask({
+        title: "Save changes to this file?",
+        body: [el("p", "mono", t.path), "It isn't in your workspace. Najm keeps the version before each save in its history for 30 days, and won't ask again for this file until you close Najm."],
+        buttons: [{ text: "Cancel" }, { text: "Save", value: true, main: true }],
+      });
+      if (!a) return false;
+      o.confirmed = true;
+    } else if (r.kind === "secrets") {
+      const a = await askSecrets(r.findings);
+      if (!a) return false;
+      if (a === "keep") o.keepSecrets = true;
+      else if (!(await redact(t))) return false;
+    } else if (r.kind === "conflict") {
+      const a = await ask({
+        title: "This file changed on disk", wide: true,
+        body: [`Someone or something else changed ${t.name} after you opened it. Red is what is in the file now, green is your text.`, diffView(r.diff)],
+        buttons: [{ text: "Keep editing" }, { text: "Use the file on disk", value: "disk" }, { text: "Replace with my text", value: "mine", main: true }],
+      });
+      if (a === "mine") o.overwrite = r.token;
+      else if (a === "disk") {
+        try {
+          const v = await api("TakeDisk", t.id, text);
+          park();
+          t.ed = null;
+          t.disk = false;
+          hooks.merge(v);
+          hooks.redraw(t);
+          toast("Showing the file on disk", "Your text is in this file's history.", true);
+        } catch (e) { toast("Nothing changed", e); }
+        return false;
+      } else return false;
+    } else if (r.kind === "gone") {
+      const a = await ask({ title: "This file is no longer there", body: [el("p", "mono", t.path), "It was deleted, renamed or moved outside Najm."], buttons: [{ text: "Cancel" }, { text: "Write it again", value: true, main: true }] });
+      if (!a) return false;
+      o.recreate = true;
+    } else { toast("Not saved: " + t.name); return false; }
+  }
+}
+
+export function askSecrets(found) {
+  const list = el("ul", "found");
+  for (const f of found.slice(0, 20)) {
+    const li = el("li");
+    li.append(el("b", null, `Line ${f.line}: ${f.name}`), el("span", "mono", f.masked));
+    list.append(li);
+  }
+  if (found.length > 20) list.append(el("li", null, `and ${found.length - 20} more`));
+  return ask({
+    title: found.length === 1 ? "This looks like a password or key" : `${found.length} passwords or keys found`, wide: true,
+    body: [
+      "Saved as text, anyone who can open the file can read it.", list,
+      el("p", "muted", "A placeholder replaces it with <REDACTED>, so keep the real one in your password manager first. Locking the whole file with a password arrives in Najm v0.4."),
+    ],
+    buttons: [{ text: "Cancel" }, { text: "Keep it", value: "keep" }, { text: "Use a placeholder", value: "redact", main: true }],
+  });
+}
+
+async function redact(t) {
+  try {
+    const clean = await api("Redact", textOf(t));
+    if (t === shown) cm.replace(clean);
+    else t.ed.state = cm.state(clean);
+    if (t.ed.saved != null && (await api("Redact", t.ed.saved)) !== t.ed.saved) toast("Older versions may still hold it", "The file was saved with it before. To remove those copies too, use History > Delete all versions.");
+    return true;
+  } catch (e) { toast("Not saved", e); return false; }
+}
+
+export async function discard(t) {
+  const a = await ask({ title: "Discard your unsaved text?", body: `What you typed in ${t.name} since the last save will be gone.`, buttons: [{ text: "Cancel" }, { text: "Discard", value: true, main: true, danger: true }] });
+  if (!a) return false;
+  return drop(t);
+}
+export async function drop(t) {
+  try {
+    if (t.ed) { clearTimeout(t.ed.timer); await t.ed.queue; }
+    await api("Discard", t.id);
+    if (t === shown) park();
+    t.ed = null;
+    t.unsaved = false;
+    if (t.disk) { t.disk = false; hooks.merge(await api("Reload", t.id)); }
+    hooks.redraw(t);
+    return true;
+  } catch (e) { toast("Could not discard", e); return false; }
+}
+
+// mayClose asks about one tab's unsaved text. True means it can go.
+export async function mayClose(t) {
+  if (!isDirty(t)) return true;
+  const a = await ask({ title: `Save ${t.name} before closing?`, buttons: [{ text: "Cancel" }, { text: "Don't save", value: "no", danger: true }, { text: "Save", value: "yes", main: true }] });
+  if (a === "yes") return save(t);
+  return a === "no" ? drop(t) : false;
+}
+
+let quitting = false;
+export async function quit() {
+  if (quitting) return;
+  quitting = true;
+  try {
+    const dirty = () => state.order.map((id) => state.tabs.get(id)).filter(isDirty);
+    const ts = dirty();
+    if (ts.length) {
+      const list = el("ul");
+      for (const t of ts) list.append(el("li", null, t.name));
+      const a = await ask({
+        title: ts.length === 1 ? "Save your text before closing?" : `Save ${ts.length} files before closing?`, body: list,
+        buttons: [{ text: "Cancel" }, { text: "Don't save", value: "no", danger: true }, { text: ts.length === 1 ? "Save" : "Save all", value: "yes", main: true }],
+      });
+      let go = Boolean(a);
+      for (const t of ts) if (go) go = a === "yes" ? await save(t) : await drop(t);
+      if (!go) { api("StayOpen").catch(() => {}); return; }
+    }
+    if (!dirty().length) await api("Quit");
+  } finally { quitting = false; }
+}
+
+// ---------- The file changed on disk ----------
+export async function onDisk(ids) {
+  for (const id of ids || []) {
+    const t = state.tabs.get(id);
+    if (!t || t.ed?.saving) continue;
+    if (isDirty(t)) {
+      if (!t.disk) { t.disk = true; hooks.redraw(t); }
+      continue;
+    }
+    try {
+      const v = await api("Reload", id);
+      const open = isEditing(t);
+      if (t.ed) { if (t === shown) park(); t.ed = null; }
+      hooks.merge(v);
+      if (open) begin(t, await api("Edit", id));
+      t.gone = false;
+      hooks.redraw(t);
+    } catch (e) {
+      if (!t.gone) { t.gone = true; hooks.redraw(t); }
+    }
+  }
+}
+
+// ---------- History ----------
+export async function historyDialog(t) {
+  let vs;
+  try { vs = await api("History", t.id); } catch (e) { toast("No history", e); return; }
+  const d = $("dlg-history");
+  const list = $("hist-list"), view = $("hist-view");
+  const back = $("hist-restore"), clear = $("hist-clear");
+  $("hist-name").textContent = t.name;
+  list.replaceChildren();
+  view.replaceChildren(el("p", "muted", vs.length ? "Pick a version to compare it with the file." : "Najm keeps a version each time you save this file. There are none yet."));
+  back.disabled = true;
+  clear.hidden = !vs.length;
+  let picked = null;
+  vs.forEach((v, i) => {
+    const b = button("ver", null, async () => {
+      picked = v;
+      for (const x of list.children) x.setAttribute("aria-current", String(x === b));
+      back.disabled = true;
+      try {
+        const r = await api("HistoryDiff", t.id, v.id);
+        if (picked !== v) return;
+        view.replaceChildren(el("p", "muted", r.lines.length ? "Going back to this version removes the red lines and brings back the green ones." : "This version is the same as the file."), diffView(r));
+        back.disabled = !r.lines.length || isDirty(t);
+        if (isDirty(t)) view.prepend(el("p", "warn", "Save or discard your changes before you go back to a version."));
+      } catch (e) { view.replaceChildren(el("p", "warn", message(e))); }
+    });
+    b.append(el("b", null, when(v.time)), el("small", null, fmtSize(v.size) + (i === 0 ? ", newest" : "")));
+    list.append(b);
+  });
+  back.onclick = async () => {
+    if (!picked) return;
+    try {
+      const r = await api("HistoryRestore", t.id, picked.id);
+      if (r.kind !== "saved") throw new Error("the file could not be replaced");
+      if (t.ed) { if (t === shown) park(); t.ed = null; }
+      hooks.merge(r.tab);
+      hooks.redraw(t);
+      d.close();
+      toast("Went back to the version of " + when(picked.time), "The text it replaced is in history too.", true);
+    } catch (e) { toast("Not restored", e); }
+  };
+  clear.onclick = async () => {
+    d.close();
+    const a = await ask({ title: "Delete all versions of this file?", body: `The file itself stays. The ${vs.length} stored version(s) can't come back.`, buttons: [{ text: "Cancel" }, { text: "Delete versions", value: true, main: true, danger: true }] });
+    if (a) api("HistoryClear", t.id).then(() => toast("Versions deleted", "", true), (e) => toast("Not deleted", e));
+  };
+  d.showModal();
+  list.firstElementChild?.click();
+}
