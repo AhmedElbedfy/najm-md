@@ -33,8 +33,19 @@ $doc = Join-Path $docs 'Branch 12.md'
 $enc = "$doc.enc"
 Put $doc "# Branch 12 $secret`r`n`r`nWAN 198.51.100.7`r`n"
 
-function Focus([string]$label) { Check "field: $label" { Visible $CT::Edit $label } 15; (Find $CT::Edit $label).SetFocus(); Start-Sleep -Milliseconds 200 }
-function Unlock([string]$with) { Focus 'Password'; Keys '^a'; Keys "$with{ENTER}" }
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class Fg { [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int p); public static int Pid() { int p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return p; } }'
+function Where1 { $f = $AE::FocusedElement; "front=$((Get-Process -Id ([Fg]::Pid())).ProcessName) focus=$($f.Current.ControlType.ProgrammaticName -replace 'ControlType.'):$($f.Current.Name)" }
+function Len([string]$label) { $e = Find $CT::Edit $label; $p = $null; if ($e -and $e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$p)) { $p.Current.Value.Length } else { 'none' } }
+function Focus([string]$label) {
+    Check "field: $label" { Visible $CT::Edit $label } 15
+    $results.Add("      diag before: $(Where1)")
+    (Find $CT::Edit $label).SetFocus(); $t = Get-Date; $ms = -1
+    while (((Get-Date) - $t).TotalMilliseconds -lt 3000) { if ((Find $CT::Edit $label).Current.HasKeyboardFocus) { $ms = [int]((Get-Date) - $t).TotalMilliseconds; break }; Start-Sleep -Milliseconds 30 }
+    Start-Sleep -Milliseconds 200
+    $results.Add("      diag $label focused after $ms ms; $(Where1)")
+}
+function Enter([string]$label) { $results.Add("      diag $label typed length $(Len $label); $(Where1)"); Keys '{ENTER}' }
+function Unlock([string]$with) { Focus 'Password'; Keys '^a'; Keys $with; Enter 'Password' }
 function Dump { (Window).FindAll($all, [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $v = ''; $p = $null; if ($_.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$p)) { $v = "=<$($p.Current.Value.Length)>" }; "$($_.Current.ControlType.ProgrammaticName -replace 'ControlType.'):$($_.Current.Name)$v$(if ($_.Current.IsOffscreen) { '(off)' })$(if ($_.Current.HasKeyboardFocus) { '(focus)' })" } }
 function IsLocked { (Visible $CT::Text 'This file is locked') -and -not (Find $CT::Text "Branch 12 $secret") }
 function FileIsLocked { (Test-Path -LiteralPath $enc) -and -not (Test-Path -LiteralPath $doc) -and [IO.File]::ReadAllText($enc, [Text.Encoding]::GetEncoding(28591)).StartsWith('MAJARRA') }
@@ -59,7 +70,7 @@ try {
     Focus 'The same password again'; Keys 'made-up sentence for test{ENTER}'
     Check 'a typing mistake is caught' { (Visible $CT::Text 'The two passwords are different. Use Show to compare them.') -and (Test-Path -LiteralPath $doc) }
     Shot '2-lock-dialog'
-    Focus 'The same password again'; Keys '^a'; Keys "$pw{ENTER}"
+    Focus 'The same password again'; Keys '^a'; Keys $pw; Enter 'The same password again'
     Check 'the file is locked: only the .enc file is there' { FileIsLocked }
     Check 'it stays open to its owner, with the text just typed' { (Visible $CT::Edit 'Editor') -and (Visible $CT::Button 'Lock now') -and (Find $CT::Text "set psksecret $secret-42") }
     Check 'the window title gives nothing away' { (Title) -like 'Branch 12.md.enc*' -and (Title) -notlike "*$secret*" } 5

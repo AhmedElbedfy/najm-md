@@ -58,7 +58,7 @@ jobs:
           $zip = (Get-Item dist\*.zip).FullName; $bad = 0
           foreach ($i in 1..4) {
             Write-Host "===== round $i"
-            powershell -NoProfile -ExecutionPolicy Bypass -File scripts\lock-loop.ps1 -Zip $zip -Out out\$i | Select-String 'FAIL|all text|log:|check\(s\)|All checks'
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts\lock-loop.ps1 -Zip $zip -Out out\$i | Select-String 'FAIL|all text|diag|log:|check\(s\)|All checks'
             if ($LASTEXITCODE) { $bad++ }
             Start-Sleep 2; Remove-Item -Recurse -Force "$env:APPDATA\Najm"
           }
