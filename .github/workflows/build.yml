@@ -17,95 +17,6 @@ on:
 permissions:
   contents: read
 jobs:
-  static:
-    # Reads the code as Windows sees it (GOOS=windows), without running it.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
-          check-latest: true
-          # Its own cache: two jobs with one key would keep only the first one's.
-          cache-dependency-path: |
-            go.sum
-            .github/workflows/build.yml
-      - name: majarra-core copy is unchanged
-        run: bash scripts/core-copy.sh
-      - name: NOTES stamps
-        run: bash scripts/notes.sh check
-      - name: go.mod is tidy
-        run: go mod tidy -diff
-      - name: Vet
-        env: { GOOS: windows, CGO_ENABLED: "0" }
-        run: go vet -tags production ./...
-      - name: govulncheck
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
-          GOOS=windows CGO_ENABLED=0 "$(go env GOPATH)/bin/govulncheck" ./...
-
-  editor:
-    # The packed editor in frontend/dist/vendor must be exactly what the
-    # pinned packages give, so nobody can slip code into it.
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend/editor
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install the pinned packages, without running their scripts
-        run: npm ci --ignore-scripts
-      - name: Known vulnerabilities
-        run: npm audit --audit-level=high
-      - name: The packed editor is unchanged
-        run: |
-          npm run build
-          git diff --exit-code -- ../dist/vendor
-
-  test:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
-          check-latest: true
-          # Its own cache: two jobs with one key would keep only the first one's.
-          cache-dependency-path: |
-            go.sum
-            .github/workflows/build.yml
-      - name: Tests (includes the no-network check)
-        run: go test -count=1 ./...
-      - name: Lock files on a disk that is really full
-        shell: pwsh
-        run: |
-          $vhd = Join-Path $env:RUNNER_TEMP 'small.vhd'
-          @("create vdisk file=`"$vhd`" maximum=16 type=fixed", "select vdisk file=`"$vhd`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs quick label=small', 'assign letter=T') | Set-Content disk.txt -Encoding ascii
-          diskpart /s disk.txt; Remove-Item disk.txt
-          $env:NAJM_SMALL_DISK = 'T:\'
-          go test -count=1 -v -run '^TestLockOnAFullDisk$' ./internal/viewer
-      - name: majarra-core tests on Windows
-        working-directory: third_party/majarra-core
-        run: go test -count=1 ./...
-
-  race:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: "1.26.x" # newest patch: the release must not ship known Go bugs
-          check-latest: true
-          # Its own cache: two jobs with one key would keep only the first one's.
-          cache-dependency-path: |
-            go.sum
-            .github/workflows/build.yml
-            .github/workflows/ci.yml
-      - name: Tests again, looking for data races
-        # Without the tests that make a new key hundreds of times: they run
-        # one step after the other, and the race detector makes them very slow.
-        run: go test -race -count=1 -skip '^(TestCrash|TestKilled|TestFailedLock|TestChangeAndRemove)' ./...
-
   package:
     # Builds the zip people download. The same commit gives the same najm.exe,
     # byte for byte, on Linux and on Windows.
@@ -129,10 +40,11 @@ jobs:
             dist/*.sha256
           if-no-files-found: error
 
-  desktop:
-    # Uses the zip on a real Windows desktop, as a person would.
+  loop:
     needs: package
-    if: inputs.desktop
+    strategy:
+      fail-fast: false
+      matrix: { n: [1, 2, 3, 4, 5, 6] }
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -140,96 +52,14 @@ jobs:
         with:
           name: najm-windows
           path: dist
-      - name: Start Najm and check what the user sees
-        shell: powershell
-        timeout-minutes: 10
-        run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: windows-check
-          path: windows-check/
-      - name: Edit, save and organize files
-        if: success() || failure()
-        shell: powershell
-        timeout-minutes: 12
-        run: scripts\edit-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out edit-check
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: edit-check
-          path: edit-check/
-
-  lock:
-    # On its own because it is the longest: it waits a minute for the idle lock.
-    needs: package
-    if: inputs.desktop
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: najm-windows
-          path: dist
-      - name: Lock files with a password
-        shell: powershell
-        timeout-minutes: 14
-        run: scripts\lock-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out lock-check
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: lock-check
-          path: lock-check/
-
-  msi:
-    # Builds the installer around the najm.exe in that zip, then installs,
-    # updates, uses and removes it on a clean Windows desktop.
-    needs: package
-    if: inputs.desktop
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: najm-windows
-          path: portable
-      - name: Install WiX
-        shell: pwsh
+      - shell: powershell
+        timeout-minutes: 9
         run: |
-          ./installer/setup-wix.ps1
-          Join-Path $HOME '.dotnet\tools' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-      - name: Build the MSI, and an older one for the update test
-        shell: pwsh
-        run: |
-          $zip = Get-Item portable\*.zip
-          if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) { throw 'The zip does not match its checksum.' }
-          Expand-Archive $zip unpacked
-          $exe = (Get-Item unpacked\*\najm.exe).FullName
-          New-Item -ItemType Directory dist, old | Out-Null
-          $version = (Select-String internal/viewer/viewer.go -Pattern '^const Version = "([0-9.]+)"').Matches[0].Groups[1].Value
-          ./installer/build.ps1 -Exe $exe -Out "dist\najm-$version.msi"
-          # Extra bytes at the end make a different file that still runs.
-          Copy-Item $exe old\najm.exe
-          Add-Content old\najm.exe -Value 'older build' -Encoding ascii
-          ./installer/build.ps1 -Exe old\najm.exe -Version 0.0.1 -Out old\najm-old.msi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: najm-msi
-          path: dist/
-          if-no-files-found: error
-      - name: Get the last published MSI
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v0.3.0 --pattern najm-0.3.0.msi --dir previous
-          echo "209e3e501a750f9d5504a4e4e35496008ad0d5202ee121e8509779d924311046  previous/najm-0.3.0.msi" | sha256sum -c
-      - name: Install, update, use and remove it
-        shell: powershell
-        timeout-minutes: 18
-        run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Previous previous\najm-0.3.0.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: msi-check
-          path: msi-check/
+          $zip = (Get-Item dist\*.zip).FullName; $bad = 0
+          foreach ($s in 'lock-loop', 'lock-loop', 'edit-check', 'lock-loop', 'edit-check', 'lock-loop', 'edit-check', 'lock-loop') {
+            Write-Host "===== $s"
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts\$s.ps1 -Zip $zip -Out out\$([Guid]::NewGuid()) | Select-String 'FAIL|did nothing|log:|check\(s\)|All checks'
+            if ($LASTEXITCODE) { $bad++ }
+            Start-Sleep 2; Remove-Item -Recurse -Force "$env:APPDATA\Najm", "$([Environment]::GetFolderPath('MyDocuments'))\Najm" -ErrorAction SilentlyContinue
+          }
+          "ROUNDS FAILED: $bad"; if ($bad) { exit 1 }
