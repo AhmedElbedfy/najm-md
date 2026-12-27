@@ -50,7 +50,7 @@ func (a *API) Edit(id string) (Text, error) {
 		return Text{}, err
 	}
 	a.c.mu.Lock()
-	t.format, t.base = f, t.file.Sum()
+	t.format, t.base, t.edited = f, t.file.Sum(), true
 	a.c.mu.Unlock()
 	return Text{Text: s, CRLF: f.CRLF, Mixed: f.Mixed}, nil
 }
@@ -60,7 +60,9 @@ func (a *API) Preview(text string) (open.Rendered, error) { return open.Render([
 
 // Draft keeps text that isn't saved yet, so it survives a crash or an update.
 // The page sends it at the first change and then shortly after typing stops.
-func (a *API) Draft(id, text string) error {
+// rev grows with every change in the page, so a save that ends later than
+// this call can tell that this text is newer than what it saved.
+func (a *API) Draft(id, text string, rev int64) error {
 	t, err := a.c.tab(id)
 	if err != nil {
 		return err
@@ -68,6 +70,10 @@ func (a *API) Draft(id, text string) error {
 	if len(text) > maxDraft {
 		return open.ErrTooLarge
 	}
+	// While the file gets or loses its password this waits, so the text can't
+	// end up readable next to a file that is locked by now.
+	a.c.typing.Lock()
+	defer a.c.typing.Unlock()
 	doc := t.file.Doc()
 	d := drafts.Draft{Path: doc.Path, Time: time.Now().UTC()}
 	if doc.Encrypted {
@@ -78,7 +84,7 @@ func (a *API) Draft(id, text string) error {
 		d.Text = text
 	}
 	a.c.mu.Lock()
-	t.dirty = true
+	t.dirty, t.rev = true, max(t.rev, rev)
 	d.Base = hex.EncodeToString(t.base[:])
 	a.c.mu.Unlock()
 	return a.c.drafts.Save(d)
@@ -134,6 +140,33 @@ func (a *API) Discard(id string) error {
 }
 
 func (c *Core) clean(t *tab) error {
+	c.typing.Lock()
+	defer c.typing.Unlock()
+	return c.forgetText(t)
+}
+
+// saved drops the unsaved text after a save, unless the user typed on while
+// it ran: text newer than rev stays, now based on what was just saved.
+func (c *Core) saved(t *tab, rev int64) error {
+	c.typing.Lock()
+	defer c.typing.Unlock()
+	c.mu.Lock()
+	newer := t.dirty && t.rev > rev
+	base := hex.EncodeToString(t.base[:])
+	c.mu.Unlock()
+	if !newer {
+		return c.forgetText(t)
+	}
+	d, ok := c.drafts.Load(t.file.Doc().Path)
+	if !ok {
+		return nil
+	}
+	d.Base = base
+	return c.drafts.Save(d)
+}
+
+// forgetText removes a tab's unsaved text. The caller holds c.typing.
+func (c *Core) forgetText(t *tab) error {
 	c.mu.Lock()
 	t.dirty = false
 	c.mu.Unlock()
@@ -146,6 +179,7 @@ type SaveOptions struct {
 	KeepSecrets bool   `json:"keepSecrets"` // save although it seems to hold secrets
 	Overwrite   string `json:"overwrite"`   // the Token of the version the user saw and chose to replace
 	Recreate    bool   `json:"recreate"`    // write a file that was deleted meanwhile
+	Rev         int64  `json:"rev"`         // see Draft: how new the text is
 	Damaged     bool   `json:"-"`           // replace a locked file that doesn't open any more
 }
 
@@ -284,7 +318,7 @@ func (c *Core) save(id string, t *tab, text []byte, base [32]byte, o SaveOptions
 	c.mu.Lock()
 	t.base = t.file.Sum()
 	c.mu.Unlock()
-	_ = c.clean(t)
+	_ = c.saved(t, o.Rev)
 	c.idle.Touch(time.Now())
 	c.log.Add("save", path, "")
 	c.reveal(t)
@@ -449,14 +483,16 @@ func (a *API) HistoryClear(id string) error {
 }
 
 // MayClose is asked when the user closes the window. With unsaved text it
-// returns false and has the page ask what to do. Trying again after a moment
-// closes Najm anyway (the page may be stuck): the text is kept as unsaved
-// and offered the next time the file opens.
+// returns false and has the page ask what to do. It also asks the page when a
+// file was opened for editing, because words typed a moment ago may not have
+// arrived here yet; with nothing to save the page closes Najm at once. Trying
+// again after a moment closes Najm anyway (the page may be stuck): the text is
+// kept as unsaved and offered the next time the file opens.
 func (c *Core) MayClose(now time.Time) bool {
 	c.mu.Lock()
 	dirty := false
 	for _, t := range c.tabs {
-		dirty = dirty || t.dirty
+		dirty = dirty || t.dirty || t.edited
 	}
 	if !dirty || c.quitting || !c.ready || (!c.askedAt.IsZero() && now.Sub(c.askedAt) > 2*time.Second && now.Sub(c.askedAt) < time.Minute) {
 		c.mu.Unlock()

@@ -83,20 +83,18 @@ export async function lockFile(t) {
   if (!pw) return false;
   const o = {};
   for (;;) {
-    const e = t.ed;
-    if (e) { clearTimeout(e.timer); await e.queue; }
-    o.edited = ed.isDirty(t);
-    o.text = o.edited ? ed.textOf(t) : "";
     let r;
-    try { r = await api("LockFile", t.id, pw, o); } catch (x) { toast("Not locked: " + t.name, x); return false; }
+    try {
+      await ed.carry(t, async (text) => {
+        o.edited = ed.isDirty(t);
+        o.text = o.edited ? text : "";
+        r = await api("LockFile", t.id, pw, o);
+        if (r.kind === "locked") t.disk = false;
+        return r.tab;
+      });
+    } catch (x) { toast("Not locked: " + t.name, x); return false; }
     if (r.kind === "locked") {
-      const editing = ed.isEditing(t);
-      ed.forget(t);
-      t.disk = false;
-      hooks.merge(r.tab);
-      hooks.redraw(t);
       hooks.renamed();
-      if (editing) await ed.edit(t);
       if (r.warning) toast("Locked, with a problem", r.warning);
       else toast("Locked: " + t.name, `It stays open for you until ${until()}.`, true);
       return true;
@@ -123,7 +121,7 @@ export async function lockNow(t, why) {
     if (e) {
       clearTimeout(e.timer);
       await e.queue;
-      if (ed.isDirty(t)) await api("Draft", t.id, ed.textOf(t)).catch((x) => toast("Your unsaved text is only in memory", x));
+      if (ed.isDirty(t)) await ed.handOver(t).catch((x) => toast("Your unsaved text is only in memory", x));
     }
     const v = await api("Relock", t.id);
     ed.forget(t);
@@ -299,10 +297,8 @@ async function remove(t) {
 
 async function apply(t, bad, good, f) {
   try {
-    const r = await f();
-    ed.forget(t);
-    hooks.merge(r.tab);
-    hooks.redraw(t);
+    let r;
+    await ed.carry(t, async () => (r = await f()).tab);
     hooks.renamed();
     if (r.warning) toast(good + ", with a problem", r.warning);
     else toast(good, "", true);

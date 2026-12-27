@@ -143,7 +143,7 @@ func lived(t *testing.T, p *place) string {
 	tab := openTab(t, c, f)
 	ok[Text](t)(a.Edit(tab.ID))
 	save(t, a, tab.ID, "# "+secret+" two\n", SaveOptions{}, "saved")
-	if err := a.Draft(tab.ID, "# "+secret+" unsaved\n"); err != nil {
+	if err := a.Draft(tab.ID, "# "+secret+" unsaved\n", 1); err != nil {
 		t.Fatal(err)
 	}
 	c.CloseAll()
@@ -242,7 +242,7 @@ func TestLockForgetsAndUnlockBringsBack(t *testing.T) {
 		t.Error("search should find an open locked file")
 	}
 	ok[Text](t)(a.Edit(id))
-	if err := a.Draft(id, "typed "+secret); err != nil {
+	if err := a.Draft(id, "typed "+secret, 1); err != nil {
 		t.Fatal(err)
 	}
 	if left := p.find(secret); len(left) != 0 {
@@ -260,7 +260,7 @@ func TestLockForgetsAndUnlockBringsBack(t *testing.T) {
 		t.Error("search finds it after a rescan")
 	}
 	for name, err := range map[string]error{
-		"edit": second(a.Edit(id)), "restore": second(a.Restore(id)), "draft": a.Draft(id, "x"), "save": second(a.Save(id, "x", SaveOptions{})),
+		"edit": second(a.Edit(id)), "restore": second(a.Restore(id)), "draft": a.Draft(id, "x", 1), "save": second(a.Save(id, "x", SaveOptions{})),
 		"change": second(a.ChangePassword(id, pass, "another long one")), "remove": second(a.RemovePassword(id, pass)),
 		"copy": second(a.SaveToWorkspace(id, "x", true, false)),
 	} {
@@ -341,7 +341,7 @@ func TestLockWithUnsavedSecret(t *testing.T) {
 	id := openTab(t, c, f).ID
 	ok[Text](t)(a.Edit(id))
 	text := "# Plain start\nset psksecret " + secret + "-42\n"
-	if err := a.Draft(id, text); err != nil {
+	if err := a.Draft(id, text, 1); err != nil {
 		t.Fatal(err)
 	}
 	save(t, a, id, text, SaveOptions{Confirmed: true}, "secrets")
@@ -360,6 +360,38 @@ func TestLockWithUnsavedSecret(t *testing.T) {
 	}
 	// Secrets are fine in a locked file.
 	save(t, a, id, text+"password: "+secret+"\n", SaveOptions{}, "saved")
+}
+
+// Words typed while the file is being locked arrive in the middle of it. They
+// must be kept, and must not reach the disk readable.
+func TestTextTypedWhileLocking(t *testing.T) {
+	p := newPlace(t)
+	f := put(t, filepath.Join(p.docs, "a.md"), "start\n")
+	c, a := p.start()
+	id := openTab(t, c, f).ID
+	ok[Text](t)(a.Edit(id))
+	typed := make(chan error, 1)
+	sent := false
+	c.step = func(string) error {
+		if !sent {
+			sent = true
+			go func() { typed <- a.Draft(id, "start\n"+secret+"\n", 5) }()
+			time.Sleep(20 * time.Millisecond)
+		}
+		return nil
+	}
+	if r := ok[LockResult](t)(a.LockFile(id, pass, LockOptions{})); r.Kind != "locked" {
+		t.Fatalf("%+v", r)
+	}
+	if err := <-typed; err != nil {
+		t.Fatal(err)
+	}
+	if left := p.find(secret); len(left) != 0 {
+		t.Fatalf("readable in %v", left)
+	}
+	if r := ok[Text](t)(a.Restore(id)); r.Text != "start\n"+secret+"\n" || r.Moved {
+		t.Fatalf("%+v", r)
+	}
 }
 
 func TestLockRefuses(t *testing.T) {
@@ -884,7 +916,7 @@ func TestAutoLockKeepsUnsavedText(t *testing.T) {
 	id, plain := openTab(t, c, f).ID, openTab(t, c, g).ID
 	ok[LockResult](t)(a.LockFile(id, pass, LockOptions{}))
 	ok[Text](t)(a.Edit(id))
-	if err := a.Draft(id, "typed "+secret); err != nil {
+	if err := a.Draft(id, "typed "+secret, 1); err != nil {
 		t.Fatal(err)
 	}
 
@@ -910,7 +942,7 @@ func TestAutoLockKeepsUnsavedText(t *testing.T) {
 	// The page answers, and the user unlocks again before the time is up.
 	c.grace = 300 * time.Millisecond
 	c.AutoLock("sleep")
-	if err := a.Draft(id, "typed to the end "+secret); err != nil {
+	if err := a.Draft(id, "typed to the end "+secret, 1); err != nil {
 		t.Fatal(err)
 	}
 	ok[Tab](t)(a.Relock(id))
@@ -1050,7 +1082,7 @@ func TestUnsavedTextOfALockedFileThatIsGone(t *testing.T) {
 	c, a := p.start()
 	id := openTab(t, c, f).ID
 	ok[LockResult](t)(a.LockFile(id, pass, LockOptions{}))
-	if err := a.Draft(id, "last words "+secret); err != nil {
+	if err := a.Draft(id, "last words "+secret, 1); err != nil {
 		t.Fatal(err)
 	}
 	c.CloseAll()
@@ -1083,7 +1115,7 @@ func TestAutoLockWithAFullDisk(t *testing.T) {
 	drafts := filepath.Join(p.data, "drafts")
 	os.RemoveAll(drafts)
 	put(t, drafts, "in the way") // a file where the folder should be
-	if err := a.Draft(id, "typed "+secret); err == nil {
+	if err := a.Draft(id, "typed "+secret, 1); err == nil {
 		t.Fatal("the page must hear that it couldn't be kept on disk")
 	}
 	ok[Tab](t)(a.Relock(id))

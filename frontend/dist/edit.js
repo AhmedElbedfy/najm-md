@@ -4,6 +4,7 @@ import { $, api, ask, button, diffView, el, fmtSize, message, state, toast, when
 let cm = null;       // the editor, loaded at the first edit
 let shown = null;    // the tab whose text is in it
 let hooks = null;    // from app.js: redraw(tab), preview(tab, html...), merge(tab)
+let rev = 0;         // grows with every change, so Go can tell newer text from older
 
 export function setup(h) { hooks = h; }
 
@@ -44,7 +45,7 @@ export function place(t) {
 }
 
 function begin(t, e) {
-  t.ed = { open: true, dirty: false, saved: e.text, state: cm.state(e.text), crlf: e.crlf, mixed: e.mixed, html: null, queue: Promise.resolve() };
+  t.ed = { open: true, dirty: false, saved: e.text, state: cm.state(e.text), crlf: e.crlf, mixed: e.mixed, html: null, rev, queue: Promise.resolve() };
 }
 
 export async function edit(t) {
@@ -95,10 +96,13 @@ export async function restore(t) {
 // ---------- Typing ----------
 function changed(t) {
   const ed = t.ed;
-  if (!ed.dirty) {
+  ed.rev = ++rev;
+  if (!ed.dirty || ed.sent) { // the first change, also the first one while a save runs
+    ed.sent = false;
+    const first = !ed.dirty;
     ed.dirty = true;
     keep(t); // at once, so Najm knows there is something to lose
-    hooks.redraw(t);
+    if (first) hooks.redraw(t);
   }
   clearTimeout(ed.timer);
   ed.timer = setTimeout(() => settle(t), 600);
@@ -121,12 +125,16 @@ function settle(t) {
 
 let warned = false;
 function keep(t) {
-  const text = textOf(t);
-  t.ed.queue = t.ed.queue.then(() => api("Draft", t.id, text)).catch((e) => {
+  const text = textOf(t), n = t.ed.rev;
+  if (t.ed.held) return; // its file is changing form: see carry
+  t.ed.queue = t.ed.queue.then(() => api("Draft", t.id, text, n)).catch((e) => {
     if (!warned) toast("Unsaved text isn't protected", "Najm could not keep a copy while you type, so save often. " + message(e));
     warned = true;
   });
 }
+
+// handOver gives Go the text as it is now, for a file that is about to lock.
+export const handOver = (t) => api("Draft", t.id, textOf(t), t.ed.rev);
 
 // The preview follows typing, and slows down for large files.
 let cost = 0, busy = false, again = null;
@@ -155,7 +163,8 @@ function preview(t) {
 // first; "Cancel" anywhere leaves the text in the editor.
 export async function save(t) {
   if (!t?.ed) return true;
-  if (t.ed.saving) return t.ed.saving;
+  // Ctrl+S again while a save runs: what was typed in between goes too.
+  if (t.ed.saving) return t.ed.saving.then((ok) => (ok && isDirty(t) ? save(t) : ok));
   const run = saveNow(t).finally(() => { if (t.ed) t.ed.saving = null; });
   t.ed.saving = run;
   return run;
@@ -168,11 +177,14 @@ async function saveNow(t) {
   await ed.queue;
   for (;;) {
     const text = textOf(t);
+    o.rev = ed.rev;
+    ed.sent = true; // from here on, new text is newer than what is being saved
     let r;
-    try { r = await api("Save", t.id, text, o); } catch (e) { toast("Not saved: " + t.name, e); return false; }
+    try { r = await api("Save", t.id, text, o); } catch (e) { toast("Not saved: " + t.name, e); return false; } finally { ed.sent = false; }
     if (r.kind === "saved") {
       ed.saved = text;
       ed.dirty = textOf(t) !== text; // typed on while saving
+      if (!ed.dirty && ed.rev > o.rev) ed.queue = ed.queue.then(() => api("Discard", t.id)).catch(() => {}); // typed on, and undone
       t.unsaved = false;
       t.disk = false;
       hooks.merge(r.tab);
@@ -256,6 +268,28 @@ async function redact(t) {
   } catch (e) { toast("Not saved", e); return false; }
 }
 
+// carry runs a change of a file's form (a password set, changed or removed),
+// which starts its editor afresh. Words typed while it runs come along.
+export async function carry(t, change) {
+  const open = isEditing(t), ed = t.ed;
+  if (ed) { clearTimeout(ed.timer); await ed.queue; ed.held = true; }
+  const before = ed ? textOf(t) : null;
+  let tab, now = before;
+  try { tab = await change(before); } finally {
+    if (ed) { ed.held = false; now = textOf(t); }
+    if (!tab && now !== before) keep(t);
+  }
+  if (!tab) return false;
+  forget(t);
+  hooks.merge(tab);
+  hooks.redraw(t);
+  if (open) {
+    await edit(t);
+    if (now !== before && t === shown) cm.replace(now);
+  }
+  return true;
+}
+
 export async function discard(t) {
   const a = await ask({ title: "Discard your unsaved text?", body: `What you typed in ${t.name} since the last save will be gone.`, buttons: [{ text: "Cancel" }, { text: "Discard", value: true, main: true, danger: true }] });
   if (!a) return false;
@@ -277,7 +311,7 @@ export async function drop(t) {
 export async function mayClose(t) {
   if (!isDirty(t)) return true;
   const a = await ask({ title: `Save ${t.name} before closing?`, buttons: [{ text: "Cancel" }, { text: "Don't save", value: "no", danger: true }, { text: "Save", value: "yes", main: true }] });
-  if (a === "yes") return save(t);
+  if (a === "yes") return (await save(t)) && !isDirty(t); // typed on while it was saved: stay
   return a === "no" ? drop(t) : false;
 }
 
@@ -286,6 +320,7 @@ export async function quit() {
   if (quitting) return;
   quitting = true;
   try {
+    await Promise.all([...state.tabs.values()].map((t) => t.ed?.saving)); // a save under way decides first
     const dirty = () => state.order.map((id) => state.tabs.get(id)).filter(isDirty);
     const ts = dirty();
     if (ts.length) {
@@ -300,6 +335,7 @@ export async function quit() {
       if (!go) { api("StayOpen").catch(() => {}); return; }
     }
     if (!dirty().length) await api("Quit");
+    else api("StayOpen").catch(() => {}); // words typed while it was saving
   } finally { quitting = false; }
 }
 
@@ -314,6 +350,7 @@ export async function onDisk(ids) {
     }
     try {
       const v = await api("Reload", id);
+      if (isDirty(t)) { t.disk = true; hooks.redraw(t); continue; } // typed meanwhile: saving will compare
       const open = isEditing(t);
       const was = t.encrypted && !t.locked;
       forget(t);

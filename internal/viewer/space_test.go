@@ -140,7 +140,7 @@ func TestNewRenameMoveTakeEverythingAlong(t *testing.T) {
 	save(t, a, tab.ID, "# v2\n", SaveOptions{}, "saved") // no question inside the workspace
 	ok[Tab](t)(a.Star(tab.ID, true))
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "# not saved\n")
+	a.Draft(tab.ID, "# not saved\n", 1)
 
 	if err := a.Rename(node(t, a, "network/Switch notes.md"), "Switches"); err != nil {
 		t.Fatal(err)
@@ -186,7 +186,7 @@ func TestDeleteAndRestore(t *testing.T) {
 	text := get(t, p)
 	tab := ok[Tab](t)(a.OpenNode(node(t, a, "network/vpn.md")))
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "typed")
+	a.Draft(tab.ID, "typed", 1)
 	if a.Delete(node(t, a, "network/vpn.md")) == nil {
 		t.Fatal("deleted a file with unsaved text")
 	}
@@ -254,7 +254,7 @@ func TestSaveToWorkspaceLeavesTheOriginal(t *testing.T) {
 		t.Fatalf("%+v %v", r, err)
 	}
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "# Mine\n")
+	a.Draft(tab.ID, "# Mine\n", 1)
 	r, err = a.SaveToWorkspace(tab.ID, "# Mine\n", true, false)
 	if err != nil || get(t, r.Tab.Path) != "# Mine\n" || get(t, p) != "# Downloaded\n" {
 		t.Fatalf("%+v %v", r, err)
