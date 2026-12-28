@@ -43,6 +43,14 @@ jobs:
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
           GOOS=windows CGO_ENABLED=0 "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: staticcheck and gosec
+        # The rules left out are in AGENTS.md, under the threat model.
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.31.0
+          export GOOS=windows CGO_ENABLED=0
+          "$(go env GOPATH)/bin/staticcheck" -checks 'all,-ST*' -tags production ./...
+          "$(go env GOPATH)/bin/gosec" -quiet -tags production -exclude=G103,G104,G304 -exclude-dir=third_party -exclude-dir=internal/tools ./...
 
   editor:
     # The packed editor in frontend/dist/vendor must be exactly what the

@@ -1,6 +1,6 @@
 # shell
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: 35f8ce437f1caeae21d627963d50276fbf6bf4e287a0dfcf0b829fb6822c0877
 
 **What it does:** Wails-free pieces of the desktop shell: the CSP and security headers on every page response, the per-user single-instance key, turning launch arguments into paths, telling when Windows locks, switches user or sleeps, and whether apps are dark in Windows.

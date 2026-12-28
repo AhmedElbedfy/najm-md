@@ -1,7 +1,7 @@
 # frontend
 
-Version: 0.5.0
-Code-SHA256: 55e64b564eda054be5d6c3ed4c41af2f0c6fb7501bc797331536f5324f3c4505
+Version: 1.0.0
+Code-SHA256: dc2766cf3fa10913dd0815a3072eeb98fc18bf60dd08be300c3be6a8a9237bca
 
 **What it does:** the window's page. Plain HTML, CSS and JavaScript with no build step. The only third-party code is in `vendor/` (from `frontend/editor`): the packed editor, loaded at the first edit, and the packed Mermaid, loaded at the first diagram. Talks to Go only through `/wails/runtime.js` (`Call.ByName`, `Events.On`).
 

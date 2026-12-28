@@ -1,5 +1,5 @@
 # Builds the Najm installer around a najm.exe that is already built.
-#   pwsh installer/build.ps1 -Exe najm.exe [-Version 0.4.0] [-Out najm-0.4.0.msi]
+#   pwsh installer/build.ps1 -Exe najm.exe [-Version 1.0.0] [-Out najm-1.0.0.msi]
 # The version defaults to the one in internal/viewer/viewer.go. Writes the
 # MSI and its .sha256. Run installer/setup-wix.ps1 once first. Windows only:
 # WiX uses Windows Installer itself to write the MSI.
@@ -17,7 +17,7 @@ if (-not $Version) {
     if (-not $line) { throw 'No version in internal/viewer/viewer.go.' }
     $Version = $line.Matches[0].Groups[1].Value
 }
-if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw "The version $Version should look like 0.4.0." }
+if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw "The version $Version should look like 1.0.0." }
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 if (-not $Out) { $Out = Join-Path (Get-Location) "najm-$Version.msi" }
 

@@ -1,6 +1,6 @@
 # workspace
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: 860cc0d0ab7cb4d70373ee1f27d1ed0d40f06a15af857d997aa08b1cdc84136e
 
 **What it does:** the folder the user picked: its tree, new files from templates, rename, move, delete, restore, and noticing changes made by other programs.

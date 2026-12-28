@@ -1,6 +1,6 @@
 # open
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: 3993229a169516a0e780f63a17833d28ee694f5f78a82bb1841c0bb9d65879f0
 
 **What it does:** loads one Markdown file and writes it back, always through a majarra-core fsguard. The guard is rooted at the file's own folder, or at the workspace for a file inside it. Also returns local images as `data:` URLs and decides what a link points to.

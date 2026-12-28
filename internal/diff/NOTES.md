@@ -1,6 +1,6 @@
 # diff
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: f1c21749e9a4e82ca160b03641c0668eb6332c991cce0bff697215bebf1ab5c7
 
 **What it does:** compares two texts line by line (Myers), with three unchanged lines around each change. Used when a file changed on disk and in history.

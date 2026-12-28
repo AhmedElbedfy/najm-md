@@ -1,6 +1,6 @@
 # AGENTS.md: guide for any AI or person working on Najm
 
-Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, secrets, format, theme). Version 0.5.0.
+Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a plain HTML/CSS/JS page and no build step. It depends on `github.com/AhmedElbedfy/majarra-core` (render, sanitize, fsguard, secrets, format, theme). Version 1.0.0.
 
 ## Map
 
@@ -29,6 +29,7 @@ Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a pl
 | `installer/` | The MSI (WiX 5): package, build and its check on a real Windows desktop. |
 | `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging, the Windows check and the desktop helpers both checks share. |
 | `release-files/` | Test documents that go into the download zip. |
+| `docs/` | Pictures in the README, with made-up content. |
 | `release-notes/` | One `vX.Y.Z.md` per release, shown on its GitHub page. |
 | `third_party/majarra-core/` | Exact copy of majarra-core v0.5.0. Never edit it; see `third_party/README.md`. |
 
@@ -80,6 +81,8 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 
 ## Threat model
 
+Reviewed against the code for 1.0.0 (Dec 28, 2026), with staticcheck and gosec. What gosec still lists is on purpose: Najm's own folder and key file by path (G304), three Windows calls (G103), and errors that nothing can be done about, like a log line that can't be written (G104).
+
 **What Najm protects:** the user's PC and files from a hostile Markdown file (one downloaded from the internet, a repo or a share), and the user's privacy (no network, no telemetry).
 
 **What it protects since v0.3:** the user's text (a save or delete must not lose it) and secrets typed into notes.
@@ -109,7 +112,7 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 | What a locked file still shows | Its name, size, dates and that it is locked. Recent files, favorites and the log show its path. |
 | Copying from a locked file | The Windows clipboard keeps it, and clipboard history may too. Najm doesn't clear it. |
 | Code slipped into the packed editor or Mermaid | Exact versions in the lock file, installed without scripts, `npm audit`, and CI rebuilds them and compares every byte. |
-| A hostile Mermaid diagram (script, links, styles, web addresses) | Mermaid runs with `securityLevel: "strict"` and settings in the file can't change it. It gives text, not page elements, and that text is shown as a picture (`<img>` with a `data:` address), where scripts, links and loads don't work. The CSP is the same as before. At most 50,000 characters a diagram, and the drawings go when a file locks. |
+| A hostile Mermaid diagram (script, links, styles, web addresses) | Mermaid runs with `securityLevel: "strict"` and settings in the file can't change it. It gives text, not page elements, and that text is shown as a picture (`<img>` with a `data:` address), where scripts, links and loads don't work. The CSP is the same as before. At most 50,000 characters a diagram, and the drawings are forgotten when a locked file locks or closes, whichever tab is on top. |
 | Printing puts a locked file's text in a readable place | Najm asks first and says so: paper, the Windows print queue, or a PDF. |
 | Spelling or text suggestion services see what is typed | Switched off on the editor and every field; the engine can't resolve names. |
 | Dangerous link schemes (`file:`, `javascript:`, `ms-settings:`, custom protocols) | Only http, https and mailto, after a confirm dialog. Everything else is blocked and logged. The one exception is `ms-settings:defaultapps`, fixed in Go (`API.DefaultApps`), which the button in Settings opens. |
@@ -128,4 +131,4 @@ The `main` package needs WebView2 (Windows) or WebKitGTK with cgo (Linux) to com
 
 ## Phase checklist (every PR)
 
-Go through the playbook's security section and list in the PR anything that doesn't apply, with the reason. For v0.5: server mode, accounts, TLS, CSRF and syslog don't apply (no server, no network). Najm stores no credentials of its own: the password of a locked file is never written anywhere.
+Go through the playbook's security section and list in the PR anything that doesn't apply, with the reason. For v1.0: the "load once" button for web pictures was left out, so nothing at all is downloaded; server mode, accounts, TLS, CSRF and syslog don't apply (no server, no network). Najm stores no credentials of its own: the password of a locked file is never written anywhere.

@@ -29,6 +29,7 @@ function merge(tab) {
 
 // redraw shows a tab's new state, if it is on screen.
 function redraw(t) {
+  if (t.locked) forgetText(); // also when another tab is on top
   if (state.active === t.id) show(t.id);
   else drawTabs();
 }
@@ -71,8 +72,13 @@ async function closeTab(id) {
   if (go) forget(id);
 }
 
+// forgetText drops what can hold text of a locked file besides its own tab:
+// the drawn diagrams and the words last looked for.
+function forgetText() { tools.wipeFind(); diagrams.wipe(); }
+
 function forget(id) {
   if (!state.tabs.has(id)) return;
+  if (state.tabs.get(id).encrypted) forgetText();
   if (id === state.active) ed.park();
   const i = state.order.indexOf(id);
   state.order.splice(i, 1);
@@ -105,8 +111,7 @@ function showEmpty() {
   $("main").classList.add("no-doc");
   $("doc").replaceChildren();
   $("counts").hidden = true;
-  tools.wipeFind();
-  diagrams.wipe();
+  forgetText();
   lk.card(null);
   setTitle("Najm");
   drawTabs();
@@ -133,8 +138,7 @@ function show(id) {
     $("doc").replaceChildren(); // its text must not stay in the page
     tocObserver?.disconnect();
     CSS.highlights?.delete("najm-hit");
-    tools.wipeFind();
-    diagrams.wipe();
+    forgetText();
     $("locked").hidden = false;
     $("toc").replaceChildren();
   } else {

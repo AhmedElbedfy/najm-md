@@ -1,6 +1,6 @@
 # najm-md (root)
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: d6d4e9a368af36d902b38584cf0014c9c84bc7bd1cfe7d117a6194bc7f055bd7
 
 **What it does:** `main.go` wires Wails: app and window options, single instance, the drop event and launch arguments. It holds no logic worth testing; that lives in `internal/`.

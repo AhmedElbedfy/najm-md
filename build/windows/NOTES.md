@@ -1,7 +1,7 @@
 # build/windows
 
-Version: 0.5.0
-Code-SHA256: 7b4431f79e428dd997d30883a002b6ed8208a4e6db8168d8fa549e454833f402
+Version: 1.0.0
+Code-SHA256: f0f0f60c7276944fc2729af68815fba2a1e3b8ce92e57c1778092c6c448216fc
 
 **What it does:** Windows packaging files: the app manifest (asInvoker, per-monitor DPI, long paths), the icons, and Open with register/unregister scripts (per user, HKCU, no admin).
 

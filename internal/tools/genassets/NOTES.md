@@ -1,6 +1,6 @@
 # genassets
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: e1d51ca7bd86e8740ae035f0d571c16961478afac2f5a5798c35799abf491f37
 
 **What it does:** writes generated assets: `frontend/dist/theme.css` and `themes.json` from majarra-core theme, and the two pictures in the installer's windows (`installer/dialog.bmp`, `installer/banner.bmp`), drawn around the logo in `build/appicon.png`. The logo and the `.ico` files are finished files that this tool never writes.

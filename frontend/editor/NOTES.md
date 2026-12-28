@@ -1,6 +1,6 @@
 # frontend/editor
 
-Version: 0.5.0
+Version: 1.0.0
 Code-SHA256: 1aa6c372dc90b4700afcb5a8b7e18025d5f9e81734da3c57161c5e6e8c498cf0
 
 **What it does:** packs CodeMirror 6 into `frontend/dist/vendor/editor.js` and Mermaid 13 into `vendor/diagram.js`, with their licenses in `LICENSES.txt`. The rest of Najm needs no npm: the packed file is committed.
