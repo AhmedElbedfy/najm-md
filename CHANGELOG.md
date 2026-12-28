@@ -5,7 +5,7 @@
 A new look and the tools around the editor.
 
 - **The Plain look:** white, or black when Windows is dark, with line icons. It is the look for everyone who never chose a theme. A theme you chose stays, and the five themes are still in Settings.
-- **New logo:** the # and star, in the window, the taskbar, the Start menu and the installer. Markdown files get an icon of their own.
+- **New logo:** the # and star, in the window, the taskbar, the Start menu and the installer. Markdown files get an icon of their own. The start page has the name and its line, "Your notes, your PC".
 - **Edit, Split and Read:** one switch, and a line in the middle to drag. Najm remembers both.
 - **Formatting buttons** for headings, bold, italic, code, code block, link, list, quote and table. Pressing again takes the format off, and Alt+F10 reaches them from the keyboard.
 - **Counts:** line, column and words, also of the selected text, in Arabic too.

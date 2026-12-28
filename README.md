@@ -1,5 +1,13 @@
 # Najm
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="build/logo/najm-name-on-dark.svg">
+  <img src="build/logo/najm-name-on-light.svg" alt="Najm, نجم" height="72">
+</picture>
+
+**Your notes, your PC**<br>
+<span dir="rtl" lang="ar">ملاحظاتك على جهازك</span>
+
 **Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, keep your own notes in one workspace folder, and lock the ones that hold secrets with a password. Version **0.5.0**.
 
 Najm is the desktop half of a pair: **Majarra** is the team docs server. Both share [majarra-core](https://github.com/AhmedElbedfy/majarra-core) for rendering, safe file access, themes and the encrypted file format.

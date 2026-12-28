@@ -170,7 +170,9 @@ mark{background:var(--mj-accent);color:var(--mj-onacc);border-radius:3px;padding
 
 /* Empty and locked */
 .empty,.locked{display:grid;place-items:center;align-content:center;min-height:100%;padding:30px;text-align:center}
-.empty h1{font:600 24px var(--mj-head-font);margin:14px 0 6px}
+.empty h1{font:600 20px var(--mj-head-font);margin:14px 0 6px}
+.empty .name{font:700 26px/1.2 var(--mj-head-font);margin:12px 0 0}
+.empty .line{margin:2px 0 14px}
 .empty p{margin:4px 0;max-width:520px}
 body.file-drop-target-active .page{outline:3px dashed var(--mj-accent);outline-offset:-10px}
 .lock-card{background:var(--mj-panel);border:1px solid var(--mj-line);border-radius:var(--mj-radius);padding:28px 32px;max-width:460px}
