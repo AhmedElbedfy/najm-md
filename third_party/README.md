@@ -4,6 +4,8 @@
 
 It is here because majarra-core is private, and Najm's CI has no access to other private repos. A copy needs no extra token.
 
+**License:** majarra-core is by Ahmed Khaled, like Najm. This copy is under the same license as Najm, the [GNU General Public License, version 3](../LICENSE). Its own README says "not chosen yet" because that repo has no license of its own yet.
+
 **Never edit it here.** Change majarra-core first, then take the new copy:
 
 ```bash

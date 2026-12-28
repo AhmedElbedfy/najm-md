@@ -166,4 +166,8 @@ After changing the editor: [frontend/editor/NOTES.md](frontend/editor/NOTES.md).
 - [AGENTS.md](AGENTS.md): map of the code, threat model, rules for changes (for people and AI).
 - [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md).
 
-License: not chosen yet.
+## License
+
+Copyright (C) 2026 Ahmed Khaled. Najm is free software under the [GNU General Public License, version 3](LICENSE). It comes with no warranty. The shared code in `third_party/majarra-core` is by the same author and is under the same license here.
+
+The libraries inside Najm keep their own licenses (MIT, BSD and ISC). They are all in [licenses.txt](frontend/dist/licenses.txt), which is also in the app, under How Najm works, and in the zip.

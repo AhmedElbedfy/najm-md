@@ -476,6 +476,12 @@ $("btn-log").addEventListener("click", () => { $("dlg-settings").close(); lk.log
 $("log-kind").addEventListener("change", lk.drawLog);
 $("log-find").addEventListener("input", lk.drawLog);
 $("btn-help").addEventListener("click", help);
+// The licenses are a file inside najm.exe, read when someone asks for them.
+$("help-licenses").addEventListener("toggle", async () => {
+  const pre = $("help-licenses").querySelector("pre");
+  if (pre.textContent) return;
+  try { pre.textContent = await (await fetch("licenses.txt")).text(); } catch { pre.textContent = "They are in LICENSES.txt, in Najm's zip."; }
+});
 
 document.addEventListener("keydown", (e) => {
   const ctrl = e.ctrlKey || e.metaKey;

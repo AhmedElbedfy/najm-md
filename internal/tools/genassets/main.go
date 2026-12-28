@@ -49,6 +49,9 @@ func Files(root string) (map[string][]byte, error) {
 		return nil, err
 	}
 	out["frontend/dist/themes.json"] = append(tj, '\n')
+	if out["frontend/dist/licenses.txt"], err = Licenses(root); err != nil {
+		return nil, err
+	}
 	logo, err := Logo(root)
 	if err != nil {
 		return nil, err

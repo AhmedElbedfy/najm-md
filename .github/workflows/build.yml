@@ -131,7 +131,7 @@ jobs:
         run: ./scripts/package.ps1
       - name: Release build has no dev server
         run: "! grep -q FRONTEND_DEVSERVER_URL dist/najm-*/najm.exe"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: najm-windows
           path: |
@@ -146,7 +146,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: najm-windows
           path: dist
@@ -154,7 +154,7 @@ jobs:
         shell: powershell
         timeout-minutes: 10
         run: scripts\windows-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out windows-check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: windows-check
@@ -164,7 +164,7 @@ jobs:
         shell: powershell
         timeout-minutes: 12
         run: scripts\edit-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out edit-check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: edit-check
@@ -177,7 +177,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: najm-windows
           path: dist
@@ -185,7 +185,7 @@ jobs:
         shell: powershell
         timeout-minutes: 14
         run: scripts\lock-check.ps1 -Zip (Get-Item dist\*.zip).FullName -Out lock-check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: lock-check
@@ -199,7 +199,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: najm-windows
           path: portable
@@ -222,7 +222,7 @@ jobs:
           Copy-Item $exe old\najm.exe
           Add-Content old\najm.exe -Value 'older build' -Encoding ascii
           ./installer/build.ps1 -Exe old\najm.exe -Version 0.0.1 -Out old\najm-old.msi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: najm-msi
           path: dist/
@@ -238,7 +238,7 @@ jobs:
         shell: powershell
         timeout-minutes: 18
         run: installer\check.ps1 -Msi (Get-Item dist\*.msi).FullName -Old old\najm-old.msi -Previous previous\najm-0.3.0.msi -Zip (Get-Item portable\*.zip).FullName -Out msi-check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: msi-check

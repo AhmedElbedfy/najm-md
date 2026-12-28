@@ -94,8 +94,8 @@
       <RemoveRegistryValue Root="HKCU" Key="Software\Classes\.enc\OpenWithProgids" Name="Najm.Markdown" />
     </Component>
 
-    <!-- Welcome, Install, Finish. No license page: Najm has no license yet,
-         and there is nothing to choose. -->
+    <!-- Welcome, Install, Finish. No license page: the GPL asks nobody to
+         accept it to use a program. Najm shows it under How Najm works. -->
     <WixVariable Id="WixUIDialogBmp" Value="$(var.RepoDir)\installer\dialog.bmp" />
     <WixVariable Id="WixUIBannerBmp" Value="$(var.RepoDir)\installer\banner.bmp" />
     <UI>

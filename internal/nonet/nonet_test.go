@@ -114,7 +114,7 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 		rel, _ := filepath.Rel(dir, p)
 		rel = filepath.ToSlash(rel)
 		seen[rel] = true
-		if rel == "vendor/LICENSES.txt" { // plain text, never loaded by the page
+		if rel == "vendor/LICENSES.txt" || rel == "licenses.txt" { // plain text, shown as text
 			return nil
 		}
 		b, err := os.ReadFile(p)

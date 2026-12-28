@@ -269,6 +269,8 @@ body.file-drop-target-active .page{outline:3px dashed var(--mj-accent);outline-o
 .log .nowrap{white-space:nowrap;overflow-wrap:normal}
 .log .locks .what{color:var(--mj-accent);font-weight:600}.log .bad .what{color:var(--mj-bad);font-weight:600}
 .keys{line-height:2}
+#help-licenses summary{cursor:pointer;color:var(--mj-muted)}
+#help-licenses pre{max-height:300px;overflow:auto;font-size:12px;white-space:pre-wrap}
 .dlg::backdrop{background:rgba(0,0,0,.5)}
 .dlg h2{margin:0 0 10px;font:600 19px var(--mj-head-font)}
 .dlg .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}

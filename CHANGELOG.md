@@ -16,6 +16,7 @@ The first full release: a new look, the tools around the editor and a review of 
 - **Fixed:** lists, checkboxes, quotes and tables in Arabic start on the right.
 - **Fixed:** the edges of boxes you type in were too faint, and a wide table no longer breaks an address in two; it scrolls.
 - **Fixed in the security review:** a diagram drawn from a locked file stayed in Najm's memory after the file locked or closed while another tab was on top. It is dropped now, like the rest of the text.
+- **License:** Najm is under the GNU General Public License, version 3. Its text and the licenses of the libraries inside are under How Najm works and in the zip.
 - CI also runs staticcheck and gosec.
 - majarra-core v0.5.0.
 - CI is faster: the desktop, lock and installer checks run side by side, what doesn't need Windows runs on Linux, and a merge doesn't repeat desktop checks that passed on the same files. A release still runs every check.

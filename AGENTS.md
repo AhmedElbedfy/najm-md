@@ -47,7 +47,7 @@ Each folder with code has a NOTES.md. Read it before changing that folder.
 8. **Examples** use documentation IPs (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) and made-up names.
 9. **Never lose text.** Write a copy before removing or replacing anything, check it, and test the failure (disk full, file in use, changed on disk, killed in the middle). Nothing replaces content the user hasn't seen. Typing never stops for a save, a lock or a reload, so what is typed meanwhile must be carried over: `API.Draft` takes the number of the text it follows, and locking holds the `typing` mutex.
 10. **A locked file never touches the disk readable.** Not in a temporary file, history, trash, unsaved text, the log, a page title or the browser engine's folder. Encrypt in memory first, with majarra-core's `format`; never write crypto here. `scripts/lock-check.ps1` and `TestLockTakesEveryCopyAlong` look for a marker word in every file.
-11. Never merge, tag, release, make the repo public or pick a license without Ahmed's explicit yes.
+11. Never merge, tag, release, make the repo public or change the license (GPL-3.0) without Ahmed's explicit yes. A new library must fit GPL-3.0: `genassets` stops at a license it doesn't know.
 
 ## Test
 
