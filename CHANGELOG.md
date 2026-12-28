@@ -16,6 +16,7 @@ A new look and the tools around the editor.
 - **Fixed:** lists, checkboxes, quotes and tables in Arabic start on the right.
 - **Fixed:** the edges of boxes you type in were too faint, and a wide table no longer breaks an address in two; it scrolls.
 - majarra-core v0.5.0.
+- CI is faster: the desktop, lock and installer checks run side by side, what doesn't need Windows runs on Linux, and a merge doesn't repeat desktop checks that passed on the same files. A release still runs every check.
 
 ## 0.4.0 (unreleased)
 

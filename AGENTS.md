@@ -58,7 +58,17 @@ for f in app edit tools diagrams side lock icons base; do node --check frontend/
 (cd frontend/editor && npm ci --ignore-scripts && npm test)                   # formatting, counting, diagrams
 ```
 
-CI (`.github/workflows/build.yml`) also builds the download zip and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving, the workspace, diagrams and find, and `scripts/lock-check.ps1` for locking. A test that fills a real disk runs when `NAJM_SMALL_DISK` names a small one. When you change how files open or save, add a check there. It then builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request.
+CI (`.github/workflows/build.yml`) also builds the download zip on Linux (the same commit gives the same `najm.exe`, byte for byte, as on Windows) and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving, the workspace, diagrams and find, and `scripts/lock-check.ps1` for locking. A test that fills a real disk runs when `NAJM_SMALL_DISK` names a small one. When you change how files open or save, add a check there. Beside those, it builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request; once the pull request is open, push only there, or everything runs twice.
+
+What runs when (`static`, `editor`, `test`, `race`, `package`, `desktop`, `lock`, `msi` are the jobs in `build.yml`):
+
+| When | What runs |
+|---|---|
+| Pull request, `check/...` branch | Everything. A newer push stops the older run. |
+| Merge to `main` | The tests, the code checks and the zip again, and the secret scan. The desktop checks (`desktop`, `lock`, `msi`) only if these exact files haven't passed on the pull request; `scripts/already-passed.sh` decides, and when in doubt they run. |
+| Release tag | Everything, always. |
+
+`package` first, then `desktop`, `lock` and `msi` side by side; the rest doesn't wait. Private repos have limited minutes and Windows ones cost more, so put a check that doesn't need Windows in `static`.
 
 Tests must not provoke a nil access and recover from it: on some Intel server processors Go 1.26 on Windows ends the whole program there ("exception dispatched below goroutine stack bottom"), whatever the code. Give the code something that returns an error instead.
 

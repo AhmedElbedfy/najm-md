@@ -766,7 +766,9 @@ func TestKilledWhileLocking(t *testing.T) {
 	p := newPlace(t)
 	dir := filepath.Dir(p.docs)
 	f := put(t, filepath.Join(p.docs, "a.md"), text)
-	// Kill at every part of the cycle, however slow this computer is.
+	// Kill at every part of the cycle, however slow this computer is. A new
+	// process is up to twice as slow as this one, which already has the memory
+	// that making a key takes, so the kills spread over two cycles.
 	probe := newPlace(t)
 	put(t, filepath.Join(probe.docs, "a.md"), text)
 	c, a := probe.start()
@@ -803,7 +805,7 @@ func TestKilledWhileLocking(t *testing.T) {
 				t.Fatalf("round %d: the other process never started: %s", i, said.String())
 			}
 		}
-		time.Sleep(cycle * time.Duration(i) / rounds)
+		time.Sleep(2 * cycle * time.Duration(i) / rounds)
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
 		if js, _ := filepath.Glob(filepath.Join(p.data, "locking", "*.json")); len(js) > 0 {
