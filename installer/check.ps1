@@ -76,6 +76,7 @@ function CheckInstalled([string]$wantHash, [string]$wantVersion) {
     Check 'open command is exact' {
         $want = "`"$exe`" `"%1`""
         (Value "$hklm\Najm.Markdown\shell\open\command") -ceq $want -and (Value "$hklm\Applications\najm.exe\shell\open\command") -ceq $want } 1
+    if ($wantHash -eq $newHash) { Check 'Najm and its files have their icons' { (Value "$hklm\Najm.Markdown\DefaultIcon") -ceq "`"$exe`",1" -and (Value "$hklm\Applications\najm.exe\DefaultIcon") -ceq "`"$exe`",0" } 1 }
     Check '.md, .markdown and .enc list Najm and keep the other app as default' {
         (HasValue "$hklm\.md\OpenWithProgids" 'Najm.Markdown') -and (HasValue "$hklm\.markdown\OpenWithProgids" 'Najm.Markdown') -and (HasValue "$hklm\.enc\OpenWithProgids" 'Najm.Markdown') -and
         (HasValue "$hklm\.md\OpenWithProgids" 'Other.Markdown') -and (Value "$hklm\.md") -eq 'Other.Markdown' } 1

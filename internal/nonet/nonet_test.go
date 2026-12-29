@@ -114,7 +114,7 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 		rel, _ := filepath.Rel(dir, p)
 		rel = filepath.ToSlash(rel)
 		seen[rel] = true
-		if rel == "vendor/LICENSES.txt" { // plain text, never loaded by the page
+		if rel == "vendor/LICENSES.txt" || rel == "licenses.txt" { // plain text, shown as text
 			return nil
 		}
 		b, err := os.ReadFile(p)
@@ -126,6 +126,13 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 		// provenance namespace some tools add to generated files).
 		s = strings.ReplaceAll(s, "http://www.w3.org/2000/svg", "")
 		s = strings.ReplaceAll(s, "http://c2pa.org/manifest", "")
+		if rel == "vendor/diagram.js" {
+			// Mermaid's help texts for a mistake in a link. They are shown as
+			// text; every other address in the file still fails this test.
+			for _, help := range []string{"click A \"https://example.com\"", "click Shape href \"https://example.com\"", "href \"https://…\""} {
+				s = strings.ReplaceAll(s, help, "")
+			}
+		}
 		for _, bad := range []string{"http://", "https://", "//cdn", "fetch(\"http", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "eval(", "new Function"} {
 			if strings.Contains(s, bad) {
 				t.Errorf("%s contains %q", rel, bad)
@@ -136,7 +143,7 @@ func TestFrontendHasNoRemoteURLs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, must := range []string{"index.html", "app.js", "edit.js", "side.js", "base.js", "vendor/editor.js", "vendor/LICENSES.txt"} {
+	for _, must := range []string{"index.html", "app.js", "edit.js", "side.js", "base.js", "tools.js", "diagrams.js", "icons.js", "vendor/editor.js", "vendor/diagram.js", "vendor/LICENSES.txt"} {
 		if !seen[must] {
 			t.Errorf("%s was not checked", must)
 		}

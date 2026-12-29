@@ -144,7 +144,7 @@ func TestTakeDiskKeepsMyTextInHistory(t *testing.T) {
 	p := put(t, filepath.Join(dir, "a.md"), "one\n")
 	tab := openTab(t, c, p)
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "mine\n")
+	a.Draft(tab.ID, "mine\n", 1)
 	put(t, p, "theirs\n")
 	v := ok[Tab](t)(a.TakeDisk(tab.ID, "mine\n"))
 	if v.Unsaved || !strings.Contains(v.HTML, "theirs") {
@@ -253,7 +253,7 @@ func TestUnsavedTextSurvivesAndNeverOverwrites(t *testing.T) {
 	p := put(t, filepath.Join(dir, "a.md"), "one\n")
 	tab := openTab(t, c, p)
 	ok[Text](t)(a.Edit(tab.ID))
-	if err := a.Draft(tab.ID, "one\ntyped but never saved\n"); err != nil {
+	if err := a.Draft(tab.ID, "one\ntyped but never saved\n", 1); err != nil {
 		t.Fatal(err)
 	}
 	put(t, p, "changed by someone else\n") // while Najm is closed
@@ -285,7 +285,7 @@ func TestUnsavedTextOfADeletedFileGoesToTheTrash(t *testing.T) {
 	p := put(t, filepath.Join(dir, "a.md"), "one\n")
 	tab := openTab(t, c, p)
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "precious\n")
+	a.Draft(tab.ID, "precious\n", 1)
 	os.Remove(p)
 	c2, a2, _ := restart(t, c)
 	if st := a2.Ready(); len(st.Problems) != 1 || !strings.Contains(st.Problems[0].Message, "trash") {
@@ -309,7 +309,7 @@ func TestClosingAsksOnlyForUnsavedText(t *testing.T) {
 		t.Fatal("held back with nothing to save")
 	}
 	ok[Text](t)(a.Edit(tab.ID))
-	a.Draft(tab.ID, "typed\n")
+	a.Draft(tab.ID, "typed\n", 1)
 	if c.MayClose(now) || h.count(EventQuit) != 1 {
 		t.Fatal("closed over unsaved text without asking")
 	}
@@ -326,6 +326,58 @@ func TestClosingAsksOnlyForUnsavedText(t *testing.T) {
 	a.Quit()
 	if h.quit != 1 || !c.MayClose(now) {
 		t.Fatal("quit held back after the user decided")
+	}
+}
+
+// The page may have text that Go hasn't heard of yet: closing always asks a
+// page that has an editor open.
+func TestClosingAsksThePageWhileAFileIsBeingEdited(t *testing.T) {
+	dir, c, a, h := setup(t)
+	a.Ready()
+	tab := openTab(t, c, put(t, filepath.Join(dir, "a.md"), "one\n"))
+	ok[Text](t)(a.Edit(tab.ID))
+	save(t, a, tab.ID, "two\n", SaveOptions{Confirmed: true}, "saved")
+	// Words typed right after Ctrl+S are only in the page now.
+	if c.MayClose(time.Now()) || h.count(EventQuit) != 1 {
+		t.Fatal("closed without asking the page, so words typed right after a save would be lost")
+	}
+}
+
+// Text typed while a save runs reaches Go before the save ends. The end of
+// the save must not throw it away.
+func TestTextTypedDuringASaveIsKept(t *testing.T) {
+	dir, c, a, _ := setup(t)
+	a.Ready()
+	p := put(t, filepath.Join(dir, "a.md"), "one\n")
+	tab := openTab(t, c, p)
+	ok[Text](t)(a.Edit(tab.ID))
+	c.write.Lock() // the save starts and has to wait here
+	saved := make(chan error)
+	go func() {
+		_, err := a.Save(tab.ID, "two\n", SaveOptions{Confirmed: true, Rev: 1})
+		saved <- err
+	}()
+	time.Sleep(20 * time.Millisecond)
+	if err := a.Draft(tab.ID, "two\nthree\n", 2); err != nil {
+		t.Fatal(err)
+	}
+	c.write.Unlock()
+	if err := <-saved; err != nil {
+		t.Fatal(err)
+	}
+	if get(t, p) != "two\n" {
+		t.Fatal("not saved")
+	}
+	r, err := a.Restore(tab.ID) // as after a crash
+	if err != nil || r.Text != "two\nthree\n" {
+		t.Fatalf("the words typed during the save are gone: %q %v", r.Text, err)
+	}
+	if r.Moved {
+		t.Error("they were typed over what was just saved, so there is nothing to compare")
+	}
+	save(t, a, tab.ID, r.Text, SaveOptions{Rev: 2}, "saved")
+	if v, _ := a.c.view(tab.ID); v.Unsaved {
+		t.Error("text that is saved now is still offered")
 	}
 }
 

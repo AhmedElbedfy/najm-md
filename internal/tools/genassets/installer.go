@@ -12,32 +12,22 @@ import (
 // Installer's standard dialogs expect. Both dialogs write black text on the
 // white part.
 
-// InstallerDialog is the background of the first and last page: a night-sky
-// strip with Najm's star on the left, white on the right.
-func InstallerDialog() *image.NRGBA {
-	const w, h, strip = 493, 312, 164
+// InstallerDialog is the background of the first and last page: a black strip
+// with the logo on the left, white on the right.
+func InstallerDialog(logo image.Image) *image.NRGBA {
+	const w, h, strip, size = 493, 312, 164, 96
 	img := white(w, h)
-	dusk := color.NRGBA{0x31, 0x2e, 0x81, 0xff}
-	for y := 0; y < h; y++ {
-		c := mix(indigo, dusk, float64(y)/(h-1))
-		for x := 0; x < strip; x++ {
-			img.SetNRGBA(x, y, c)
-		}
-	}
-	drawStar(img, strip/2, 124, 44)
-	for _, s := range [][3]float64{{34, 44, 5}, {128, 58, 7}, {24, 176, 6}, {136, 196, 4}, {62, 232, 5}, {112, 266, 7}, {30, 284, 4}} {
-		drawStar(img, s[0], s[1], s[2])
-	}
+	draw.Draw(img, image.Rect(0, 0, strip, h), image.Black, image.Point{}, draw.Src)
+	place(img, logo, (strip-size)/2, 76, size)
 	return img
 }
 
 // InstallerBanner is the strip at the top of the pages in between: white,
-// with the Najm icon on the right.
-func InstallerBanner() *image.NRGBA {
+// with the logo on the right.
+func InstallerBanner(logo image.Image) *image.NRGBA {
 	const w, h, size = 493, 58, 40
 	img := white(w, h)
-	at := image.Rect(w-size-10, (h-size)/2, w-10, (h+size)/2)
-	draw.Draw(img, at, Icon(size), image.Point{}, draw.Over)
+	place(img, logo, w-size-10, (h-size)/2, size)
 	return img
 }
 
@@ -47,26 +37,31 @@ func white(w, h int) *image.NRGBA {
 	return img
 }
 
-func mix(a, b color.NRGBA, f float64) color.NRGBA {
-	m := func(x, y uint8) uint8 { return uint8(float64(x)*(1-f) + float64(y)*f + .5) }
-	return color.NRGBA{m(a.R, b.R), m(a.G, b.G), m(a.B, b.B), 0xff}
-}
-
-// drawStar puts a gold star of the icon's shape on img, with 4x4 supersampling.
-func drawStar(img *image.NRGBA, cx, cy, r float64) {
-	star := starPoints(cx, cy, r, r*0.43)
-	const ss = 4
-	for y := int(cy - r); y <= int(cy+r)+1; y++ {
-		for x := int(cx - r); x <= int(cx+r)+1; x++ {
-			hit := 0
-			for i := 0; i < ss*ss; i++ {
-				if inPoly(float64(x)+(float64(i%ss)+0.5)/ss, float64(y)+(float64(i/ss)+0.5)/ss, star) {
-					hit++
+// place puts the logo on img, scaled down to size pixels: each pixel is the
+// average of the part of the logo it covers. Whole numbers only, so every PC
+// draws the same bytes.
+func place(img *image.NRGBA, logo image.Image, x0, y0, size int) {
+	b := logo.Bounds()
+	n := b.Dx()
+	for y := 0; y < size; y++ {
+		for x := 0; x < size; x++ {
+			// Work on a grid of n*size steps, so that both pictures' pixels
+			// have whole edges: a logo pixel is size steps, ours is n.
+			var r, g, bl, a, area uint64
+			for ly := y * n / size; ly*size < (y+1)*n; ly++ {
+				hy := min((ly+1)*size, (y+1)*n) - max(ly*size, y*n)
+				for lx := x * n / size; lx*size < (x+1)*n; lx++ {
+					part := uint64(hy * (min((lx+1)*size, (x+1)*n) - max(lx*size, x*n)))
+					cr, cg, cb, ca := logo.At(b.Min.X+lx, b.Min.Y+ly).RGBA() // times alpha
+					r, g, bl, a = r+uint64(cr)*part, g+uint64(cg)*part, bl+uint64(cb)*part, a+uint64(ca)*part
+					area += part
 				}
 			}
-			if hit > 0 {
-				img.SetNRGBA(x, y, mix(img.NRGBAAt(x, y), gold, float64(hit)/(ss*ss)))
+			under := img.NRGBAAt(x0+x, y0+y)
+			over := func(sum uint64, u uint8) uint8 {
+				return uint8((sum + uint64(u)*257*(area*0xffff-a)/0xffff + area*0xffff/510) * 255 / (area * 0xffff))
 			}
+			img.SetNRGBA(x0+x, y0+y, color.NRGBA{over(r, under.R), over(g, under.G), over(bl, under.B), 0xff})
 		}
 	}
 }

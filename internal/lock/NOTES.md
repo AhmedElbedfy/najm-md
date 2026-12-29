@@ -1,6 +1,6 @@
 # lock
 
-Version: 0.4.0
+Version: 1.0.0
 Code-SHA256: cf6b756722df9f95bfe6134cad6fe1698ec9506a5967d653ce9eea32ead4e98e
 
 **What it does:** turns `notes.md` into `notes.md.enc` and back, or gives a locked file another password, together with every copy Najm keeps of it (history, trash, unsaved text). Also the password rules, the wait after wrong passwords, and the idle clock.

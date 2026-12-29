@@ -88,6 +88,8 @@ func (a *API) LockFile(id, password string, o LockOptions) (LockResult, error) {
 	c := a.c
 	c.write.Lock()
 	defer c.write.Unlock()
+	c.typing.Lock()
+	defer c.typing.Unlock()
 	t, err := c.tab(id)
 	if err != nil {
 		return LockResult{}, err
@@ -416,7 +418,7 @@ func (c *Core) relock(t *tab, why string) {
 	t.file.Lock()
 	c.conceal(d.Path)
 	c.mu.Lock()
-	t.dirty, t.keep = false, map[string]bool{}
+	t.dirty, t.edited, t.keep = false, false, map[string]bool{}
 	if why == "" && time.Now().Before(c.whyUntil) {
 		why = c.why // the page answers AutoLock
 	}
@@ -584,6 +586,8 @@ func (a *API) RemovePassword(id, current string) (LockResult, error) {
 func (c *Core) rekey(id, current string, plan func(t *tab, disk, text []byte) (lock.Change, *format.Keyring, error)) (LockResult, error) {
 	c.write.Lock()
 	defer c.write.Unlock()
+	c.typing.Lock()
+	defer c.typing.Unlock()
 	t, err := c.tab(id)
 	if err != nil {
 		return LockResult{}, err

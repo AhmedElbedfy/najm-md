@@ -1,11 +1,11 @@
 # build/windows
 
-Version: 0.4.0
-Code-SHA256: c69f56b1103696cc12709d6c4016663b0af5be89328b5b39159d2e937f349f1a
+Version: 1.0.0
+Code-SHA256: f0f0f60c7276944fc2729af68815fba2a1e3b8ce92e57c1778092c6c448216fc
 
-**What it does:** Windows packaging files: the app manifest (asInvoker, per-monitor DPI, long paths), the icon, and Open with register/unregister scripts (per user, HKCU, no admin).
+**What it does:** Windows packaging files: the app manifest (asInvoker, per-monitor DPI, long paths), the icons, and Open with register/unregister scripts (per user, HKCU, no admin).
 
-**Files:** `najm.exe.manifest`, `icon.ico` (generated), `register-open-with.ps1`, `unregister-open-with.ps1`.
+**Files:** `najm.exe.manifest`, `icon.ico` (the app), `file.ico` (a Markdown file; both are in `najm.exe`, as numbers 0 and 1), `register-open-with.ps1`, `unregister-open-with.ps1`.
 
 **Interface:** `powershell -ExecutionPolicy Bypass -File .\register-open-with.ps1 [-ExePath path\to\najm.exe]`.
 

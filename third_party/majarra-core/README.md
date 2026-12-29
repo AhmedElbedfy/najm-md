@@ -5,7 +5,7 @@ Shared, security-critical Go code for two apps:
 - **Najm** (نجم), a fast desktop Markdown viewer: repo `najm-md`
 - **Majarra** (مجرة), a self-hosted team docs server: repo `majarra-docs`
 
-Version 0.4.0. Status: early, not audited. Do not rely on it for real secrets yet.
+Version 0.5.0. Status: early, not audited. Do not rely on it for real secrets yet.
 
 ## What's in it
 
@@ -18,7 +18,7 @@ Version 0.4.0. Status: early, not audited. Do not rely on it for real secrets ye
 | `sanitize` | Allow-list HTML sanitizer used by render | 0.2.0 |
 | `fsguard` | Keeps file access inside one folder; atomic saves with conflict check | 0.3.0 |
 | `secrets` | Finds, masks and redacts passwords, keys and tokens | 0.3.0 |
-| `theme` | Five shared themes, light and dark, as CSS variables | 0.3.0 |
+| `theme` | Six shared themes, light and dark, as CSS variables | 0.5.0 |
 
 ## Use
 

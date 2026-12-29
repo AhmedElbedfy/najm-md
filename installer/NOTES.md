@@ -1,7 +1,7 @@
 # installer
 
-Version: 0.4.0
-Code-SHA256: dd30e6143c90aea06957073cc23660e2dec770311f87d60dd3ca3bd7675cb0ae
+Version: 1.0.0
+Code-SHA256: d0cff5067401e1f1369c0ba9571dd9f7e59b46c45342c43593dbb8bba0cca68a
 
 **What it does:** the Windows installer, `najm-X.Y.Z.msi`, built with WiX Toolset 5 like Fanar's. One MSI for everyone on the PC (per machine, needs an administrator). It holds the same `najm.exe` as the portable zip.
 
@@ -24,6 +24,7 @@ Code-SHA256: dd30e6143c90aea06957073cc23660e2dec770311f87d60dd3ca3bd7675cb0ae
 | Program | `%ProgramFiles%\Najm\najm.exe` |
 | Start menu | `Najm`, for everyone |
 | Open with | `HKLM\SOFTWARE\Classes`: `Najm.Markdown`, `Applications\najm.exe`, and `Najm.Markdown` in `OpenWithProgids` of `.md`, `.markdown` and `.enc` (Windows sees only the last part of `name.md.enc`). Never their default value, so no app loses the file type |
+| Icon of a Markdown file | `najm.exe,1`, in `Najm.Markdown\DefaultIcon`; the app's own is `najm.exe,0` |
 | Its own marker | `HKLM\SOFTWARE\Najm`: `Program` is the installed exe; `internal/winsetup` and `register-open-with.ps1` read it |
 
 It never touches `%APPDATA%\Najm` (log, window settings, instance key, browser profile): that belongs to each person and stays after an uninstall. Markdown files are never part of the package.

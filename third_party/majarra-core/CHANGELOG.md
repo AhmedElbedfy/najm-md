@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- `theme`: a sixth look, **Plain** (white or black), is the default now. The five others stay.
+- `theme`: new colors in every look: `brandink`, `ctl`, `dot`, `hl`, `sel`, `selink` and `star`. `ctl` is for the edge of a box you type in; `line`, used for it until now, had 1.3:1 where 3:1 is needed. The contrast test covers them.
+- No format change and no new dependencies.
+
 ## 0.4.0 (unreleased)
 
 - `format`: `Keyring` opens and writes many files with one password and runs Argon2id once per salt instead of once per file. Najm needs it for a locked file's history and unsaved text. The files are ordinary version 1 files, and every one still has its own file key and nonces.

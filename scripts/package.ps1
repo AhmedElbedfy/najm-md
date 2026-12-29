@@ -4,8 +4,8 @@
   Builds najm.exe and packs the Windows zip people download.
 .DESCRIPTION
   Output in dist\: najm-<version>-windows.zip and its .sha256 file.
-  The zip holds najm.exe, the Open with scripts, SHA256SUMS.txt and the
-  test documents from release-files\.
+  The zip holds najm.exe, the Open with scripts, SHA256SUMS.txt, the
+  licenses and the test documents from release-files\.
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -26,6 +26,7 @@ if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
 
 Copy-Item build\windows\register-open-with.ps1, build\windows\unregister-open-with.ps1 $dir
 Copy-Item release-files\* $dir -Recurse
+Copy-Item frontend\dist\licenses.txt (Join-Path $dir 'LICENSES.txt')
 
 function Get-Sum([string]$path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower() }
 $utf8 = New-Object Text.UTF8Encoding $false

@@ -82,6 +82,7 @@ try {
     $cmd = (Get-Item 'HKCU:\Software\Classes\Najm.Markdown\shell\open\command').GetValue('')
     $results.Add("      registered command: $cmd")
     Check 'Open with: registered command is exact' { $cmd -ceq "`"$exe`" `"%1`"" }
+    Check 'Open with: Markdown files get their own icon' { (Get-Item 'HKCU:\Software\Classes\Najm.Markdown\DefaultIcon').GetValue('') -ceq "`"$exe`",1" }
     Check 'Open with: Windows lists Najm for .md' { [Win]::OpenWithNames('.md') -contains 'Najm' }
     [Win]::OpenAs($arabicFile, 'Najm.Markdown')
     Check 'Open with: a file with an Arabic name and a space is visible' { Visible $CT::Text 'Arabic name' }

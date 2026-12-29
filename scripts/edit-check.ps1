@@ -172,7 +172,31 @@ try {
     Press 'Restore Switch list.md'
     Check 'it comes back whole' { (Text "$ws\Switch list.md") -like '*Core switch in rack 2' }
 
-    # 9. The network, after everything Najm can do.
+    # 9. The tools around the editor.
+    Put "$ws\Tools.md" "# Tools check`n`nPeer 192.0.2.44 here`n`n``````mermaid`nflowchart LR`n  A[Branch 12] --> B[Head office]`n```````n"
+    Check 'the new file is in the tree' { Visible $CT::TreeItem 'Tools.md' }
+    Click (Row 'Tools.md')
+    Check 'a diagram shows as a picture' { Find $CT::Image 'Diagram (flowchart). Its text can be shown with the Text button.' }
+    Shot '13-diagram'
+    Keys '^f'; Check 'find in the document opens' { Visible $CT::Edit 'Find in this document' }
+    Keys '192.0.2.44'; Check 'it finds the words' { Visible $CT::Text '1 of 1' }
+    Shot '14-find'
+    Keys '{ESC}'
+    Press 'Edit'; Check 'Edit shows the editor alone' { (Visible $CT::Edit 'Editor') -and -not (Visible $CT::Image 'Diagram (flowchart). Its text can be shown with the Text button.') }
+    Press 'Split'; Check 'Split shows both' { (Visible $CT::Edit 'Editor') -and (Visible $CT::Text 'Peer 192.0.2.44 here') }
+    Keys '^{HOME}{DOWN}{DOWN}{HOME}+{END}'; Press 'Bold (Ctrl+B)'; Keys '^s'
+    Check 'the Bold button makes the line bold' { (Text "$ws\Tools.md") -like '*`*`*Peer 192.0.2.44 here`*`**' }
+    Shot '15-toolbar'
+    # Words typed right after Ctrl+S, then the window closes at once.
+    Keys '^{END}'; Keys 'one'
+    [Windows.Forms.SendKeys]::SendWait('^stwo'); Najm | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+    Check 'closing right after Ctrl+S asks about the words typed since' { Visible $CT::Text 'Save your text before closing?' }
+    Press 'Save'
+    Check 'those words are saved' { (Najm).Count -eq 0 -and (Text "$ws\Tools.md") -like '*onetwo' }
+    Start-Process $exe
+    Check 'Najm starts again' { Visible $CT::TreeItem 'Tools.md' } 60
+
+    # 10. The network, after everything Najm can do.
     $ids = @((Najm)[0].Id) + @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'").ProcessId
     Check 'network: no TCP connection after editing and searching' {
         -not (Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.State -ne 'Bound' }) } 3

@@ -44,6 +44,7 @@ $hkcu = [Microsoft.Win32.Registry]::CurrentUser
 $progId = 'Najm.Markdown'
 $open = '"{0}" "%1"' -f $exe
 $icon = '"{0}",0' -f $exe
+$fileIcon = '"{0}",1' -f $exe # the icon of a Markdown file
 
 # CreateSubKey opens a key that exists or creates it. It never wipes
 # values that are already there.
@@ -55,7 +56,7 @@ function Set-Value([string]$subKey, [string]$name, [string]$value) {
 # File type entry
 Set-Value "Software\Classes\$progId" '' 'Markdown document'
 Set-Value "Software\Classes\$progId" 'FriendlyTypeName' 'Markdown document'
-Set-Value "Software\Classes\$progId\DefaultIcon" '' $icon
+Set-Value "Software\Classes\$progId\DefaultIcon" '' $fileIcon
 Set-Value "Software\Classes\$progId\shell\open\command" '' $open
 
 # The app itself, so it is listed in "Open with"

@@ -1,6 +1,6 @@
 # format
 
-Version: 0.4.0
+Version: 0.5.0
 Code-SHA256: 4a7b8c3b3caa1c34d8890117c1a2a56c8bf017235aa6710aa9e58cebd8a34d93
 
 **What it does:** reads and writes `.md.enc` files, format version 1, exactly as in SPEC.md.

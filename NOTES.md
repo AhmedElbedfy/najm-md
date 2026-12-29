@@ -1,7 +1,7 @@
 # najm-md (root)
 
-Version: 0.4.0
-Code-SHA256: 5bab6976eb90fd298cb0084d7406ed69a8ed674f83a9da24c7caf22eb8d085b3
+Version: 1.0.0
+Code-SHA256: d6d4e9a368af36d902b38584cf0014c9c84bc7bd1cfe7d117a6194bc7f055bd7
 
 **What it does:** `main.go` wires Wails: app and window options, single instance, the drop event and launch arguments. It holds no logic worth testing; that lives in `internal/`.
 
@@ -11,4 +11,4 @@ Code-SHA256: 5bab6976eb90fd298cb0084d7406ed69a8ed674f83a9da24c7caf22eb8d085b3
 
 **How to change it:** keep window options locked down (permissions Deny, autofill off, context menu off, file drop on). Only `viewer.API` is bound to the page. Release builds need `-tags production`.
 
-**Gotchas:** The window's closing hook asks `core.MayClose`; `App.Quit` and Windows ending the session skip hooks, which is safe because unsaved text is already on disk. While a file outside the workspace is open, Najm holds its folder open (fsguard), so Windows refuses to rename or delete that folder until the tab closes. Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at the copy in `third_party/majarra-core` until majarra-core is public.
+**Gotchas:** the window's color before the page is drawn is Plain's, white or black (`shell.DarkMode`), so it doesn't flash. The window's closing hook asks `core.MayClose`; `App.Quit` and Windows ending the session skip hooks, which is safe because unsaved text is already on disk. While a file outside the workspace is open, Najm holds its folder open (fsguard), so Windows refuses to rename or delete that folder until the tab closes. Wails v3 has no native navigation block; the page script does it. `FileAssociations` is left unset on purpose: Najm reads its own arguments (Wails would only handle one, by last extension, which is `.enc` for `.md.enc`). The `replace` in go.mod points at the copy in `third_party/majarra-core` until majarra-core is public.

@@ -272,7 +272,7 @@ func foldRune(b *strings.Builder, r rune) {
 		if 'A' <= r && r <= 'Z' {
 			r += 'a' - 'A'
 		}
-		b.WriteByte(byte(r))
+		b.WriteRune(r)
 		return
 	case r >= 0x064B && r <= 0x0652, r == 0x0670, r == 0x0640: // vowel marks, tatweel
 		return

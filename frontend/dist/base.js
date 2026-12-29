@@ -129,6 +129,38 @@ export function field(label, value) {
   return [l, i];
 }
 
+// popup opens a small menu at a place on the screen. Esc gives the focus back.
+let leave = null;
+export function closePopup() { $("menu").hidden = true; }
+export function popup(items, at, back) {
+  const m = $("menu");
+  leave = back;
+  m.replaceChildren(...items.map((x) => {
+    const b = button(x.cls || "", x.text, () => { closePopup(); x.run(); });
+    b.setAttribute("role", "menuitem");
+    if (x.hint) b.append(el("kbd", null, x.hint));
+    return b;
+  }));
+  m.hidden = false;
+  m.style.left = Math.max(8, Math.min(at.left, innerWidth - m.offsetWidth - 8)) + "px";
+  m.style.top = Math.max(8, Math.min(at.bottom, innerHeight - m.offsetHeight - 8)) + "px";
+  m.firstElementChild.focus();
+}
+document.addEventListener("click", closePopup);
+document.addEventListener("keydown", (e) => {
+  const m = $("menu");
+  if (m.hidden) return;
+  const items = [...m.children], i = items.indexOf(document.activeElement);
+  if (e.key === "Escape" || e.key === "Tab") { closePopup(); leave?.(); }
+  else if (e.key === "ArrowDown") items[(i + 1) % items.length].focus();
+  else if (e.key === "ArrowUp") items[(i - 1 + items.length) % items.length].focus();
+  else if (e.key === "Home") items[0].focus();
+  else if (e.key === "End") items[items.length - 1].focus();
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+
 // diffView draws a comparison from Go.
 export function diffView(d) {
   const box = el("div", "diff");

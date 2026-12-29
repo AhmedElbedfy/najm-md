@@ -1,6 +1,6 @@
 # history
 
-Version: 0.4.0
+Version: 1.0.0
 Code-SHA256: a64a0d048d20953304786a0db17c98d4569b6d19dec987d7ed06335b4629f8e4
 
 **What it does:** keeps earlier versions of the files Najm saves. The old content is stored before a save if history doesn't have it, the new one after.

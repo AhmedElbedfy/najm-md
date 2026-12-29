@@ -1,6 +1,6 @@
 # state
 
-Version: 0.4.0
+Version: 1.0.0
 Code-SHA256: 9662d6266b7a7cd9973c4d93ded6e9640356d8a8dea40846f96cac81f38ae757
 
 **What it does:** remembers the workspace folder, 15 recent files up to 100 favorites and the idle time before locked files lock again in `state.json`.

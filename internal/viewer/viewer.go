@@ -36,7 +36,7 @@ import (
 )
 
 // Version is Najm's version, shown in the app.
-const Version = "0.4.0"
+const Version = "1.0.0"
 
 // MaxTabs keeps a runaway drop (or a script) from opening thousands of tabs.
 const MaxTabs = 64
@@ -50,7 +50,7 @@ const (
 	EventGone   = "najm:gone"   // tab ID: its file was deleted here
 	EventDisk   = "najm:disk"   // list of tab IDs whose file changed on disk
 	EventTree   = "najm:tree"   // the workspace changed
-	EventQuit   = "najm:quit"   // the user wants to close Najm, and some text is not saved
+	EventQuit   = "najm:quit"   // the user wants to close Najm, and the page may hold text that is not saved
 	EventLock   = "najm:lock"   // AutoLocked: hand over unsaved text, these files are locking
 )
 
@@ -87,6 +87,8 @@ type tab struct {
 	format editor.Format
 	base   [32]byte        // the content the user's text was typed over
 	dirty  bool            // the page holds unsaved text
+	rev    int64           // the newest text the page handed over with Draft
+	edited bool            // an editor was opened: the page may hold text Go hasn't heard of
 	keep   map[string]bool // secrets the user chose to keep
 }
 
@@ -118,7 +120,8 @@ type Core struct {
 	closing  sync.Once
 	step     func(string) error // stops a change of form in tests
 
-	write      sync.Mutex        // one change to files at a time; taken before mu
+	write      sync.Mutex        // one change to files at a time; taken before typing and mu
+	typing     sync.Mutex        // unsaved text on disk and its file's form change one after the other; taken before mu
 	remembered []*format.Keyring // passwords to try on other files; guarded by write
 
 	data    *appdata.Dir
@@ -475,6 +478,15 @@ func (a *API) OpenDialog() ([]Tab, error) {
 		return nil, nil
 	}
 	return a.c.OpenPaths(paths, "dialog"), nil
+}
+
+// DefaultApps opens the page of Windows' settings where the user can choose
+// which app opens a file type. Windows doesn't let Najm choose for them.
+func (a *API) DefaultApps() error {
+	if a.c.host == nil {
+		return errors.New("not available")
+	}
+	return a.c.host.OpenURL("ms-settings:defaultapps")
 }
 
 // About is shown on the How it works page.

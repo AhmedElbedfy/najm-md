@@ -1,5 +1,12 @@
 [
   {
+    "id": "plain",
+    "name": "Plain",
+    "feel": "White or black, nothing else",
+    "brand": "#000000",
+    "accent": "#f1f1f1"
+  },
+  {
     "id": "night",
     "name": "Night",
     "feel": "Indigo with a gold star",

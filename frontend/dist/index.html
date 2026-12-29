@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mj-theme="night" data-mj-mode="auto">
+<html lang="en" data-mj-theme="plain" data-mj-mode="auto">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
@@ -9,17 +9,25 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="/wails/runtime.js">
+<link rel="modulepreload" href="base.js">
+<link rel="modulepreload" href="diagrams.js">
+<link rel="modulepreload" href="edit.js">
+<link rel="modulepreload" href="icons.js">
+<link rel="modulepreload" href="lock.js">
+<link rel="modulepreload" href="side.js">
+<link rel="modulepreload" href="tools.js">
 <script type="module" src="app.js"></script>
 </head>
 <body data-file-drop-target>
 <header class="bar">
-  <button type="button" id="btn-side" class="btn ghost" title="Show or hide your files (Ctrl+Shift+E)" aria-pressed="false">Files</button>
-  <div class="brand" title="Najm"><img src="icon.svg" alt="" width="22" height="22"><span>Najm</span></div>
+  <button type="button" id="btn-side" data-icon="side 18" aria-label="Files" class="btn ghost" title="Show or hide your files (Ctrl+Shift+E)" aria-pressed="false"></button>
+  <div class="brand" title="Najm"><img src="icon-24.svg" alt="" width="24" height="24"><span>Najm</span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Open files"></nav>
   <div class="tools">
-    <button type="button" id="btn-open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
-    <button type="button" id="btn-settings" class="btn ghost" title="Theme, locking and the activity log (Ctrl+,)" aria-haspopup="dialog">Settings</button>
-    <button type="button" id="btn-help" class="btn ghost" title="How Najm works (F1)">?</button>
+    <button type="button" id="btn-open" data-icon="open" class="btn" title="Open a Markdown file (Ctrl+O)">Open</button>
+    <button type="button" id="btn-settings" data-icon="gear 18" aria-label="Settings" class="btn ghost" title="Settings: theme, locking and the activity log (Ctrl+,)" aria-haspopup="dialog"></button>
+    <button type="button" id="btn-help" data-icon="help 18" aria-label="How Najm works" class="btn ghost" title="How Najm works (F1)"></button>
   </div>
 </header>
 
@@ -35,10 +43,10 @@
     <div id="space" class="space" hidden>
       <div class="shead">
         <button type="button" id="btn-space" class="sname"><span id="space-name" dir="auto"></span></button>
-        <button type="button" id="btn-new" class="btn" title="New file (Ctrl+N)">New</button>
-        <button type="button" id="btn-folder" class="btn ghost" title="New folder">+ Folder</button>
+        <button type="button" id="btn-new" data-icon="plus 14" class="btn" title="New file (Ctrl+N)">New</button>
+        <button type="button" id="btn-folder" data-icon="addfolder" aria-label="New folder" class="btn ghost" title="New folder"></button>
       </div>
-      <input type="search" id="search" class="search" placeholder="Search your files" aria-label="Search your files" title="Ctrl+Shift+F" spellcheck="false" autocomplete="off" maxlength="200" dir="auto">
+      <div class="sbox" data-icon="search 15"><input type="search" id="search" class="search" placeholder="Search your files" aria-label="Search your files" title="Ctrl+Shift+F" spellcheck="false" autocomplete="off" maxlength="200" dir="auto"></div>
       <div class="scroll">
         <div id="results" class="results" aria-live="polite" hidden></div>
         <div id="tree" class="tree" role="tree" aria-label="Files in your workspace"></div>
@@ -48,27 +56,56 @@
       <details id="favorites-box" open><summary>Favorites</summary><div id="favorites"></div></details>
       <details id="recent-box" open><summary>Recent</summary><div id="recent"></div></details>
     </div>
-    <button type="button" id="btn-trash" class="link trash">Trash</button>
+    <button type="button" id="btn-trash" data-icon="trash" class="link trash">Trash</button>
   </aside>
   <div class="work">
   <div class="docbar" id="docbar" hidden>
-    <button type="button" id="btn-edit" class="btn">Edit</button>
-    <button type="button" id="btn-save" class="btn" title="Save (Ctrl+S)" hidden>Save</button>
-    <button type="button" id="btn-discard" class="btn ghost" hidden>Discard</button>
+    <div class="seg" id="view" role="group" aria-label="View">
+      <button type="button" id="view-edit" data-icon="edit" title="Only the editor">Edit</button>
+      <button type="button" id="view-split" data-icon="split" title="The editor with a preview beside it">Split</button>
+      <button type="button" id="view-read" data-icon="read" title="Only the document (Esc)">Read</button>
+    </div>
+    <button type="button" id="btn-save" data-icon="save" class="btn" title="Save (Ctrl+S)" hidden>Save</button>
+    <button type="button" id="btn-discard" data-icon="undo" class="btn ghost" title="Go back to the saved text" hidden>Discard</button>
     <span class="grow"></span>
-    <button type="button" id="btn-star" class="btn ghost" aria-label="Favorite" aria-pressed="false">&#9734;</button>
-    <button type="button" id="btn-history" class="btn ghost" title="Earlier versions of this file">History</button>
-    <button type="button" id="btn-pass" class="btn ghost" title="Change or remove the password" hidden>Password</button>
-    <button type="button" id="btn-lock" class="btn ghost">Lock&hellip;</button>
-    <button type="button" id="btn-copy" class="btn ghost" title="Copy this file to your workspace">Save to workspace</button>
-    <button type="button" id="btn-toc" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
+    <button type="button" id="btn-star" data-icon="star" class="btn ghost" aria-label="Favorite" aria-pressed="false"></button>
+    <button type="button" id="btn-history" data-icon="clock" class="btn ghost" title="Earlier versions of this file">History</button>
+    <button type="button" id="btn-pass" data-icon="key" class="btn ghost" title="Change or remove the password" hidden>Password</button>
+    <button type="button" id="btn-lock" data-icon="lock" class="btn ghost">Lock&hellip;</button>
+    <button type="button" id="btn-copy" data-icon="copy" class="btn ghost" title="Copy this file to your workspace">Save to workspace</button>
+    <button type="button" id="btn-toc" data-icon="list" class="btn ghost" title="Show or hide contents (Ctrl+\)" aria-pressed="true">Contents</button>
+    <button type="button" id="btn-more" data-icon="more" class="btn ghost" title="Find and print" aria-label="Find and print" aria-haspopup="menu"></button>
   </div>
   <div class="notes" id="notes"></div>
-  <div class="panes">
-  <div class="editor" id="editor"></div>
+  <div class="find" id="find" role="search" hidden>
+    <input type="search" id="find-text" placeholder="Find in this document" aria-label="Find in this document" spellcheck="false" autocomplete="off" maxlength="200" dir="auto">
+    <span id="find-count" class="muted" aria-live="polite"></span>
+    <button type="button" id="find-back" data-icon="up" class="btn ghost" title="Previous (Shift+Enter)" aria-label="Previous"></button>
+    <button type="button" id="find-next" data-icon="next" class="btn ghost" title="Next (Enter)" aria-label="Next"></button>
+    <button type="button" id="find-close" data-icon="x" class="btn ghost" title="Close (Esc)" aria-label="Close find"></button>
+  </div>
+  <div class="panes" id="panes">
+  <div class="editor" id="editor">
+    <div class="fmt" id="fmt" role="toolbar" aria-label="Formatting">
+      <button type="button" data-do="heading" title="Heading" aria-haspopup="menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M12 3v10M4 8h8"/></svg></button>
+      <button type="button" data-do="bold" title="Bold (Ctrl+B)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h4a2.4 2.4 0 0 1 0 5h-4zM4.5 8h4.8a2.5 2.5 0 0 1 0 5H4.5z"/></svg></button>
+      <button type="button" data-do="italic" title="Italic (Ctrl+I)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3h5M4.5 13h5M9.5 3l-3 10"/></svg></button>
+      <button type="button" data-do="code" title="Code"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg></button>
+      <button type="button" data-do="block" title="Code block"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM6 6 4.2 8 6 10M10 6l1.8 2L10 10"/></svg></button>
+      <button type="button" data-do="link" title="Link"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.8 0l2.2-2.3a2.7 2.7 0 0 0-3.8-3.8l-1 1M9.2 6.8a2.6 2.6 0 0 0-3.8 0L3.2 9.1A2.7 2.7 0 0 0 7 12.9l1-1"/></svg></button>
+      <button type="button" data-do="list" title="List"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4H14M6.5 8H14M6.5 12H14M2.6 4h.8M2.6 8h.8M2.6 12h.8"/></svg></button>
+      <button type="button" data-do="quote" title="Quote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10M6 5h8M6 8h8M6 11h5"/></svg></button>
+      <button type="button" data-do="table" title="Table"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v10H2zM2 6.5h12M2 9.8h12M6.5 3v10"/></svg></button>
+    </div>
+    <button type="button" class="fmt-menu" id="fmt-menu" title="Formatting" aria-haspopup="menu">Format &#9662;</button>
+    <div class="editor-host" id="editor-host"></div>
+  </div>
+  <div class="divider" id="divider" role="separator" tabindex="0" aria-label="Width of the editor" title="Drag to give one side more room. Double-click for the middle."></div>
   <section class="page" id="page" tabindex="-1" aria-label="Document">
     <div class="empty" id="empty">
       <img src="icon.svg" alt="" width="72" height="72">
+      <p class="name">Najm</p>
+      <p class="muted line">Your notes, your PC</p>
       <h1>Drop a Markdown file here</h1>
       <p>Or press <kbd>Ctrl</kbd>+<kbd>O</kbd>. In Windows, right-click a <code>.md</code> file and choose <b>Open with</b> &gt; <b>Najm</b>.</p>
       <p class="muted">Najm works with files on this PC only. It never connects to the internet.</p>
@@ -82,7 +119,7 @@
     <article class="doc mj-doc" id="doc" hidden></article>
     <div class="locked" id="locked" hidden>
       <div class="lock-card">
-        <div class="lock-icon" aria-hidden="true">&#128274;</div>
+        <div class="lock-icon" data-icon="lock 40"></div>
         <h2 id="lock-title">This file is locked</h2>
         <p class="mono" id="lock-name" dir="auto"></p>
         <div id="lock-lines"></div>
@@ -104,7 +141,15 @@
 
 <div class="menu" id="menu" role="menu" hidden></div>
 
-<footer class="status" id="status" aria-live="polite"></footer>
+<footer class="status">
+  <div class="facts" id="status" aria-live="polite"></div>
+  <div class="facts counts" id="counts" hidden></div>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zoom-out" title="Smaller (Ctrl+-)" aria-label="Smaller">&#8722;</button>
+    <button type="button" id="zoom-now" title="Normal size (Ctrl+0)">100%</button>
+    <button type="button" id="zoom-in" title="Larger (Ctrl++)" aria-label="Larger">+</button>
+  </div>
+</footer>
 
 <div class="toasts" id="toasts" aria-live="assertive"></div>
 
@@ -130,6 +175,16 @@
     <h3>Locked files</h3>
     <label class="field"><span>Lock open files again after</span><select id="idle"></select></label>
     <p class="muted">They also lock when Windows locks, another user signs in or this PC goes to sleep. Text you didn't save is kept, encrypted.</p>
+    <h3>Open Markdown files with Najm</h3>
+    <div class="line"><p class="muted">Windows lets only you choose which app opens a file by double-click.</p><button type="button" class="btn ghost" id="btn-defaults">Open Windows settings</button></div>
+    <details class="limits"><summary>What to do there</summary>
+      <ol>
+        <li>In the box under <b>Set a default for a file type or link type</b>, type <code>.md</code>. In Windows 10, choose <b>Choose default apps by file type</b> further down and look for <code>.md</code>.</li>
+        <li>Click the app shown for <code>.md</code>, pick <b>Najm</b>, then <b>Set default</b>.</li>
+        <li>Do the same for <code>.markdown</code>, and for <code>.enc</code> (files you lock) if no other program on this PC uses it.</li>
+      </ol>
+      <p class="muted">Or right-click a file and choose <b>Open with</b> &gt; <b>Choose another app</b> &gt; <b>Najm</b> &gt; <b>Always</b>. If Najm isn't in the list, you have the portable copy: run <code>register-open-with.ps1</code> next to it first.</p>
+    </details>
     <h3>Activity log</h3>
     <div class="line"><p class="muted">What Najm opened, saved, locked and refused, on this PC only, for 90 days.</p><button type="button" class="btn ghost" id="btn-log">Show the log</button></div>
     <div class="row"><button value="close" class="btn">Done</button></div>
@@ -169,11 +224,14 @@
     <ul class="how">
       <li><b>Opens only what you pick.</b> A file opens when you double-click it, use Open with, drop it on the window, or pick it in Open or in your workspace. Najm opens .md, .markdown and .md.enc files only.</li>
       <li><b>Stays in its folder.</b> Pictures and links load from the file's own folder and its subfolders. For a file in your workspace, from anywhere in the workspace, so <code>../README.md</code> works. Shortcuts, symlinks and junctions that lead outside are refused.</li>
+      <li><b>Edit, Split or Read.</b> Edit shows only the editor, Split adds the document beside it, Read shows only the document. Drag the line in the middle to give one side more room, and double-click it for halves. The buttons above the editor add headings, bold, lists, links, code and tables. The bar at the bottom shows the line, the column and the number of words.</li>
+      <li><b>Draws diagrams.</b> A code block marked <code>mermaid</code> shows as a picture. Mermaid is part of Najm, so nothing is downloaded. Only its picture reaches the page: links, scripts and web addresses in a diagram do nothing. If a diagram has a mistake, Najm shows its text and the line.</li>
+      <li><b>Finds, zooms and prints.</b> Find looks through the document you are reading, or the editor. Print gives the document alone, in light colors. The printed page, or a PDF you make from it, is readable to anyone who has it, also when the file is locked, so Najm asks first for those.</li>
       <li><b>Saves carefully.</b> A save replaces the file in one step, so a crash never leaves half a file. If the file changed on disk meanwhile, Najm shows the difference and asks. Outside your workspace it asks before the first save.</li>
-      <li><b>Keeps text you didn't save.</b> While you type, Najm keeps a copy on this PC. After a crash or an update it offers your text again.</li>
+      <li><b>Keeps text you didn't save.</b> While you type, Najm keeps a copy on this PC. Words you type while a save is still running are kept too. After a crash or an update it offers your text again.</li>
       <li><b>Warns about secrets.</b> Before a save, Najm looks for passwords, keys and tokens. It is a safety net, not a guarantee. Nothing it finds is logged or sent.</li>
       <li><b>History and trash.</b> Najm keeps the versions of each file it saves, and files you delete here, for 30 days. Copies of a locked file are locked too. Copies of other files are readable, in <span class="mono" id="help-datadir"></span>, which other ordinary users of this PC can't open.</li>
-      <li><b>Locks files with a password.</b> Lock turns <code>notes.md</code> into <code>notes.md.enc</code>, encrypted with AES-256; your password becomes the key through Argon2id, which makes guessing slow. The readable file goes only after the locked one is written and opened again. While you edit, only encrypted text reaches the disk. The same file opens in Majarra.</li>
+      <li><b>Locks files with a password.</b> Lock turns <code>notes.md</code> into <code>notes.md.enc</code>, encrypted with AES-256; your password becomes the key through Argon2id, which makes guessing slow. The readable file goes only after the locked one is written and opened again. While you edit, only encrypted text reaches the disk.</li>
       <li><b>Locks again by itself</b> after the time you choose in Settings, and when Windows locks or sleeps.</li>
       <li><b>What the lock can't promise.</b> A lost password can't be recovered by anyone. The readable file from before the lock is deleted, not wiped, so recovery tools, backups and cloud version histories may still have it. While a file is open its text is in memory, and Najm can't be sure that every trace is cleared or that Windows didn't write some to its page file. A program that runs as you, or someone who records your keys, can read what you can. The file's name, size and dates aren't hidden.</li>
       <li><b>No internet.</b> Najm makes no network connections. Web pictures show as a placeholder. Web links open in your browser only after you confirm.</li>
@@ -182,8 +240,13 @@
       <li><b>One window.</b> Opening another file while Najm runs adds a tab to the same window.</li>
     </ul>
     <h2>Keys</h2>
-    <p class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd> edit or read, <kbd>Ctrl</kbd>+<kbd>S</kbd> save, <kbd>Esc</kbd> back to reading, <kbd>Ctrl</kbd>+<kbd>F</kbd> find in the editor, <kbd>Ctrl</kbd>+<kbd>L</kbd> lock this file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> lock all, <kbd>Ctrl</kbd>+<kbd>N</kbd> new file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> search your files, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> show your files, <kbd>Ctrl</kbd>+<kbd>\</kbd> contents. In the file list: <kbd>F2</kbd> rename, <kbd>Delete</kbd> delete.</p>
+    <p class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd> edit, or back to reading, <kbd>Ctrl</kbd>+<kbd>S</kbd> save, <kbd>Esc</kbd> back to reading, <kbd>Ctrl</kbd>+<kbd>F</kbd> find, <kbd>F3</kbd> next one, with <kbd>Shift</kbd> the one before, <kbd>Ctrl</kbd>+<kbd>B</kbd> and <kbd>Ctrl</kbd>+<kbd>I</kbd> bold and italic, <kbd>Ctrl</kbd>+<kbd>P</kbd> print, <kbd>Ctrl</kbd>+<kbd>+</kbd>, <kbd>Ctrl</kbd>+<kbd>-</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> larger, smaller, normal size, <kbd>Alt</kbd>+<kbd>F10</kbd> to the formatting buttons, <kbd>Ctrl</kbd>+<kbd>L</kbd> lock this file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> lock all, <kbd>Ctrl</kbd>+<kbd>N</kbd> new file, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> search your files, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> show your files, <kbd>Ctrl</kbd>+<kbd>\</kbd> contents. In the file list: <kbd>F2</kbd> rename, <kbd>Delete</kbd> delete.</p>
     <p class="muted" id="help-facts"></p>
+    <details id="help-licenses">
+      <summary>License</summary>
+      <p>Najm is free software under the GNU General Public License, version 3, and comes with no warranty. Copyright © 2026 Ahmed Khaled. The full text, with the licenses of the libraries inside Najm:</p>
+      <pre class="mono" tabindex="0" aria-label="Licenses"></pre>
+    </details>
     <div class="row"><button value="close" class="btn">Close</button></div>
   </form>
 </dialog>

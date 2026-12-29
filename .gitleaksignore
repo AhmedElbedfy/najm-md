@@ -1,0 +1,5 @@
+# False alarms, read by hand on 2026-12-29: variable names in Mermaid's packed
+# code, and an earlier version of this comment that quoted them.
+641405b2b96d7f4a4218c962d4ab79ec939e6012:frontend/dist/vendor/diagram.js:generic-api-key:121
+641405b2b96d7f4a4218c962d4ab79ec939e6012:frontend/dist/vendor/diagram.js:generic-api-key:133
+63d2fb4d42960dfa9930a418ebceaa440537d241:.gitleaksignore:generic-api-key:2

@@ -1,10 +1,27 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-29)
 
+The first full release: a new look, the tools around the editor and a review of everything that keeps files safe. If you update from 0.3.0, locking files with a password (0.4.0, below) is new too.
+
+- **The Plain look:** white, or black when Windows is dark, with line icons. It is the look for everyone who never chose a theme. A theme you chose stays, and the five themes are still in Settings.
+- **New logo:** the # and star, in the window, the taskbar, the Start menu and the installer. Markdown files get an icon of their own. The start page has the name and its line, "Your notes, your PC".
+- **Edit, Split and Read:** one switch, and a line in the middle to drag. Najm remembers both.
+- **Formatting buttons** for headings, bold, italic, code, code block, link, list, quote and table. Pressing again takes the format off, and Alt+F10 reaches them from the keyboard.
+- **Counts:** line, column and words, also of the selected text, in Arabic too.
+- **Find in the document** (Ctrl+F, F3), **zoom** (Ctrl+plus, Ctrl+minus, Ctrl+0) and **print** (Ctrl+P): the document alone, in light colors. For a locked file Najm says what printing means first.
+- **Mermaid diagrams** show as pictures, drawn on this PC by Mermaid 13, which is part of Najm now (2.4 MB). It loads only for a file that has a diagram. A broken diagram shows its text and the line. The page's strict rules didn't change.
+- **Default app:** Settings opens the right page of Windows settings and says what to do there.
+- **Fixed:** words typed in the moment after Ctrl+S could be lost if Najm closed right then. The same moment while a file was being locked, reloaded or given a new password is covered too, and such words never reach the disk readable.
+- **Fixed:** lists, checkboxes, quotes and tables in Arabic start on the right.
+- **Fixed:** the edges of boxes you type in were too faint, and a wide table no longer breaks an address in two; it scrolls.
+- **Fixed in the security review:** a diagram drawn from a locked file stayed in Najm's memory after the file locked or closed while another tab was on top. It is dropped now, like the rest of the text.
+- **License:** Najm is under the GNU General Public License, version 3. Its text and the licenses of the libraries inside are under How Najm works and in the zip.
+- CI also runs staticcheck and gosec.
+- majarra-core v0.5.0.
 - CI is faster: the desktop, lock and installer checks run side by side, what doesn't need Windows runs on Linux, and a merge doesn't repeat desktop checks that passed on the same files. A release still runs every check.
 
-## 0.4.0 (unreleased)
+## 0.4.0 (not published on its own, part of 1.0.0)
 
 Files can be locked with a password.
 
