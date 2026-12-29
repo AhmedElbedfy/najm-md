@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $store = (Get-Item (Join-Path $Packages '*-store.msix')).FullName
-$test = (Get-Item (Join-Path $Packages '*-test.msix')).FullName
+$trial = (Get-Item (Join-Path $Packages '*-test.msix')).FullName  # not $test: a check runs in Check's scope
 $portable = Join-Path (Resolve-Path -LiteralPath $App).ProviderPath 'najm.exe'
 $usual = "$env:APPDATA\Najm"
 # With two copies running, the helpers look at the one $only says.
@@ -49,7 +49,7 @@ $pkg = $null
 
 try {
     Check 'the two packages differ only in who they are' {
-        $names = Compare-Object (Files $store) (Files $test) | ForEach-Object { $_.InputObject.Split(' ')[0] } | Sort-Object -Unique
+        $names = Compare-Object (Files $store) (Files $trial) | ForEach-Object { $_.InputObject.Split(' ')[0] } | Sort-Object -Unique
         -not ($names | Where-Object { $_ -notin 'AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri' }) } 1
 
     # The copy people already have, with text of its own.
@@ -57,7 +57,7 @@ try {
     Check 'the portable copy opens a file' { Visible $CT::Text 'Portable copy' } 60
     $key = Hash "$usual\instance.key"
 
-    Add-AppxPackage -Path $test -AllowUnsigned
+    Add-AppxPackage -Path $trial -AllowUnsigned
     $pkg = Get-AppxPackage -Name 'Najm.StoreTest'
     Check 'the package installs' { $pkg } 1
     Check 'it holds the najm.exe that passed the other checks' { (Hash (Join-Path $pkg.InstallLocation 'najm.exe')) -eq (Hash $portable) } 1

@@ -1,7 +1,7 @@
 # store
 
 Version: 1.0.0
-Code-SHA256: 1dede484eb618dc6428a8bb162882ecb41a1c56681b9bbbcd90333fa18b5373a
+Code-SHA256: 756a7bfedbe6f693e24590ce8bed83ac8c13c58c4122ecc37e0c85e27af36c27
 
 **What it does:** the Microsoft Store package (MSIX), built around the same `najm.exe` as the zip and the MSI. Microsoft signs it after its review, so people who install it from the Store get no SmartScreen warning.
 
