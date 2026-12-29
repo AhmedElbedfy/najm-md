@@ -40,15 +40,6 @@ type Log struct {
 	full map[string]bool
 }
 
-// DefaultDir is %APPDATA%\Najm\logs on Windows (os.UserConfigDir elsewhere).
-func DefaultDir() (string, error) {
-	base, err := os.UserConfigDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(base, "Najm", "logs"), nil
-}
-
 // New opens (and creates) the log folder. The folder is private to the user
 // (0700; on Windows it inherits the per-user %APPDATA% permissions).
 func New(dir string) (*Log, error) {

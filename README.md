@@ -119,6 +119,8 @@ Right-click a `.md` file > **Open with** > **Choose another app** > **Najm** > *
 
 Your Markdown files are never touched. Locked files need Najm to open, so remove their passwords first if you won't use it again. Each person's log, settings, history, trash and unsaved text stay in `%APPDATA%\Najm`; delete that folder if you don't want them.
 
+A copy from the Microsoft Store is different: Windows deletes everything Najm keeps, history and unsaved text included, when you uninstall it. Your own files stay.
+
 ## Keys
 
 | Key | Action |

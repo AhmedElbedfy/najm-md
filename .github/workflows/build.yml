@@ -2,7 +2,7 @@
 # through exactly what every change goes through.
 #
 # Everything that can run side by side does. Only the jobs that need the zip
-# wait for it: package -> desktop, lock, msi. What doesn't need Windows runs on
+# wait for it: package -> desktop, lock, msi, store. What doesn't need Windows runs on
 # Linux, which is faster and costs less.
 name: build
 on:
@@ -243,3 +243,38 @@ jobs:
         with:
           name: msi-check
           path: msi-check/
+
+  store:
+    # Builds the Microsoft Store package around the najm.exe in that zip, and
+    # tries it beside the portable copy. Ahmed uploads the package himself;
+    # the release never publishes it, so its artifact is not named najm-*.
+    needs: package
+    if: inputs.desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: najm-windows
+          path: portable
+      - name: Build the package
+        shell: powershell
+        run: |
+          $zip = (Get-Item portable\*.zip).FullName
+          if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) { throw 'The zip does not match its checksum.' }
+          Expand-Archive $zip unpacked
+          store\build.ps1 -App (Get-Item unpacked\*).FullName -Out dist-store
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: store-package
+          path: dist-store/
+          if-no-files-found: error
+      - name: Install, use and remove it
+        shell: powershell
+        timeout-minutes: 12
+        run: store\check.ps1 -Packages dist-store -App (Get-Item unpacked\*).FullName -Out store-check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: store-check
+          path: store-check/

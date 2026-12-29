@@ -42,6 +42,22 @@ func HasWebView2() bool {
 	return false
 }
 
+// packageFamily is the name Windows gives the package this program runs from,
+// or "" for a copy that didn't come from the Microsoft Store.
+func packageFamily() string {
+	ask := windows.NewLazySystemDLL("kernel32.dll").NewProc("GetCurrentPackageFamilyName")
+	if ask.Find() != nil {
+		return ""
+	}
+	const size = 256 // PACKAGE_FAMILY_NAME_MAX_LENGTH is 64
+	var buf [size]uint16
+	n := uint32(size)
+	if r, _, _ := ask.Call(uintptr(unsafe.Pointer(&n)), uintptr(unsafe.Pointer(&buf[0]))); r != 0 {
+		return "" // usually APPMODEL_ERROR_NO_PACKAGE
+	}
+	return windows.UTF16ToString(buf[:])
+}
+
 // Warn shows text in a plain Windows message box.
 func Warn(text string) {
 	t, err := windows.UTF16PtrFromString(text)

@@ -18,7 +18,7 @@ Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a pl
 | `internal/diff/` | Line comparison. |
 | `internal/activity/` | Local activity log (JSON lines in `%APPDATA%\Najm\logs`), shown in Settings. |
 | `internal/shell/` | CSP and security headers, single-instance key, launch-argument parsing, Windows lock and sleep. |
-| `internal/winsetup/` | At start: says so if WebView2 is missing; the installed copy removes a portable copy's Open with entries. |
+| `internal/winsetup/` | At start: finds the folder and ID of this copy (`home.go`: a Store copy has its own; where these pages say `%APPDATA%\Najm`, it means that folder); says so if WebView2 is missing; the installed copy removes a portable copy's Open with entries. |
 | `internal/nonet/` | Test that Najm's code makes no network connections and the page loads nothing remote. |
 | `internal/tools/genassets/` | Generates `frontend/dist/theme.css`, `themes.json` and the installer's pictures, from majarra-core's themes and the logo in `build/`. |
 | `internal/tools/gensyso/` | Generates `rsrc_windows_*.syso` (both icons, manifest, version). |
@@ -27,6 +27,7 @@ Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a pl
 | `build/logo/` | The logo as drawings: the # and star, its small sizes, the file icon and the name. |
 | `build/windows/` | Manifest, the icons of the app and of a Markdown file, Open with register/unregister scripts. |
 | `installer/` | The MSI (WiX 5): package, build and its check on a real Windows desktop. |
+| `store/` | The Microsoft Store package (MSIX): manifest, build and its check on a real Windows desktop. |
 | `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging, the Windows check and the desktop helpers both checks share. |
 | `release-files/` | Test documents that go into the download zip. |
 | `docs/` | The web page (GitHub Pages) and the pictures in the README, with made-up content. Not part of the app. |
@@ -61,15 +62,15 @@ for f in app edit tools diagrams side lock icons base; do node --check frontend/
 
 CI (`.github/workflows/build.yml`) also builds the download zip on Linux (the same commit gives the same `najm.exe`, byte for byte, as on Windows) and runs `scripts/windows-check.ps1`: it starts Najm on a real Windows desktop and checks what a user would see (screenshots are in the run's `windows-check` artifact). `scripts/edit-check.ps1` does the same for editing, saving, the workspace, diagrams and find, and `scripts/lock-check.ps1` for locking. A test that fills a real disk runs when `NAJM_SMALL_DISK` names a small one. When you change how files open or save, add a check there. Beside those, it builds the MSI around that same `najm.exe` and runs `installer/check.ps1`: install, update, use and remove, as a user and as SYSTEM (`msi-check` artifact). Push a branch named `check/...` to run all of it without a pull request; once the pull request is open, push only there, or everything runs twice.
 
-What runs when (`static`, `editor`, `test`, `race`, `package`, `desktop`, `lock`, `msi` are the jobs in `build.yml`):
+What runs when (`static`, `editor`, `test`, `race`, `package`, `desktop`, `lock`, `msi`, `store` are the jobs in `build.yml`):
 
 | When | What runs |
 |---|---|
 | Pull request, `check/...` branch | Everything. A newer push stops the older run. |
-| Merge to `main` | The tests, the code checks and the zip again, and the secret scan. The desktop checks (`desktop`, `lock`, `msi`) only if these exact files haven't passed on the pull request; `scripts/already-passed.sh` decides, and when in doubt they run. |
+| Merge to `main` | The tests, the code checks and the zip again, and the secret scan. The desktop checks (`desktop`, `lock`, `msi`, `store`) only if these exact files haven't passed on the pull request; `scripts/already-passed.sh` decides, and when in doubt they run. |
 | Release tag | Everything, always. |
 
-`package` first, then `desktop`, `lock` and `msi` side by side; the rest doesn't wait. Private repos have limited minutes and Windows ones cost more, so put a check that doesn't need Windows in `static`.
+`package` first, then `desktop`, `lock`, `msi` and `store` side by side; the rest doesn't wait. Private repos have limited minutes and Windows ones cost more, so put a check that doesn't need Windows in `static`.
 
 Tests must not provoke a nil access and recover from it: on some Intel server processors Go 1.26 on Windows ends the whole program there ("exception dispatched below goroutine stack bottom"), whatever the code. Give the code something that returns an error instead.
 

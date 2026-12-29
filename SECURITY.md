@@ -30,7 +30,7 @@ Nobody outside the project has audited the encryption.
 
 ## What Najm keeps on your PC
 
-For a file locked with a password, earlier versions, deleted copies and unsaved text are encrypted with that password. For every other file they are plain text in `%APPDATA%\Najm`, for 30 days (unsaved text 90). Other ordinary users of the PC can't read them; administrators and programs you run can. The activity log there holds events, paths and times for 90 days, never text or passwords.
+For a file locked with a password, earlier versions, deleted copies and unsaved text are encrypted with that password. For every other file they are plain text in `%APPDATA%\Najm` (a copy from the Microsoft Store: in its own package folder), for 30 days (unsaved text 90). Other ordinary users of the PC can't read them; administrators and programs you run can. The activity log there holds events, paths and times for 90 days, never text or passwords.
 
 ## Checking a download
 
