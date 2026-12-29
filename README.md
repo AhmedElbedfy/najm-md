@@ -10,6 +10,8 @@
 
 **Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, keep your own notes in one workspace folder, and lock the ones that hold secrets with a password. Version **1.0.0**.
 
+**[Najm's web page](https://ahmedelbedfy.github.io/najm-md/)** · [بالعربية](https://ahmedelbedfy.github.io/najm-md/ar/)
+
 ![Najm with the editor and the document side by side](docs/split-light.png)
 
 | Dark | A locked file | Arabic |
