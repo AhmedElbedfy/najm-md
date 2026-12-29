@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-29)
 
 The first full release: a new look, the tools around the editor and a review of everything that keeps files safe. If you update from 0.3.0, locking files with a password (0.4.0, below) is new too.
 
@@ -21,7 +21,7 @@ The first full release: a new look, the tools around the editor and a review of 
 - majarra-core v0.5.0.
 - CI is faster: the desktop, lock and installer checks run side by side, what doesn't need Windows runs on Linux, and a merge doesn't repeat desktop checks that passed on the same files. A release still runs every check.
 
-## 0.4.0 (unreleased)
+## 0.4.0 (not published on its own, part of 1.0.0)
 
 Files can be locked with a password.
 

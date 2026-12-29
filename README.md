@@ -16,7 +16,7 @@
 |---|---|---|
 | ![The same in dark](docs/split-dark.png) | ![Najm asks for the password](docs/locked-dark.png) | ![A document in Arabic, from right to left](docs/arabic.png) |
 
-Rendering, safe file access, themes and the encrypted file format come from [majarra-core](https://github.com/AhmedElbedfy/majarra-core).
+Rendering, safe file access, themes and the encrypted file format come from majarra-core, a shared library by the same author. A copy is in [third_party](third_party/README.md).
 
 ## What it does
 
