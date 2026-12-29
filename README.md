@@ -50,7 +50,7 @@ What the lock can't do:
 - The readable file is deleted, not wiped. Recovery tools, backups, and the version history of OneDrive or a file server may still have it. For real secrets, make a new file, tick **Lock it with a password before I type anything**, then type.
 - While a file is open, its text is in memory, where a malicious program running as you could read it, and Windows may write memory to disk (page file, sleep). BitLocker covers the second.
 - The file's name, size and dates stay visible.
-- It is AES-256-GCM with Argon2id, from [majarra-core](https://github.com/AhmedElbedfy/majarra-core), tested against published test vectors. Nobody outside the project has audited it yet.
+- It is AES-256-GCM with Argon2id, from [majarra-core](third_party/majarra-core), tested against published test vectors. Nobody outside the project has audited it yet.
 
 ## Install (Windows 10/11, 64-bit)
 

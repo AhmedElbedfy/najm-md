@@ -1,6 +1,6 @@
 # third_party
 
-`majarra-core/` is an exact copy of [AhmedElbedfy/majarra-core](https://github.com/AhmedElbedfy/majarra-core) v0.5.0, commit `aa0f9e26469bf3a096a8ce4801f098984f3eb681`. `go.mod` points at it with a `replace` line.
+[`majarra-core/`](majarra-core) is an exact copy of AhmedElbedfy/majarra-core v0.5.0, commit `aa0f9e26469bf3a096a8ce4801f098984f3eb681`. `go.mod` points at it with a `replace` line.
 
 It is here because majarra-core is private, and Najm's CI has no access to other private repos. A copy needs no extra token.
 
