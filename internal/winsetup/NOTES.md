@@ -1,7 +1,7 @@
 # winsetup
 
 Version: 1.0.0
-Code-SHA256: 222ed0797accc607e1009bb830fdb40cb139180bb8929e68dda70d76b2582517
+Code-SHA256: 6e262a2476023ed72d4a5e91e3bedff8f954f811f4b4a58ecd7fa32b44f8bfa0
 
 **What it does:** at start, `FindHome` says where this copy keeps its own folder and which single-instance ID it uses: `%APPDATA%\Najm` and one ID for the installed and portable copies, its package's `LocalCache` and an ID of its own for a copy from the Microsoft Store. Then two checks. Without the WebView2 Runtime it shows a plain Windows message that says what to install, because Najm has no window without it (before 0.2.2 it just ended silently). And when the running copy is the one the MSI installed, it removes the per-user "Open with" entries that `register-open-with.ps1` made for a portable copy, because Windows prefers those over the MSI's.
 
