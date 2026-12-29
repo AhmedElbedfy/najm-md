@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- **Microsoft Store package:** `store/` builds an MSIX around the same `najm.exe`. A copy from the Store keeps history, settings and unsaved text in its own package folder, and runs beside an installed or portable copy. For those two nothing changes: same folder, same ID.
+- CI installs the package beside the portable copy, uses it and removes it.
+
 ## 1.0.0 (2026-12-29)
 
 The first full release: a new look, the tools around the editor and a review of everything that keeps files safe. If you update from 0.3.0, locking files with a password (0.4.0, below) is new too.

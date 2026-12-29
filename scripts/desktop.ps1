@@ -91,7 +91,8 @@ function Tabs {
     @((Window).FindAll($all, $c) | ForEach-Object { $_.Current.Name })
 }
 function Title { (Window).Current.Name }
-function Log { Get-ChildItem "$env:APPDATA\Najm\logs\*.jsonl" | Get-Content -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } }
+$najmFolder = "$env:APPDATA\Najm" # a Store copy has another one: store/check.ps1 changes this
+function Log { Get-ChildItem "$najmFolder\logs\*.jsonl" | Get-Content -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } }
 function StopNajm {
     Najm | ForEach-Object { $_.CloseMainWindow() | Out-Null }
     $until = (Get-Date).AddSeconds(10)
@@ -123,7 +124,7 @@ function Focus([string]$label) {
 function Readable([string]$word) {
     $latin = [Text.Encoding]::GetEncoding(28591)
     $wide = $latin.GetString([Text.Encoding]::Unicode.GetBytes($word))
-    foreach ($f in Get-ChildItem -LiteralPath $docs, "$env:APPDATA\Najm" -Recurse -File -Force -ErrorAction SilentlyContinue) {
+    foreach ($f in Get-ChildItem -LiteralPath $docs, $najmFolder -Recurse -File -Force -ErrorAction SilentlyContinue) {
         $s = $null
         try {
             $s = [IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite, Delete')

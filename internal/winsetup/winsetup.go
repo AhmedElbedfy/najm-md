@@ -1,6 +1,7 @@
-// Package winsetup looks at how Najm was put on this PC. It answers two
-// questions when Najm starts: is the WebView2 Runtime there, and did an
-// older portable copy leave "Open with" entries that hide the installed one?
+// Package winsetup looks at how Najm was put on this PC. It answers three
+// questions when Najm starts: where does this copy keep its own folder, is
+// the WebView2 Runtime there, and did an older portable copy leave "Open with"
+// entries that hide the installed one?
 //
 // It only reads the registry, with one exception: the installed copy removes
 // Najm's own per-user entries (never another app's).

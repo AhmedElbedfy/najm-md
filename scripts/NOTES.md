@@ -1,7 +1,7 @@
 # scripts
 
 Version: 1.0.0
-Code-SHA256: 765cc9ef29092a35052dc6a988243be8793eeb8158e6c8d167f31db2da184e7a
+Code-SHA256: f1787351ada109c474c8d3c84fcaf5cfcce3bf933138def1180436a1543f3afb
 
 **What it does:** repo checks and the Windows release build.
 
@@ -10,7 +10,7 @@ Code-SHA256: 765cc9ef29092a35052dc6a988243be8793eeb8158e6c8d167f31db2da184e7a
 - `notes.sh`: NOTES.md stamp check (`check`) and update (`stamp`).
 - `core-copy.sh`: fails if `third_party/majarra-core` differs from its original commit.
 - `package.ps1`: on Linux or Windows, builds `najm.exe` and packs `dist\najm-<version>-windows.zip` with its `.sha256`.
-- `desktop.ps1`: helpers for the desktop checks (this folder's and `installer/check.ps1`): UI Automation, screenshots, `Check`, results. Dot-source it from a script with an `$Out` parameter.
+- `desktop.ps1`: helpers for the desktop checks (this folder's, `installer/check.ps1` and `store/check.ps1`): UI Automation, screenshots, `Check`, results. Dot-source it from a script with an `$Out` parameter.
 - `edit-check.ps1`: edits, saves and organizes files on a Windows desktop with keyboard and mouse, and checks the files on disk.
 - `lock-check.ps1`: locks and unlocks files on a Windows desktop, waits for the idle lock, locks Windows itself, and looks for readable copies in every file Najm and the browser engine keep.
 - `windows-check.ps1`: starts the packed Najm on a Windows desktop, reads the window through UI Automation, and saves screenshots and `results.txt`.

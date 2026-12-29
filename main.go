@@ -68,14 +68,13 @@ func (h *host) Quit() { h.app.Quit() }
 func main() {
 	started := time.Now()
 
-	cfg, err := os.UserConfigDir()
+	home, err := winsetup.FindHome()
 	if err != nil {
 		log.Fatal("no user config folder")
 	}
-	dataDir := filepath.Join(cfg, "Najm")
+	dataDir := home.Dir
 
-	logDir, _ := activity.DefaultDir()
-	act, err := activity.New(logDir)
+	act, err := activity.New(filepath.Join(dataDir, "logs"))
 	if err != nil {
 		act = nil // keep working without a log
 	}
@@ -118,7 +117,7 @@ func main() {
 			DisableLogging: true,
 		},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:      "io.github.ahmedelbedfy.najm",
+			UniqueID:      home.ID,
 			EncryptionKey: key,
 			OnSecondInstanceLaunch: func(d application.SecondInstanceData) {
 				args := d.Args
