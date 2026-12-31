@@ -46,12 +46,12 @@ copyFileSync(join(goroot, "lib/wasm/wasm_exec.js"), new URL("wasm_exec.js", dir)
 writeFileSync(new URL("najm.wasm.txt", dir), `Written by internal/online/build.mjs.\nsources ${sources()}\nnajm.wasm.gz ${wasmHash()}\n`);
 
 // The guide's examples, opened by name (online/#try-NAME).
-const { examples } = JSON.parse(readFileSync(new URL("examples.json", import.meta.url), "utf8"));
+const { examples } = JSON.parse(readFileSync(at("docs/guide/examples.json"), "utf8"));
 const list = Object.fromEntries(examples.map(({ name, en, ar }) => {
   if (!/^[a-z0-9-]{1,40}$/.test(name) || !en) throw new Error("bad example: " + name);
   return [name, { en, ar }];
 }));
-writeFileSync(new URL("examples.js", dir), `// Written by internal/online/build.mjs from internal/online/examples.json.\nexport default ${JSON.stringify(list, null, 1)};\n`);
+writeFileSync(new URL("examples.js", dir), `// Written by internal/online/build.mjs from docs/guide/examples.json.\nexport default ${JSON.stringify(list, null, 1)};\n`);
 
 // The example and its result go into the pages, so they show before anything loads.
 const render = await load(dir);

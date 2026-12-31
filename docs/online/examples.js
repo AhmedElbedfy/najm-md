@@ -1,4 +1,4 @@
-// Written by internal/online/build.mjs from internal/online/examples.json.
+// Written by internal/online/build.mjs from docs/guide/examples.json.
 export default {
  "headings": {
   "en": "# Meeting notes\n## Decisions\n### Budget\nWe keep last year's budget.",

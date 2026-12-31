@@ -68,19 +68,19 @@
 .doc .footnotes{font-size:.92em;color:var(--quiet)}
 
 /* The guide */
-.signs{width:100%;table-layout:fixed;margin-top:34px;border-collapse:collapse;border-top:2px solid var(--rule)}
-.signs :is(th,td){padding:12px 14px 12px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
-[dir=rtl] .signs :is(th,td){padding:12px 0 12px 14px}
-.signs thead th{font-size:15px;color:var(--quiet);font-weight:600}
-.signs>thead th:nth-child(1){width:44%}.signs>thead th:nth-child(3){width:7.5em}
-.signs code{display:inline-block;white-space:pre-wrap;unicode-bidi:isolate}
-.signs :is(ul,ol){margin:0;padding-inline-start:1.3em}
-.signs :is(th,td):last-child{text-align:end;padding-inline:0}
-.signs .h{font:600 24px/1.3 Readex,ReadexAr,Plex,PlexAr,sans-serif}
-.signs .q{border-inline-start:4px solid var(--star);padding-inline-start:12px;color:var(--quiet)}
-.signs i{font-style:italic}
-.signs table{width:auto;border-collapse:collapse}.signs table td{padding:3px 12px!important;border:1px solid var(--line);text-align:start!important}
-@media(max-width:560px){.signs{font-size:15.5px}.signs :is(th,td){padding-inline-end:10px}.signs .pill{padding-inline:10px}.signs>thead th:nth-child(3){width:4.6em}}
+.marks{width:100%;table-layout:fixed;margin-top:34px;border-collapse:collapse;border-top:2px solid var(--rule)}
+.marks :is(th,td){padding:12px 14px 12px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+[dir=rtl] .marks :is(th,td){padding:12px 0 12px 14px}
+.marks thead th{font-size:15px;color:var(--quiet);font-weight:600}
+.marks>thead th:nth-child(1){width:44%}.marks>thead th:nth-child(3){width:7.5em}
+.marks code{display:inline-block;white-space:pre-wrap;unicode-bidi:isolate}
+.marks :is(ul,ol){margin:0;padding-inline-start:1.3em}
+.marks :is(th,td):last-child{text-align:end;padding-inline:0}
+.marks .h{font:600 24px/1.3 Readex,ReadexAr,Plex,PlexAr,sans-serif}
+.marks .q{border-inline-start:4px solid var(--star);padding-inline-start:12px;color:var(--quiet)}
+.marks i{font-style:italic}
+.marks table{width:auto;border-collapse:collapse}.marks table td{padding:3px 12px!important;border:1px solid var(--line);text-align:start!important}
+@media(max-width:560px){.marks{font-size:15.5px}.marks :is(th,td){padding-inline-end:10px}.marks .pill{padding-inline:10px}.marks>thead th:nth-child(3){width:4.6em}}
 .drawn{display:grid;margin-top:34px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .drawn>*{min-width:0;padding:22px clamp(16px,2.4vw,28px) 26px}
 .drawn pre{margin:0;font:15px/1.75 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}

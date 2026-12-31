@@ -1,11 +1,11 @@
 # docs
 
 Version: 1.0.0
-Code-SHA256: 5bd9990312885cea551eb6456282145bfdc0ec61703a56820d72b66ceff1f225
+Code-SHA256: c1f69c90ea4fc4cba30d4704257635810d376bc78265ca166bf0e9868bf73df0
 
 **What it does:** Najm's web page, served by GitHub Pages from this folder on `main` (Settings > Pages > Deploy from a branch > `main`, `/docs`), at https://ahmedelbedfy.github.io/najm-md/. The four `.png` files here are the README's pictures.
 
-**Files:** `index.html` (English), `ar/index.html` (Arabic, the same text), `guide/index.html` and `ar/guide/index.html` (how to write Markdown and draw diagrams), `guide/examples.json` (the text of the guide's examples in both languages; Najm online opens them by name), `privacy.html` (the policy the Microsoft Store asks for), `404.html`, `sitemap.xml`, `llms.txt`, `assets/` (one stylesheet, one small script, IBM Plex Sans Arabic for text and Readex Pro for headings, both under the SIL Open Font License, pictures, icons, share cards).
+**Files:** `index.html` (English), `ar/index.html` (Arabic, the same text), `guide/index.html` and `ar/guide/index.html` (how to write Markdown and draw diagrams), `guide/examples.json` (the text of the guide's examples in both languages; Najm online opens them by name), `online/` and `ar/online/` (Najm online, with its own NOTES.md), `privacy.html` (the policy the Microsoft Store asks for), `404.html`, `sitemap.xml`, `llms.txt`, `assets/` (one stylesheet, one small script, IBM Plex Sans Arabic for text and Readex Pro for headings, both under the SIL Open Font License, pictures, icons, share cards).
 
 **How to change it:** plain HTML and CSS, no build. The only script of its own is `assets/theme.js`, the light and dark switch; without it the page follows the system. Change the English and the Arabic page together. On a release, update the version in both pages (button, file names, `softwareVersion`), `llms.txt`, and the dates in `sitemap.xml`. The Microsoft Store address has no language or country in it, so each visitor gets their own. Then run `bash scripts/notes.sh stamp`.
 
