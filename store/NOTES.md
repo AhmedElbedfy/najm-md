@@ -16,9 +16,11 @@ Code-SHA256: 756a7bfedbe6f693e24590ce8bed83ac8c13c58c4122ecc37e0c85e27af36c27
 
 **How to try it:** Windows 11, PowerShell as administrator: `Add-AppxPackage .\najm-X.Y.Z-test.msix -AllowUnsigned`. Remove it in Settings > Apps, or with `Get-AppxPackage Najm.StoreTest | Remove-AppxPackage`.
 
+**Where it is:** https://apps.microsoft.com/detail/9nnrjlgsz163, as "Najm Markdown", since December 31, 2026.
+
 **What is different in a Store copy** (`internal/winsetup/home.go`):
 - Its own folder is `%LOCALAPPDATA%\Packages\<package>\LocalCache\Najm`, not `%APPDATA%\Najm`. **Windows deletes it when the app is uninstalled**, with history, trash and unsaved text. The user's own files stay.
 - Its own single-instance ID, so it runs beside an installed or portable copy.
 - The Store updates it. Najm itself still makes no connection.
 
-**Gotchas:** the Store wants the last part of the version to be 0, and each new upload needs a higher version. A portable copy's Open with entries stay; the Store copy can't remove them, `unregister-open-with.ps1` does. Not checked in CI: the package with Microsoft's signature, Windows 10, and Microsoft's own certification.
+**Gotchas:** the Store wants the last part of the version to be 0, and each new upload needs a higher version. A portable copy's Open with entries stay; the Store copy can't remove them, `unregister-open-with.ps1` does. Not checked in CI: the package with Microsoft's signature, and Windows 10.

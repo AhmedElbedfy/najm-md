@@ -34,7 +34,7 @@ For a file locked with a password, earlier versions, deleted copies and unsaved 
 
 ## Checking a download
 
-Najm isn't signed yet. Every file on the Releases page has a `.sha256` file beside it:
+The copy in the [Microsoft Store](https://apps.microsoft.com/detail/9nnrjlgsz163) is signed by Microsoft. The installer and the zip aren't signed yet. Every file on the Releases page has a `.sha256` file beside it:
 
 ```powershell
 Get-FileHash .\najm-1.0.0.msi -Algorithm SHA256

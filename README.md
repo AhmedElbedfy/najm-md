@@ -10,7 +10,7 @@
 
 **Najm** (نجم, "star") is a fast, offline Markdown viewer and editor for Windows. Double-click any README and read it in a clean, safe read view, press Ctrl+E to change it, keep your own notes in one workspace folder, and lock the ones that hold secrets with a password. Version **1.0.0**.
 
-**[Najm's web page](https://ahmedelbedfy.github.io/najm-md/)** · [بالعربية](https://ahmedelbedfy.github.io/najm-md/ar/)
+**[Get it from the Microsoft Store](https://apps.microsoft.com/detail/9nnrjlgsz163)** · [Najm's web page](https://ahmedelbedfy.github.io/najm-md/) · [بالعربية](https://ahmedelbedfy.github.io/najm-md/ar/)
 
 ![Najm with the editor and the document side by side](docs/split-light.png)
 
@@ -56,15 +56,18 @@ What the lock can't do:
 
 ## Install (Windows 10/11, 64-bit)
 
-| | Installer (`najm-<version>.msi`) | Portable (`najm-<version>-windows.zip`) |
-|---|---|---|
-| For | Everyone on the PC, or many company PCs | You, without administrator rights |
-| Goes in | `C:\Program Files\Najm` | Any folder you choose |
-| Start menu | Yes | No |
-| Open with | Yes | Run `register-open-with.ps1` |
-| Update | Install the newer MSI over it | Replace the files |
+| | [Microsoft Store](https://apps.microsoft.com/detail/9nnrjlgsz163) | Installer (`najm-<version>.msi`) | Portable (`najm-<version>-windows.zip`) |
+|---|---|---|---|
+| For | Most people | Everyone on the PC, or many company PCs | You, in any folder, without administrator rights |
+| Goes in | Windows decides | `C:\Program Files\Najm` | Any folder you choose |
+| Start menu | Yes | Yes | No |
+| Open with | Yes | Yes | Run `register-open-with.ps1` |
+| Update | The Store does it | Install the newer MSI over it | Replace the files |
+| Signed | By Microsoft | Not yet | Not yet |
 
-Both hold the same `najm.exe`. Najm isn't signed yet, so Windows SmartScreen may warn you the first time. Every download has a `.sha256` file beside it. To check one, compare this with it:
+In the Store it is listed as **Najm Markdown**. That copy keeps its own settings and history, so it can run beside one of the other two.
+
+The installer and the zip are on the [Releases page](https://github.com/AhmedElbedfy/najm-md/releases/latest) and hold the same `najm.exe`. They aren't signed yet, so Windows SmartScreen may warn you the first time. Each of them has a `.sha256` file beside it. To check one, compare this with it:
 
 ```powershell
 Get-FileHash .\najm-1.0.0.msi -Algorithm SHA256

@@ -2,6 +2,7 @@
 
 ## Next
 
+- **In the Microsoft Store:** Najm is listed there as [Najm Markdown](https://apps.microsoft.com/detail/9nnrjlgsz163), signed by Microsoft and updated by the Store. The MSI and the zip stay on the Releases page.
 - **Microsoft Store package:** `store/` builds an MSIX around the same `najm.exe`. A copy from the Store keeps history, settings and unsaved text in its own package folder, and runs beside an installed or portable copy. For those two nothing changes: same folder, same ID.
 - CI installs the package beside the portable copy, uses it and removes it.
 
