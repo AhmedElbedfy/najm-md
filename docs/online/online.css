@@ -9,7 +9,7 @@
 [dir=rtl] .start h1{font-size:clamp(28px,4vw,46px);line-height:1.4}
 .start .lead{margin-top:14px;max-width:74ch}
 
-.tool{margin-top:26px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--shade);scroll-margin-top:14px}
+.tool{padding:0;margin-top:26px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--shade);scroll-margin-top:14px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--soft)}
 .acts .gap{flex:1}
 .pill{font:inherit;font-size:15px;line-height:1.4;min-height:44px;padding:6px 14px;border:1px solid var(--quiet);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer}

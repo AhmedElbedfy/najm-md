@@ -85,7 +85,8 @@ for (const p of PAGES) {
   let html = readFileSync(at(p.page), "utf8");
   const trip = await picture(/```mermaid\n([^]*?)```/.exec(md)[1], "trip" + p.tail, p.trip, p.up);
   const result = render(md).html.replace(/<pre><code class="language-mermaid">[^]*?<\/code><\/pre>/, `<figure class="diagram">${trip}</figure>`)
-    .replace(/<(ul|ol) dir="auto">/g, `<$1 dir="${dirName}">`).replace(/<table>/g, `<table dir="${dirName}">`);
+    .replace(/<(ul|ol) dir="auto">/g, `<$1 dir="${dirName}">`).replace(/<table>/g, `<table dir="${dirName}">`)
+    .replace(/<input( checked="")?/g, (all, on) => `${all} aria-label="${p.tail ? (on ? "تمت" : "لم تتم") : on ? "Done" : "Not done"}"`);
   html = fill(html, "example", `<textarea id="text" dir="auto" spellcheck="false" writingsuggestions="false" autocapitalize="off" autocomplete="off" translate="no" aria-label="${p.tail ? "نص Markdown" : "Markdown text"}">\n${esc(md)}</textarea>`);
   html = fill(html, "result", result.trim());
   const flow = /<pre id="flow">```mermaid\n([^]*?)```<\/pre>/.exec(html)[1].replace(/&gt;/g, ">");

@@ -1,7 +1,7 @@
 # docs/online
 
 Version: 1.0.0
-Code-SHA256: 3fb676be39d99731b68e0e5bbd5d824f57cdcb96d34921c517150da65c8efcd2
+Code-SHA256: 4d111f29707585f0010f5d6e8e8783fa96a8999f08f448d0c54e724d2e88c769
 
 **What it does:** Najm online, at https://ahmedelbedfy.github.io/najm-md/online/ and `ar/online/`: Markdown on one side, the finished page on the other.
 

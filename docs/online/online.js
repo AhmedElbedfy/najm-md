@@ -9,13 +9,13 @@ const say = ar ? {
   editor: "نص Markdown", wait: "لحظة، تُحمَّل أداة نجم…", failed: "لم تُحمَّل أداة نجم. نصّك ما زال هنا: انسخه، ثم أعد تحميل الصفحة.",
   slow: "هذا النص ثقيل جدًا على هذه الصفحة. اختصره لتظهر النتيجة.", large: "النص أطول من ميجابايت واحد، وهو حد هذه الصفحة.",
   copy: "انسخ", copied: "نُسخ", copyText: "انسخ النص", noCopy: "المتصفح لم يسمح بالنسخ.", clear: "امسح الكل", undo: "أعد النص",
-  picture: "الرسم", text: "النص", image: "صورة", open: "افتحها في تبويب جديد", noImage: "لا تُعرض الصور في هذه الصفحة.", noLink: "روابط الملفات الأخرى تعمل في برنامج نجم فقط.",
+  done: "تمت", todo: "لم تتم", picture: "الرسم", text: "النص", image: "صورة", open: "افتحها في تبويب جديد", noImage: "لا تُعرض الصور في هذه الصفحة.", noLink: "روابط الملفات الأخرى تعمل في برنامج نجم فقط.",
   diagram: "رسم. زر «النص» يعرض نصّه.", cantDraw: "لا يمكن رسم هذا، فظهر نصّه.", line: "السطر", most: "تُرسم أول 100 رسمة فقط، وهذه تظهر نصًّا.", noMermaid: "لم تُحمَّل أداة الرسم. تحقق من الاتصال ثم عدّل النص.",
 } : {
   editor: "Markdown text", wait: "One moment, Najm is loading…", failed: "Najm couldn’t load. Your text is still here: copy it, then reload the page.",
   slow: "This text is too heavy for this page. Shorten it to see the result.", large: "The text is longer than 1 MB, the limit of this page.",
   copy: "Copy", copied: "Copied", copyText: "Copy text", noCopy: "The browser didn’t allow copying.", clear: "Clear", undo: "Bring it back",
-  picture: "Diagram", text: "Text", image: "Picture", open: "Open in a new tab", noImage: "This page doesn’t show pictures.", noLink: "Links to other files work only in the Najm app.",
+  done: "Done", todo: "Not done", picture: "Diagram", text: "Text", image: "Picture", open: "Open in a new tab", noImage: "This page doesn’t show pictures.", noLink: "Links to other files work only in the Najm app.",
   diagram: "Diagram. The Text button shows its text.", cantDraw: "This diagram can’t be drawn, so its text is shown.", line: "Line", most: "The first 100 diagrams are drawn. This one is shown as text.", noMermaid: "The drawing tool couldn’t load. Check the connection, then change the text.",
 };
 const $ = (id) => document.getElementById(id);
@@ -128,6 +128,7 @@ function show() {
     pre.append(button("copy", say.copy));
     pre.tabIndex = 0;
   }
+  for (const box of body.querySelectorAll("input")) box.setAttribute("aria-label", box.hasAttribute("checked") ? say.done : say.todo);
   // Lists and tables have no direction of their own: they go by their first letter.
   for (const e of body.querySelectorAll("ul, ol, table, blockquote")) {
     const letter = /\p{L}/u.exec(e.textContent);
