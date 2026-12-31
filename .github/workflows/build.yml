@@ -34,6 +34,8 @@ jobs:
         run: bash scripts/core-copy.sh
       - name: NOTES stamps
         run: bash scripts/notes.sh check
+      - name: Najm online has the app's own editor, diagrams and reading code
+        run: node internal/online/build.mjs check
       - name: go.mod is tidy
         run: go mod tidy -diff
       - name: Vet
