@@ -18,4 +18,8 @@ It doesn't do math formulas, wiki links, a note graph, HTML or Word export, or s
 
 - [Source code and guide](https://github.com/AhmedElbedfy/najm-md)
 - [Downloads](https://github.com/AhmedElbedfy/najm-md/releases/latest): MSI installer and portable zip
+
+## Microsoft Store
+
+- [Najm Markdown](https://apps.microsoft.com/detail/9nnrjlgsz163): the same app, signed by Microsoft and updated by the Store
 - [Security](https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md)

@@ -127,7 +127,7 @@ Reviewed against the code for 1.0.0 (Dec 28, 2026), with staticcheck and gosec. 
 | Logs leak secrets | The activity log records events, paths and times, never file contents, secrets, passwords or search words, nor links and pictures inside a locked file. It stays local, for 90 days, capped at 5 MiB a month. |
 | Elevation | The manifest asks for `asInvoker`; Najm never needs admin. The portable copy's Open with registration is per-user (HKCU). Only the MSI needs an administrator. It runs no program, script or download of Najm's with those rights: Windows Installer itself writes the file, the shortcut and the registry values. |
 | Another program replaces the installed `najm.exe` | The MSI installs to Program Files only, where ordinary users can't write, and offers no other folder. The check fails if they could. |
-| A tampered download | Not signed yet. Every release file has a SHA-256, and the MSI holds the exact `najm.exe` that passed the Windows check. Code signing is a later step. |
+| A tampered download | The Store copy is signed by Microsoft. The MSI and the zip are not signed yet. Every release file has a SHA-256, and the MSI holds the exact `najm.exe` that passed the Windows check. Code signing is a later step. |
 | The installed Najm deletes registry entries it shouldn't | Only when it is the copy the MSI installed, only for the current user, and only Najm's own keys and values (`internal/winsetup`, tested beside another app's entries). |
 
 ## Phase checklist (every PR)
