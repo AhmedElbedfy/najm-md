@@ -25,101 +25,133 @@
 <meta property="og:image:alt" content="دليل نجم: كيف تكتب Markdown وترسم بالكتابة">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f9f5ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#090e19" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../../assets/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../assets/najm.svg">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <script src="../../assets/theme.js"></script>
+<script src="../../assets/docs.js" defer></script>
 <link rel="preload" href="../../assets/fonts/readex-pro-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/docs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://ahmedelbedfy.github.io/najm-md/ar/guide/","url":"https://ahmedelbedfy.github.io/najm-md/ar/guide/","headline":"كيف تكتب Markdown","name":"كيف تكتب Markdown: دليل ملفات .md بالعربية | نجم","description":"ما هو ملف .md وكيف تكتب Markdown (ماركداون) بأمثلة: العناوين والقوائم والروابط والجداول والكود، ثم رسوم Mermaid من أول سهم.","inLanguage":"ar","image":"https://ahmedelbedfy.github.io/najm-md/assets/og-guide-ar.png","mainEntityOfPage":"https://ahmedelbedfy.github.io/najm-md/ar/guide/","about":[{"@type":"Thing","name":"Markdown","sameAs":"https://en.wikipedia.org/wiki/Markdown"},{"@type":"Thing","name":"Mermaid","sameAs":"https://mermaid.js.org/"}],"author":{"@type":"Person","@id":"https://ahmedelbedfy.github.io/me/#person","name":"Ahmed Khaled","url":"https://ahmedelbedfy.github.io/me/"},"datePublished":"2027-01-01","dateModified":"2027-01-01"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"نجم","item":"https://ahmedelbedfy.github.io/najm-md/ar/"},{"@type":"ListItem","position":2,"name":"كيف تكتب Markdown","item":"https://ahmedelbedfy.github.io/najm-md/ar/guide/"}]}]}</script>
 <!-- Counts visits to this web page with Athar, Ahmed's own visitor counter. No cookies. The Najm app has no counter and makes no network calls. -->
 <script async src="https://athar.elbedfy.workers.dev/a.js" data-account="qn6mba6vnvkffpcwy3e5"></script>
 </head>
-<body>
+<body class="with-side guide-page">
 <a class="skip" href="#main">انتقل إلى النص</a>
-<header class="wrap top">
+<header class="site-header"><div class="wrap top">
   <a class="home" href="../" aria-label="نجم، الصفحة الرئيسية"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/najm-name-on-dark.svg"><img src="../../assets/najm-name-on-light.svg" alt="Najm, نجم" width="194" height="40"></picture></a>
+  <nav class="top-nav" aria-label="القائمة الرئيسية"><a href="../">الرئيسية</a><a href="./" aria-current="page">الدليل</a><a href="../online/">نجم أونلاين</a><a class="nav-get" href="../#download">نزّل نجم لويندوز</a></nav>
   <div class="tone" role="group" aria-label="الألوان"><button type="button" data-tone="system" aria-pressed="false" aria-label="مثل النظام" title="مثل النظام"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-tone="light" aria-pressed="false" aria-label="فاتح" title="فاتح"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-tone="dark" aria-pressed="false" aria-label="داكن" title="داكن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
-  <nav aria-label="في هذه الصفحة">
-    <a href="../">نجم</a>
-    <a href="#write"><bdi lang="en">Markdown</bdi></a>
-    <a href="#draw">الرسوم</a>
-    <a href="../online/">نجم أونلاين</a>
-    <a href="../../guide/" lang="en" hreflang="en">English</a>
+  <a class="lang-link" href="../../guide/" lang="en" hreflang="en">English</a>
+  <details class="site-menu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>القائمة</span></summary>
+    <nav class="menu-panel" aria-label="القائمة الرئيسية"><a href="../">الرئيسية</a><a href="./" aria-current="page">الدليل</a><a href="../online/">نجم أونلاين</a><a class="nav-get" href="../#download">نزّل نجم لويندوز</a><div class="tone" role="group" aria-label="الألوان"><button type="button" data-tone="system" aria-pressed="false" aria-label="مثل النظام" title="مثل النظام"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-tone="light" aria-pressed="false" aria-label="فاتح" title="فاتح"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-tone="dark" aria-pressed="false" aria-label="داكن" title="داكن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div></nav>
+  </details>
+</div></header>
+
+<div class="shell">
+  <nav class="sidebar" aria-label="في هذا الدليل">
+<div class="side-group"><p class="side-title">البداية</p><ul class="side-list"><li><a href="#what"><span class="side-name">ما هو .md؟</span></a></li><li><a href="#sheet"><span class="side-name">كل العلامات</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Markdown</p><ul class="side-list"><li><a href="#headings"><span class="side-name">العناوين</span><code dir="ltr">#</code></a></li><li><a href="#bold-italic"><span class="side-name">عريض ومائل</span><code dir="ltr">**</code></a></li><li><a href="#paragraphs"><span class="side-name">الفقرات</span><code dir="ltr">↵</code></a></li><li><a href="#list"><span class="side-name">القوائم</span><code dir="ltr">-</code></a></li><li><a href="#steps"><span class="side-name">خطوات مرقمة</span><code dir="ltr">1.</code></a></li><li><a href="#tasks"><span class="side-name">قوائم المهام</span><code dir="ltr">[ ]</code></a></li><li><a href="#link"><span class="side-name">الروابط</span><code dir="ltr">[]()</code></a></li><li><a href="#picture"><span class="side-name">الصور</span><code dir="ltr">![]()</code></a></li><li><a href="#table"><span class="side-name">الجداول</span><code dir="ltr">|</code></a></li><li><a href="#quote"><span class="side-name">الاقتباس والخطوط</span><code dir="ltr">&gt;</code></a></li><li><a href="#code"><span class="side-name">الأوامر والكود</span><code dir="ltr">`</code></a></li><li><a href="#footnote"><span class="side-name">الحواشي</span><code dir="ltr">[^1]</code></a></li></ul></div>
+<div class="side-group"><p class="side-title">الرسوم</p><ul class="side-list"><li><a href="#first-diagram"><span class="side-name">أول رسم</span></a></li><li><a href="#flowchart"><span class="side-name">مخطط بسؤال</span></a></li><li><a href="#network-map"><span class="side-name">خريطة شبكة</span></a></li><li><a href="#sequence"><span class="side-name">من يقول ماذا</span></a></li><li><a href="#states"><span class="side-name">مراحل يمر بها شيء</span></a></li><li><a href="#plan"><span class="side-name">خطة بالتواريخ</span></a></li><li><a href="#pie"><span class="side-name">رسم دائري</span></a></li><li><a href="#more"><span class="side-name">أنواع أخرى وأخطاء</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">الحدود</p><ul class="side-list"><li><a href="#limits"><span class="side-name">ما لا يعرضه نجم</span></a></li></ul></div>
   </nav>
-</header>
-<main id="main" class="guide">
-<div class="wrap hero">
-  <p class="tag"><span class="st" aria-hidden="true"></span>الدليل</p>
-  <h1>كيف تكتب <bdi lang="en">Markdown</bdi></h1>
-  <p class="lead">تبدأ بعنوان واحد وتنتهي برسم كامل. كل مثال يعرض ما تكتبه بجانب ما تراه.</p>
-  <nav class="toc" aria-label="في هذا الدليل"><ul>
-    <li><a href="#what"><span>ما هو ملف <bdi dir="ltr">.md</bdi>؟</span></a></li><li><a href="#sheet"><span>كل العلامات في صفحة</span></a></li><li><a href="#write"><span>اكتب <bdi lang="en">Markdown</bdi></span></a></li><li><a href="#draw"><span>ارسم بالكتابة</span></a></li><li><a href="#limits"><span>ما لا يعرضه نجم</span></a></li>
-  </ul></nav>
-</div>
-<section class="soft" id="what" aria-labelledby="what-h"><div class="wrap halves">
-  <h2 id="what-h">ما هو ملف <bdi dir="ltr">.md</bdi>؟</h2>
-  <div>
-    <p>الملف الذي ينتهي اسمه بـ<code dir="ltr">.md</code> هو ملف <bdi lang="en">Markdown</bdi> (ماركداون): نص عادي فيه علامات قليلة تحدد شكله. <code dir="ltr">#</code> تصنع عنوانًا، و<code dir="ltr">-</code> تبدأ قائمة.</p>
-    <p><strong>لتفتحه</strong> يكفي أي محرر نصوص، حتى المفكرة، لكنك سترى العلامات نفسها. أما برنامج <bdi lang="en">Markdown</bdi> مثل <a href="../">نجم</a> فيعرض الصفحة مكتملة. ولتنشئ ملفًا جديدًا، احفظ ملفًا نصيًّا باسم مثل <code dir="ltr">notes.md</code>.</p>
-  </div>
-</div></section>
-<section id="sheet" aria-labelledby="sheet-h"><div class="wrap">
-  <h2 id="sheet-h">كل العلامات في صفحة</h2>
-<p class="after">أشهر علامات <bdi lang="en">Markdown</bdi>. اختر واحدة لترى مثالها.</p>
-<ul class="signlist"><li><a href="#headings">عنوان</a><span><code dir="ltr"># Title</code></span></li><li><a href="#bold-italic">خط عريض</a><span><code dir="ltr">**word**</code></span></li><li><a href="#bold-italic">خط مائل</a><span><code dir="ltr">*word*</code></span></li><li><a href="#bold-italic">نص مشطوب</a><span><code dir="ltr">~~word~~</code></span></li><li><a href="#paragraphs">فقرة جديدة</a><span>سطر فارغ</span></li><li><a href="#list">قائمة</a><span><code dir="ltr">- item</code></span></li><li><a href="#steps">خطوات مرقمة</a><span><code dir="ltr">1. step</code></span></li><li><a href="#tasks">مهمة</a><span><code dir="ltr">- [ ] task</code></span></li><li><a href="#link">رابط</a><span><code dir="ltr">[words](address)</code></span></li><li><a href="#picture">صورة</a><span><code dir="ltr">![words](picture.png)</code></span></li><li><a href="#table">جدول</a><span><code dir="ltr">| one | two |</code></span></li><li><a href="#quote">اقتباس</a><span><code dir="ltr">&gt; words</code></span></li><li><a href="#quote">خط بعرض الصفحة</a><span><code dir="ltr">---</code></span></li><li><a href="#code">أمر</a><span><code dir="ltr">`command`</code></span></li><li><a href="#footnote">حاشية</a><span><code dir="ltr">[^1]</code></span></li><li><a href="#first-diagram">رسم</a><span><code dir="ltr">```mermaid</code></span></li></ul>
-</div></section>
-<section class="soft" id="write" aria-labelledby="write-h"><div class="wrap">
-  <h2 id="write-h">اكتب <bdi lang="en">Markdown</bdi></h2>
-  <p class="after">في نجم، افتح ملفًا واضغط <bdi>Ctrl+E</bdi> واختر <bdi lang="en">Split</bdi>: تكتب في جهة وترى الصفحة في الجهة الأخرى. والأزرار فوق النص تكتب لك كثيرًا من هذه العلامات.</p>
-<article class="ex" id="headings">
-  <h3>العناوين</h3>
-  <p>ضع <code dir="ltr">#</code> ثم مسافة قبل الكلمات. وكلما زادت العلامات صغر العنوان، حتى ست علامات.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-headings" aria-label="جرّبه: العناوين">جرّبه</a></p><pre class="text-in" dir="rtl"># ملاحظات الاجتماع
+
+  <main id="main" class="shell-main">
+    <div class="jump-bar">
+      <details class="jump-nav">
+        <summary><span class="jump-label">في هذا الدليل</span><span class="jump-current">ما هو .md؟</span></summary>
+        <nav class="jump-panel" aria-label="في هذا الدليل">
+<div class="side-group"><p class="side-title">البداية</p><ul class="side-list"><li><a href="#what"><span class="side-name">ما هو .md؟</span></a></li><li><a href="#sheet"><span class="side-name">كل العلامات</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Markdown</p><ul class="side-list"><li><a href="#headings"><span class="side-name">العناوين</span><code dir="ltr">#</code></a></li><li><a href="#bold-italic"><span class="side-name">عريض ومائل</span><code dir="ltr">**</code></a></li><li><a href="#paragraphs"><span class="side-name">الفقرات</span><code dir="ltr">↵</code></a></li><li><a href="#list"><span class="side-name">القوائم</span><code dir="ltr">-</code></a></li><li><a href="#steps"><span class="side-name">خطوات مرقمة</span><code dir="ltr">1.</code></a></li><li><a href="#tasks"><span class="side-name">قوائم المهام</span><code dir="ltr">[ ]</code></a></li><li><a href="#link"><span class="side-name">الروابط</span><code dir="ltr">[]()</code></a></li><li><a href="#picture"><span class="side-name">الصور</span><code dir="ltr">![]()</code></a></li><li><a href="#table"><span class="side-name">الجداول</span><code dir="ltr">|</code></a></li><li><a href="#quote"><span class="side-name">الاقتباس والخطوط</span><code dir="ltr">&gt;</code></a></li><li><a href="#code"><span class="side-name">الأوامر والكود</span><code dir="ltr">`</code></a></li><li><a href="#footnote"><span class="side-name">الحواشي</span><code dir="ltr">[^1]</code></a></li></ul></div>
+<div class="side-group"><p class="side-title">الرسوم</p><ul class="side-list"><li><a href="#first-diagram"><span class="side-name">أول رسم</span></a></li><li><a href="#flowchart"><span class="side-name">مخطط بسؤال</span></a></li><li><a href="#network-map"><span class="side-name">خريطة شبكة</span></a></li><li><a href="#sequence"><span class="side-name">من يقول ماذا</span></a></li><li><a href="#states"><span class="side-name">مراحل يمر بها شيء</span></a></li><li><a href="#plan"><span class="side-name">خطة بالتواريخ</span></a></li><li><a href="#pie"><span class="side-name">رسم دائري</span></a></li><li><a href="#more"><span class="side-name">أنواع أخرى وأخطاء</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">الحدود</p><ul class="side-list"><li><a href="#limits"><span class="side-name">ما لا يعرضه نجم</span></a></li></ul></div>
+        </nav>
+      </details>
+    </div>
+
+    <div class="guide-hero">
+      <p class="tag"><span class="st" aria-hidden="true"></span>الدليل</p>
+      <h1>كيف تكتب <bdi lang="en">Markdown</bdi></h1>
+      <p class="lead">تبدأ بعنوان واحد وتنتهي برسم كامل. كل مثال يعرض ما تكتبه بجانب ما تراه، مع زر للتجربة.</p>
+    </div>
+
+    <section class="guide-section" id="what" aria-labelledby="what-h">
+      <h2 id="what-h">ما هو ملف <bdi dir="ltr">.md</bdi>؟</h2>
+      <div class="intro-card">
+        <p>الملف الذي ينتهي اسمه بـ<code dir="ltr">.md</code> هو ملف <bdi lang="en">Markdown</bdi> (ماركداون): نص عادي فيه علامات قليلة تحدد شكله. <code dir="ltr">#</code> تصنع عنوانًا، و<code dir="ltr">-</code> تبدأ قائمة.</p><p><strong>لتفتحه</strong> يكفي أي محرر نصوص، حتى المفكرة، لكنك سترى العلامات نفسها. أما برنامج <bdi lang="en">Markdown</bdi> مثل <a href="../">نجم</a> فيعرض الصفحة مكتملة. ولتنشئ ملفًا جديدًا، احفظ ملفًا نصيًّا باسم مثل <code dir="ltr">notes.md</code>.</p>
+      </div>
+    </section>
+
+    <section class="guide-section" id="sheet" aria-labelledby="sheet-h">
+      <h2 id="sheet-h">كل العلامات في صفحة</h2>
+      <p class="after">أشهر علامات <bdi lang="en">Markdown</bdi> مقسّمة لتجد ما تبحث عنه بسرعة. اختر أي علامة للانتقال إلى مثالها.</p>
+      <div class="filter-bar"><label class="vh" for="sign-filter">تصفية العلامات</label><input id="sign-filter" class="filter-input" type="search" placeholder="ابحث في العلامات (مثل: جدول، عريض، رسم)…" autocomplete="off"></div>
+<div class="ref-groups"><div class="ref-group"><h3>النص</h3><ul class="ref-list"><li><a href="#headings">عنوان</a><code dir="ltr"># Title</code></li><li><a href="#bold-italic">خط عريض</a><code dir="ltr">**word**</code></li><li><a href="#bold-italic">خط مائل</a><code dir="ltr">*word*</code></li><li><a href="#bold-italic">نص مشطوب</a><code dir="ltr">~~word~~</code></li><li><a href="#paragraphs">فقرة جديدة</a><span class="ref-syntax">سطر فارغ</span></li></ul></div><div class="ref-group"><h3>القوائم والمهام</h3><ul class="ref-list"><li><a href="#list">قائمة</a><code dir="ltr">- item</code></li><li><a href="#steps">خطوات مرقمة</a><code dir="ltr">1. step</code></li><li><a href="#tasks">مهمة</a><code dir="ltr">- [ ] task</code></li></ul></div><div class="ref-group"><h3>الروابط والصور والجداول</h3><ul class="ref-list"><li><a href="#link">رابط</a><code dir="ltr">[words](address)</code></li><li><a href="#picture">صورة</a><code dir="ltr">![words](picture.png)</code></li><li><a href="#table">جدول</a><code dir="ltr">| one | two |</code></li><li><a href="#quote">اقتباس</a><code dir="ltr">&gt; words</code></li><li><a href="#quote">خط بعرض الصفحة</a><code dir="ltr">---</code></li></ul></div><div class="ref-group"><h3>الكود والحواشي والرسوم</h3><ul class="ref-list"><li><a href="#code">أمر</a><code dir="ltr">`command`</code></li><li><a href="#footnote">حاشية</a><code dir="ltr">[^1]</code></li><li><a href="#first-diagram">رسم</a><code dir="ltr">```mermaid</code></li></ul></div></div>
+<p id="filter-empty" class="filter-empty" role="status">لا توجد علامات مطابقة. امسح البحث لعرض كل العلامات.</p>
+    </section>
+
+    <section class="guide-section" id="write" aria-labelledby="write-h">
+      <h2 id="write-h">اكتب <bdi lang="en">Markdown</bdi></h2>
+      <p class="after">في نجم، افتح ملفًا واضغط <bdi>Ctrl+E</bdi> واختر <bdi lang="en">Split</bdi>: تكتب في جهة وترى الصفحة في الجهة الأخرى. والأزرار فوق النص تكتب لك كثيرًا من هذه العلامات.</p>
+      <article class="ex" id="headings">
+  <div class="ex-head"><h3>العناوين</h3></div>
+  <p class="ex-desc">ضع <code dir="ltr">#</code> ثم مسافة قبل الكلمات. وكلما زادت العلامات صغر العنوان، حتى ست علامات.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: العناوين">نسخ</button><a class="tryit" href="../online/#try-headings" aria-label="جرّبه: العناوين">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl"># ملاحظات الاجتماع
 ## القرارات
 ### الميزانية
 نبقى على ميزانية العام الماضي.</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p class="big h1">ملاحظات الاجتماع</p>
+      <div class="seen"><p class="cap">ما تراه</p><p class="big h1">ملاحظات الاجتماع</p>
 <p class="big h2">القرارات</p>
 <p class="big h3">الميزانية</p>
 <p>نبقى على ميزانية العام الماضي.</p></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="bold-italic">
-  <h3>عريض ومائل ومشطوب</h3>
-  <p>ضع العلامات على جانبي الكلمات، دون مسافة بينها وبين الكلام.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-bold-italic" aria-label="جرّبه: عريض ومائل ومشطوب">جرّبه</a></p><pre class="text-in" dir="rtl">هذه الكلمة **عريضة**، وهذه *مائلة*، وهذه ~~مشطوبة~~.</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p>هذه الكلمة <strong>عريضة</strong>، وهذه <em>مائلة</em>، وهذه <s>مشطوبة</s>.</p></div>
+  <div class="ex-head"><h3>عريض ومائل ومشطوب</h3></div>
+  <p class="ex-desc">ضع العلامات على جانبي الكلمات، دون مسافة بينها وبين الكلام.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: عريض ومائل ومشطوب">نسخ</button><a class="tryit" href="../online/#try-bold-italic" aria-label="جرّبه: عريض ومائل ومشطوب">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">هذه الكلمة **عريضة**، وهذه *مائلة*، وهذه ~~مشطوبة~~.</pre></div>
+      <div class="seen"><p class="cap">ما تراه</p><p>هذه الكلمة <strong>عريضة</strong>، وهذه <em>مائلة</em>، وهذه <s>مشطوبة</s>.</p></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="paragraphs">
-  <h3>الفقرات والسطور الجديدة</h3>
-  <p>اترك سطرًا فارغًا لتبدأ فقرة. ضغطة <bdi>Enter</bdi> واحدة تصل السطرين معًا، فإن أردت سطرًا جديدًا دون فراغ فأنهِ السطر بشرطة مائلة عكسية.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-paragraphs" aria-label="جرّبه: الفقرات والسطور الجديدة">جرّبه</a></p><pre class="text-in" dir="rtl">هذه الفقرة الأولى.
+  <div class="ex-head"><h3>الفقرات والسطور الجديدة</h3></div>
+  <p class="ex-desc">اترك سطرًا فارغًا لتبدأ فقرة. ضغطة <bdi>Enter</bdi> واحدة تصل السطرين معًا، فإن أردت سطرًا جديدًا دون فراغ فأنهِ السطر بشرطة مائلة عكسية.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الفقرات والسطور الجديدة">نسخ</button><a class="tryit" href="../online/#try-paragraphs" aria-label="جرّبه: الفقرات والسطور الجديدة">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">هذه الفقرة الأولى.
 
 وهذه الفقرة الثانية.\
 وهذا سطر جديد تحتها.</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p>هذه الفقرة الأولى.</p>
+      <div class="seen"><p class="cap">ما تراه</p><p>هذه الفقرة الأولى.</p>
 <p>وهذه الفقرة الثانية.<br>
 وهذا سطر جديد تحتها.</p></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="list">
-  <h3>القوائم</h3>
-  <p>ابدأ كل بند بـ<code dir="ltr">-</code> ثم مسافة. ومسافتان قبلها تجعلان البند تابعًا لما فوقه.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-list" aria-label="جرّبه: القوائم">جرّبه</a></p><pre class="text-in" dir="rtl">- خبز
+  <div class="ex-head"><h3>القوائم</h3></div>
+  <p class="ex-desc">ابدأ كل بند بـ<code dir="ltr">-</code> ثم مسافة. ومسافتان قبلها تجعلان البند تابعًا لما فوقه.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: القوائم">نسخ</button><a class="tryit" href="../online/#try-list" aria-label="جرّبه: القوائم">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">- خبز
 - فاكهة
   - تفاح
   - تمر
 - لبن</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><ul>
+      <div class="seen"><p class="cap">ما تراه</p><ul>
 <li>خبز</li>
 <li>فاكهة
 <ul>
@@ -129,65 +161,80 @@
 </li>
 <li>لبن</li>
 </ul></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="steps">
-  <h3>الخطوات المرقمة</h3>
-  <p>اكتب رقمًا ثم نقطة ثم مسافة. وفي نجم يكتب <bdi>Enter</bdi> الرقم التالي بدلًا منك.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-steps" aria-label="جرّبه: الخطوات المرقمة">جرّبه</a></p><pre class="text-in" dir="rtl">1. أطفئه
+  <div class="ex-head"><h3>الخطوات المرقمة</h3></div>
+  <p class="ex-desc">اكتب رقمًا ثم نقطة ثم مسافة. وفي نجم يكتب <bdi>Enter</bdi> الرقم التالي بدلًا منك.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الخطوات المرقمة">نسخ</button><a class="tryit" href="../online/#try-steps" aria-label="جرّبه: الخطوات المرقمة">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">1. أطفئه
 2. انتظر عشر ثوانٍ
 3. شغّله</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><ol>
+      <div class="seen"><p class="cap">ما تراه</p><ol>
 <li>أطفئه</li>
 <li>انتظر عشر ثوانٍ</li>
 <li>شغّله</li>
 </ol></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="tasks">
-  <h3>قوائم المهام</h3>
-  <p><code dir="ltr">[ ]</code> مهمة لم تتم، و<code dir="ltr">[x]</code> مهمة تمت. اترك المسافة بين القوسين.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-tasks" aria-label="جرّبه: قوائم المهام">جرّبه</a></p><pre class="text-in" dir="rtl">- [x] احجز القاعة
+  <div class="ex-head"><h3>قوائم المهام</h3></div>
+  <p class="ex-desc"><code dir="ltr">[ ]</code> مهمة لم تتم، و<code dir="ltr">[x]</code> مهمة تمت. اترك المسافة بين القوسين.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: قوائم المهام">نسخ</button><a class="tryit" href="../online/#try-tasks" aria-label="جرّبه: قوائم المهام">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">- [x] احجز القاعة
 - [ ] أرسل الدعوة
 - [ ] اطبع جدول الأعمال</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><ul>
+      <div class="seen"><p class="cap">ما تراه</p><ul>
 <li class="did"><span class="vh">تمت: </span>احجز القاعة</li>
 <li class="todo"><span class="vh">لم تتم: </span>أرسل الدعوة</li>
 <li class="todo"><span class="vh">لم تتم: </span>اطبع جدول الأعمال</li>
 </ul></div>
+    </div>
   </div>
-  <p class="small">في نجم تُعلّم المهمة داخل النص: غيّر <code dir="ltr">[ ]</code> إلى <code dir="ltr">[x]</code>.</p>
+  <p class="guide-note">في نجم تُعلّم المهمة داخل النص: غيّر <code dir="ltr">[ ]</code> إلى <code dir="ltr">[x]</code>.</p>
 </article>
 <article class="ex" id="link">
-  <h3>الروابط</h3>
-  <p>الكلمات بين قوسين مربعين، وبعدهما مباشرة العنوان بين قوسين عاديين.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-link" aria-label="جرّبه: الروابط">جرّبه</a></p><pre class="text-in" dir="rtl">اقرأ المزيد في [صفحة نجم](https://ahmedelbedfy.github.io/najm-md/ar/).</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p>اقرأ المزيد في <a href="../">صفحة نجم</a>.</p></div>
+  <div class="ex-head"><h3>الروابط</h3></div>
+  <p class="ex-desc">الكلمات بين قوسين مربعين، وبعدهما مباشرة العنوان بين قوسين عاديين.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الروابط">نسخ</button><a class="tryit" href="../online/#try-link" aria-label="جرّبه: الروابط">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">اقرأ المزيد في [صفحة نجم](https://ahmedelbedfy.github.io/najm-md/ar/).</pre></div>
+      <div class="seen"><p class="cap">ما تراه</p><p>اقرأ المزيد في <a href="../">صفحة نجم</a>.</p></div>
+    </div>
   </div>
-  <p class="small">لتفتح ملاحظة أخرى من المجلد نفسه، اكتب اسمها مكان العنوان: <code dir="ltr">[Plan](plan.md)</code>.</p>
+  <p class="guide-note">لتفتح ملاحظة أخرى من المجلد نفسه، اكتب اسمها مكان العنوان: <code dir="ltr">[Plan](plan.md)</code>.</p>
 </article>
 <article class="ex" id="picture">
-  <h3>الصور</h3>
-  <p>مثل الرابط، وقبله <code dir="ltr">!</code>. والكلمات تصف الصورة لمن لا يراها.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span></p><pre class="text-in" dir="rtl">![شعار نجم](najm.png)</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><img src="../../assets/najm.svg" width="96" height="96" loading="lazy" decoding="async" alt="شعار نجم"></div>
+  <div class="ex-head"><h3>الصور</h3></div>
+  <p class="ex-desc">مثل الرابط، وقبله <code dir="ltr">!</code>. والكلمات تصف الصورة لمن لا يراها.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الصور">نسخ</button></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">![شعار نجم](najm.png)</pre></div>
+      <div class="seen"><p class="cap">ما تراه</p><img src="../../assets/najm.svg" width="96" height="96" loading="lazy" decoding="async" alt="شعار نجم"></div>
+    </div>
   </div>
-  <p class="small">يعرض نجم صور <bdi lang="en">PNG</bdi> و<bdi lang="en">JPEG</bdi> و<bdi lang="en">GIF</bdi> و<bdi lang="en">WebP</bdi> من مجلد ملفك، ولا ينزّل صورًا من الإنترنت أبدًا.</p>
+  <p class="guide-note">يعرض نجم صور <bdi lang="en">PNG</bdi> و<bdi lang="en">JPEG</bdi> و<bdi lang="en">GIF</bdi> و<bdi lang="en">WebP</bdi> من مجلد ملفك، ولا ينزّل صورًا من الإنترنت أبدًا.</p>
 </article>
 <article class="ex" id="table">
-  <h3>الجداول</h3>
-  <p>ضع <code dir="ltr">|</code> بين الأعمدة. والسطر الثاني من الشرطات يفصل رأس الجدول عن باقيه.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-table" aria-label="جرّبه: الجداول">جرّبه</a></p><pre class="text-in" dir="rtl">| اليوم | الموضوع |
+  <div class="ex-head"><h3>الجداول</h3></div>
+  <p class="ex-desc">ضع <code dir="ltr">|</code> بين الأعمدة. والسطر الثاني من الشرطات يفصل رأس الجدول عن باقيه.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الجداول">نسخ</button><a class="tryit" href="../online/#try-table" aria-label="جرّبه: الجداول">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">| اليوم | الموضوع |
 | --- | --- |
 | الأحد | التخطيط |
 | الاثنين | البناء |
 | الثلاثاء | الاختبار |</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><table>
+      <div class="seen"><p class="cap">ما تراه</p><table>
 <thead>
 <tr>
 <th>اليوم</th>
@@ -209,89 +256,108 @@
 </tr>
 </tbody>
 </table></div>
+    </div>
   </div>
-  <p class="small">لا يلزم أن تتساوى الأعمدة في النص. وزر الجدول في نجم يعطيك جدولًا فارغًا.</p>
+  <p class="guide-note">لا يلزم أن تتساوى الأعمدة في النص. وزر الجدول في نجم يعطيك جدولًا فارغًا.</p>
 </article>
 <article class="ex" id="quote">
-  <h3>الاقتباس والخط الفاصل</h3>
-  <p><code dir="ltr">&gt;</code> تبدأ اقتباسًا. وثلاث شرطات فوقها سطر فارغ ترسم خطًّا بعرض الصفحة.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-quote" aria-label="جرّبه: الاقتباس والخط الفاصل">جرّبه</a></p><pre class="text-in" dir="rtl">&gt; قِس مرتين واقطع مرة.
+  <div class="ex-head"><h3>الاقتباس والخط الفاصل</h3></div>
+  <p class="ex-desc"><code dir="ltr">&gt;</code> تبدأ اقتباسًا. وثلاث شرطات فوقها سطر فارغ ترسم خطًّا بعرض الصفحة.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الاقتباس والخط الفاصل">نسخ</button><a class="tryit" href="../online/#try-quote" aria-label="جرّبه: الاقتباس والخط الفاصل">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">&gt; قِس مرتين واقطع مرة.
 
 ---
 
 يستمر النص تحت الخط.</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><blockquote>
+      <div class="seen"><p class="cap">ما تراه</p><blockquote>
 <p>قِس مرتين واقطع مرة.</p>
 </blockquote>
 <hr>
 <p>يستمر النص تحت الخط.</p></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="code">
-  <h3>الأوامر والكود</h3>
-  <p>العلامة <code dir="ltr">`</code> على جانبي الأمر تميّزه داخل الجملة. ولعدة أسطر، ضع ثلاثًا منها فوقها وثلاثًا تحتها. والكلمة بعد الثلاث الأولى اسم اللغة، ويمكنك تركها.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-code" aria-label="جرّبه: الأوامر والكود">جرّبه</a></p><pre class="text-in" dir="auto">اكتب `ipconfig` ثم اضغط Enter.
+  <div class="ex-head"><h3>الأوامر والكود</h3></div>
+  <p class="ex-desc">العلامة <code dir="ltr">`</code> على جانبي الأمر تميّزه داخل الجملة. ولعدة أسطر، ضع ثلاثًا منها فوقها وثلاثًا تحتها. والكلمة بعد الثلاث الأولى اسم اللغة، ويمكنك تركها.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الأوامر والكود">نسخ</button><a class="tryit" href="../online/#try-code" aria-label="جرّبه: الأوامر والكود">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="auto">اكتب `ipconfig` ثم اضغط Enter.
 
 ```powershell
 ping 192.0.2.1
 ipconfig /all
 ```</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p>اكتب <code>ipconfig</code> ثم اضغط Enter.</p>
+      <div class="seen"><p class="cap">ما تراه</p><p>اكتب <code>ipconfig</code> ثم اضغط Enter.</p>
 <pre class="text-in" dir="ltr">ping 192.0.2.1
 ipconfig /all</pre></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="footnote">
-  <h3>الحواشي</h3>
-  <p>ضع علامة في النص، واكتب الحاشية في أي مكان تحته. وتظهر في آخر الصفحة.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-footnote" aria-label="جرّبه: الحواشي">جرّبه</a></p><pre class="text-in" dir="rtl">انتقل الاجتماع إلى يوم الأحد.[^1]
+  <div class="ex-head"><h3>الحواشي</h3></div>
+  <p class="ex-desc">ضع علامة في النص، واكتب الحاشية في أي مكان تحته. وتظهر في آخر الصفحة.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: الحواشي">نسخ</button><a class="tryit" href="../online/#try-footnote" aria-label="جرّبه: الحواشي">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="rtl">انتقل الاجتماع إلى يوم الأحد.[^1]
 
 [^1]: القاعة كانت محجوزة يوم الاثنين.</pre></div>
-    <div class="seen"><p class="cap">ما تراه</p><p>انتقل الاجتماع إلى يوم الأحد.<sup>1</sup></p>
+      <div class="seen"><p class="cap">ما تراه</p><p>انتقل الاجتماع إلى يوم الأحد.<sup>1</sup></p>
 <hr><ol class="notes"><li><p>القاعة كانت محجوزة يوم الاثنين.</p>
 </li></ol></div>
+    </div>
   </div>
 </article>
-</div></section>
-<section id="draw" aria-labelledby="draw-h"><div class="wrap">
-  <h2 id="draw-h">ارسم بالكتابة</h2>
-  <p class="after">الرسم نص أيضًا. تكتبه بلغة صغيرة للمربعات والأسهم اسمها <strong><bdi lang="en">Mermaid</bdi></strong>، ويرسمه نجم على جهازك. ويرسمه كذلك <bdi lang="en">GitHub</bdi> وكثير من أدوات <bdi lang="en">Markdown</bdi> الأخرى.</p>
-<article class="ex" id="first-diagram">
-  <h3>رسمك الأول</h3>
-  <p>يبدأ الرسم بـ<code dir="ltr">```mermaid</code> وينتهي بـ<code dir="ltr">```</code>. و<code dir="ltr">flowchart LR</code> تعني مربعات من اليسار إلى اليمين، و<code dir="ltr">--&gt;</code> سهم.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-first-diagram" aria-label="جرّبه: رسمك الأول">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+    </section>
+
+    <section class="guide-section" id="draw" aria-labelledby="draw-h">
+      <h2 id="draw-h">ارسم بالكتابة</h2>
+      <p class="after">الرسم نص أيضًا. يُكتب بلغة <strong><bdi lang="en">Mermaid</bdi></strong> الصغيرة للمربعات والأسهم، ويرسمه نجم على جهازك. ويرسمه <bdi lang="en">GitHub</bdi> وأدوات <bdi lang="en">Markdown</bdi> كثيرة أيضًا.</p>
+      <article class="ex" id="first-diagram">
+  <div class="ex-head"><h3>رسمك الأول</h3></div>
+  <p class="ex-desc">يبدأ الرسم بـ<code dir="ltr">```mermaid</code> وينتهي بـ<code dir="ltr">```</code>. و<code dir="ltr">flowchart LR</code> تعني مربعات من اليسار إلى اليمين، و<code dir="ltr">--&gt;</code> سهم.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: رسمك الأول">نسخ</button><a class="tryit" href="../online/#try-first-diagram" aria-label="جرّبه: رسمك الأول">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 flowchart LR
   A["البيت"] --&gt; B["العمل"]
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-first-diagram-ar-dark.svg"><img src="../../assets/diagram-first-diagram-ar-light.svg" width="426" height="63" loading="lazy" decoding="async" alt="مربعان، البيت والعمل، وسهم من البيت إلى العمل."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-first-diagram-ar-dark.svg"><img src="../../assets/diagram-first-diagram-ar-light.svg" width="426" height="63" loading="lazy" decoding="async" alt="مربعان، البيت والعمل، وسهم من البيت إلى العمل."></picture></div>
+    </div>
   </div>
-  <p class="small">في نجم، اضغط زر <bdi lang="en">Code block</bdi>، ثم اكتب <code dir="ltr">mermaid</code> بعد العلامات الثلاث الأولى. ولترسم من اليمين إلى اليسار اكتب <code dir="ltr">RL</code> بدل <code dir="ltr">LR</code>.</p>
+  <p class="guide-note">في نجم، اضغط زر <bdi lang="en">Code block</bdi>، ثم اكتب <code dir="ltr">mermaid</code> بعد العلامات الثلاث الأولى. ولترسم من اليمين إلى اليسار اكتب <code dir="ltr">RL</code> بدل <code dir="ltr">LR</code>.</p>
 </article>
 <article class="ex" id="flowchart">
-  <h3>مخطط فيه سؤال</h3>
-  <p>أعطِ كل مربع حرفًا، واكتب كلماته بين قوسين. وبعدها يكفي الحرف وحده. و<code dir="ltr">TD</code> تعني من أعلى إلى أسفل.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-flowchart" aria-label="جرّبه: مخطط فيه سؤال">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>مخطط فيه سؤال</h3></div>
+  <p class="ex-desc">أعطِ كل مربع حرفًا، واكتب كلماته بين قوسين. وبعدها يكفي الحرف وحده. و<code dir="ltr">TD</code> تعني من أعلى إلى أسفل.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: مخطط فيه سؤال">نسخ</button><a class="tryit" href="../online/#try-flowchart" aria-label="جرّبه: مخطط فيه سؤال">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 flowchart TD
   A["الإنترنت مقطوع"] --&gt; B["أعد تشغيل الراوتر"]
   B --&gt; C{"هل عاد؟"}
   C --&gt;|نعم| D["تم"]
   C --&gt;|لا| E["اتصل بالدعم"]
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-flow-ar-dark.svg"><img src="../../assets/diagram-flow-ar-light.svg" width="426" height="509" loading="lazy" decoding="async" alt="مخطط خطوات: الإنترنت مقطوع، ثم أعد تشغيل الراوتر، ثم سؤال: هل عاد؟ نعم تؤدي إلى تم، ولا تؤدي إلى اتصل بالدعم."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-flow-ar-dark.svg"><img src="../../assets/diagram-flow-ar-light.svg" width="426" height="509" loading="lazy" decoding="async" alt="مخطط خطوات: الإنترنت مقطوع، ثم أعد تشغيل الراوتر، ثم سؤال: هل عاد؟ نعم تؤدي إلى تم، ولا تؤدي إلى اتصل بالدعم."></picture></div>
+    </div>
   </div>
 </article>
 <div class="sheet"><table><caption>المربعات والأسهم في المخطط</caption><thead><tr><th scope="col">اكتب</th><th scope="col">تحصل على</th></tr></thead><tbody><tr><td><code dir="ltr">A["words"]</code></td><td>مربع</td></tr><tr><td><code dir="ltr">A("words")</code></td><td>مربع بأركان مستديرة</td></tr><tr><td><code dir="ltr">A(("words"))</code></td><td>دائرة</td></tr><tr><td><code dir="ltr">A{"words"}</code></td><td>سؤال</td></tr><tr><td><code dir="ltr">A[("words")]</code></td><td>قاعدة بيانات</td></tr><tr><td><code dir="ltr">A --&gt; B</code></td><td>سهم</td></tr><tr><td><code dir="ltr">A --- B</code></td><td>خط دون رأس سهم</td></tr><tr><td><code dir="ltr">A -.-&gt; B</code></td><td>سهم منقّط</td></tr><tr><td><code dir="ltr">A ==&gt; B</code></td><td>سهم سميك</td></tr><tr><td><code dir="ltr">A --&gt;|yes| B</code></td><td>سهم عليه كلمة</td></tr></tbody></table></div>
-<p class="small">ضع الكلمات بين علامتي تنصيص، حتى لا تفسد الأقواس الرسم. ولا تستعمل كلمة <code dir="ltr">end</code> مكان الحرف، لأن <bdi lang="en">Mermaid</bdi> يحتاجها لنفسه.</p>
+<p class="guide-note">ضع الكلمات بين علامتي تنصيص، حتى لا تفسد الأقواس الرسم. ولا تستعمل كلمة <code dir="ltr">end</code> مكان الحرف، لأن <bdi lang="en">Mermaid</bdi> يحتاجها لنفسه.</p>
 <article class="ex" id="network-map">
-  <h3>خريطة شبكة</h3>
-  <p><code dir="ltr">subgraph</code> تضع إطارًا حول كل ما بعدها حتى كلمة <code dir="ltr">end</code>. و<code dir="ltr">---</code> خط دون رأس سهم.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-network-map" aria-label="جرّبه: خريطة شبكة">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>خريطة شبكة</h3></div>
+  <p class="ex-desc"><code dir="ltr">subgraph</code> تضع إطارًا حول كل ما بعدها حتى كلمة <code dir="ltr">end</code>. و<code dir="ltr">---</code> خط دون رأس سهم.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: خريطة شبكة">نسخ</button><a class="tryit" href="../online/#try-network-map" aria-label="جرّبه: خريطة شبكة">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 flowchart TD
   NET(("الإنترنت")) --- FW["جدار الحماية"]
   subgraph SITE["الفرع"]
@@ -300,14 +366,17 @@ flowchart TD
     SW --- PR["الطابعات"]
   end
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-map-ar-dark.svg"><img src="../../assets/diagram-map-ar-light.svg" width="466" height="449" loading="lazy" decoding="async" alt="خريطة شبكة: الإنترنت متصل بجدار الحماية. وداخل إطار اسمه الفرع، يتصل جدار الحماية بالسويتش، والسويتش بالأجهزة والطابعات."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-map-ar-dark.svg"><img src="../../assets/diagram-map-ar-light.svg" width="466" height="449" loading="lazy" decoding="async" alt="خريطة شبكة: الإنترنت متصل بجدار الحماية. وداخل إطار اسمه الفرع، يتصل جدار الحماية بالسويتش، والسويتش بالأجهزة والطابعات."></picture></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="sequence">
-  <h3>من يقول ماذا لمن</h3>
-  <p><code dir="ltr">-&gt;&gt;</code> رسالة، و<code dir="ltr">--&gt;&gt;</code> رد. وتُرسم بترتيب كتابتها.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-sequence" aria-label="جرّبه: من يقول ماذا لمن">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>من يقول ماذا لمن</h3></div>
+  <p class="ex-desc"><code dir="ltr">-&gt;&gt;</code> رسالة، و<code dir="ltr">--&gt;&gt;</code> رد. وتُرسم بترتيب كتابتها.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: من يقول ماذا لمن">نسخ</button><a class="tryit" href="../online/#try-sequence" aria-label="جرّبه: من يقول ماذا لمن">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 sequenceDiagram
   participant P as اللابتوب
   participant S as الخادم
@@ -316,14 +385,17 @@ sequenceDiagram
   P-&gt;&gt;S: شكرًا، سأستخدمه
   S--&gt;&gt;P: هو لك
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-talk-ar-dark.svg"><img src="../../assets/diagram-talk-ar-light.svg" width="450" height="340" loading="lazy" decoding="async" alt="رسائل بين لابتوب وخادم. اللابتوب: أريد عنوانًا. الخادم: خذ 192.0.2.50. اللابتوب: شكرًا، سأستخدمه. الخادم: هو لك."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-talk-ar-dark.svg"><img src="../../assets/diagram-talk-ar-light.svg" width="450" height="340" loading="lazy" decoding="async" alt="رسائل بين لابتوب وخادم. اللابتوب: أريد عنوانًا. الخادم: خذ 192.0.2.50. اللابتوب: شكرًا، سأستخدمه. الخادم: هو لك."></picture></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="states">
-  <h3>مراحل يمر بها الشيء</h3>
-  <p><code dir="ltr">[*]</code> هي البداية. والكلمات بعد النقطتين تقول ما الذي ينقله إلى المرحلة التالية. وللأسماء العربية، عرّف الاسم أولًا بكلمة <code dir="ltr">state</code>.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-states" aria-label="جرّبه: مراحل يمر بها الشيء">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>مراحل يمر بها الشيء</h3></div>
+  <p class="ex-desc"><code dir="ltr">[*]</code> هي البداية. والكلمات بعد النقطتين تقول ما الذي ينقله إلى المرحلة التالية. وللأسماء العربية، عرّف الاسم أولًا بكلمة <code dir="ltr">state</code>.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: مراحل يمر بها الشيء">نسخ</button><a class="tryit" href="../online/#try-states" aria-label="جرّبه: مراحل يمر بها الشيء">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 stateDiagram-v2
   state "مسودة" as Draft
   state "مراجعة" as Review
@@ -333,14 +405,17 @@ stateDiagram-v2
   Review --&gt; Draft: يحتاج تعديلًا
   Review --&gt; Done: تمت الموافقة
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-states-ar-dark.svg"><img src="../../assets/diagram-states-ar-light.svg" width="189" height="325" loading="lazy" decoding="async" alt="مراحل: يبدأ من مسودة. أرسله تنقله إلى مراجعة. يحتاج تعديلًا تعيده إلى مسودة، وتمت الموافقة تنقله إلى منتهٍ."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-states-ar-dark.svg"><img src="../../assets/diagram-states-ar-light.svg" width="189" height="325" loading="lazy" decoding="async" alt="مراحل: يبدأ من مسودة. أرسله تنقله إلى مراجعة. يحتاج تعديلًا تعيده إلى مسودة، وتمت الموافقة تنقله إلى منتهٍ."></picture></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="plan">
-  <h3>خطة بالتواريخ</h3>
-  <p>لكل مهمة اسم، ثم <code dir="ltr">done</code> أو <code dir="ltr">active</code> إن أردت، ثم أول يوم، ثم المدة.</p>
-  <div class="pair wide">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-plan" aria-label="جرّبه: خطة بالتواريخ">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>خطة بالتواريخ</h3></div>
+  <p class="ex-desc">لكل مهمة اسم، ثم <code dir="ltr">done</code> أو <code dir="ltr">active</code> إن أردت، ثم أول يوم، ثم المدة.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: خطة بالتواريخ">نسخ</button><a class="tryit" href="../online/#try-plan" aria-label="جرّبه: خطة بالتواريخ">جرّبه</a></div></div>
+    <div class="pair wide">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 gantt
   title نقل المكتب
   dateFormat YYYY-MM-DD
@@ -351,51 +426,59 @@ gantt
   نقل المكاتب :active, 2027-02-05, 3d
   توصيل الشبكة :2027-02-08, 2d
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><div class="slide" tabindex="0" role="region" aria-label="خطة بالتواريخ"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-plan-ar-dark.svg"><img src="../../assets/diagram-plan-ar-light.svg" width="1200" height="172" loading="lazy" decoding="async" alt="خطة اسمها نقل المكتب. تعبئة الصناديق، تمت، من 1 فبراير لمدة 4 أيام. نقل المكاتب، جارية، من 5 فبراير لمدة 3 أيام. توصيل الشبكة من 8 فبراير لمدة يومين."></picture></div></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><div class="slide" tabindex="0" role="region" aria-label="خطة بالتواريخ"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-plan-ar-dark.svg"><img src="../../assets/diagram-plan-ar-light.svg" width="1200" height="172" loading="lazy" decoding="async" alt="خطة اسمها نقل المكتب. تعبئة الصناديق، تمت، من 1 فبراير لمدة 4 أيام. نقل المكاتب، جارية، من 5 فبراير لمدة 3 أيام. توصيل الشبكة من 8 فبراير لمدة يومين."></picture></div></div>
+    </div>
   </div>
 </article>
 <article class="ex" id="pie">
-  <h3>مخطط دائري</h3>
-  <p>اكتب اسمًا ورقمًا لكل جزء، ويحسب <bdi lang="en">Mermaid</bdi> النسب.</p>
-  <div class="pair">
-    <div class="typed"><p class="cap"><span>ما تكتبه</span><a class="tryit" href="../online/#try-pie" aria-label="جرّبه: مخطط دائري">جرّبه</a></p><pre class="text-in" dir="ltr">```mermaid
+  <div class="ex-head"><h3>مخطط دائري</h3></div>
+  <p class="ex-desc">اكتب اسمًا ورقمًا لكل جزء، ويحسب <bdi lang="en">Mermaid</bdi> النسب.</p>
+  <div class="ex-card">
+    <div class="ex-bar"><span class="ex-bar-label">مثال</span><div class="ex-actions"><button type="button" class="copy-btn" aria-label="نسخ: مخطط دائري">نسخ</button><a class="tryit" href="../online/#try-pie" aria-label="جرّبه: مخطط دائري">جرّبه</a></div></div>
+    <div class="pair">
+      <div class="typed"><p class="cap">ما تكتبه</p><pre class="text-in" dir="ltr">```mermaid
 pie title طلبات الدعم
   "الشبكة" : 42
   "الطابعات" : 28
   "كلمات السر" : 30
 ```</pre></div>
-    <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-pie-ar-dark.svg"><img src="../../assets/diagram-pie-ar-light.svg" width="592" height="450" loading="lazy" decoding="async" alt="مخطط دائري اسمه طلبات الدعم. الشبكة 42، كلمات السر 30، الطابعات 28."></picture></div>
+      <div class="seen"><p class="cap">ما يرسمه نجم</p><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/diagram-pie-ar-dark.svg"><img src="../../assets/diagram-pie-ar-light.svg" width="592" height="450" loading="lazy" decoding="async" alt="مخطط دائري اسمه طلبات الدعم. الشبكة 42، كلمات السر 30، الطابعات 28."></picture></div>
+    </div>
   </div>
 </article>
-<div class="ex" id="more"><h3>أنواع أخرى، والأخطاء</h3>
+<div class="more-box" id="more"><h3>أنواع أخرى، والأخطاء</h3>
   <p>يرسم نجم أكثر من 20 نوعًا. منها أيضًا <code dir="ltr">timeline</code> و<code dir="ltr">mindmap</code> و<code dir="ltr">xychart</code> و<code dir="ltr">erDiagram</code> و<code dir="ltr">gitGraph</code>. <a href="https://mermaid.js.org/intro/" hreflang="en">دليل <bdi lang="en">Mermaid</bdi> (بالإنجليزية)</a> يشرح كتابة كل نوع.</p>
   <p>إن كان في الرسم خطأ، يعرض نجم النص مكان الصورة ويذكر رقم السطر، مثل <bdi lang="en">Line 2</bdi>. والسطر الأول هو الذي فيه نوع الرسم، بعد العلامات الثلاث مباشرة.</p></div>
-</div></section>
-<section class="soft" id="limits" aria-labelledby="limits-h"><div class="wrap halves">
-  <h2 id="limits-h">ما لا يعرضه نجم</h2>
-  <div><p>بعض العلامات تعمل في مواقع أخرى ولا تعمل في نجم:</p>
-  <ul class="ruled">
+    </section>
+
+    <section class="guide-section" id="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h">ما لا يعرضه نجم</h2>
+      <p class="after">بعض العلامات تعمل في مواقع أخرى ولا يعرضها نجم:</p>
+      <ul class="limits-list">
     <li><span class="dash" aria-hidden="true"></span><span>وسوم <bdi lang="en">HTML</bdi> مثل <code dir="ltr">&lt;b&gt;</code>. تُحذف من العرض للأمان.</span></li>
     <li><span class="dash" aria-hidden="true"></span><span>ملاحظات <bdi lang="en">GitHub</bdi> الملونة مثل <code dir="ltr">&gt; [!NOTE]</code>. تظهر اقتباسًا عاديًا.</span></li>
     <li><span class="dash" aria-hidden="true"></span><span>المعادلات الرياضية، والرموز المكتوبة مثل <code dir="ltr">:star:</code>. تظهر كما كتبتها.</span></li>
     <li><span class="dash" aria-hidden="true"></span><span>الروابط التي تقفز إلى عنوان في الملف نفسه. استعمل لوحة <bdi lang="en">Contents</bdi>.</span></li>
-  </ul></div>
-</div></section>
-<section class="get" aria-labelledby="go-h"><div class="wrap">
-  <h2 id="go-h">اكتب ملاحظتك الأولى</h2>
-  <p class="after">جرّبها في متصفحك أولًا، أو نزّل نجم، وهو برنامج مجاني على ويندوز لقراءة ملفات <bdi lang="en">Markdown</bdi> وتعديلها. ويعمل دون إنترنت.</p>
-  <div class="go"><a class="btn main" href="../online/">اكتبها أونلاين</a><a class="btn" href="../#download">نزّل نجم</a></div>
-</div></section>
-</main>
+  </ul>
+    </section>
+
+    <section class="guide-section" aria-labelledby="go-h">
+      <div class="cta-card">
+        <h2 id="go-h">اكتب أول ملاحظة لك</h2>
+        <p class="after">جرّب الكتابة في متصفحك أولًا، أو نزّل نجم، وهو برنامج مجاني لقراءة ملفات <bdi lang="en">Markdown</bdi> وتعديلها على ويندوز. ويعمل دون إنترنت.</p>
+        <div class="go"><a class="btn main" href="../online/">اكتب أونلاين</a><a class="btn" href="../#download">نزّل نجم</a></div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <footer class="end"><div class="wrap">
   <ul>
-      <li><a href="./">دليل <bdi lang="en">Markdown</bdi></a></li>
-      <li><a href="../online/">نجم أونلاين</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md">الكود المصدري</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md/issues">أبلغ عن مشكلة</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md" hreflang="en">الأمان</a></li>
-      <li><a href="../../privacy.html" hreflang="en">الخصوصية</a></li>
-      <li><a href="https://ahmedelbedfy.github.io/me/pages/apps.html" hreflang="en">برامج أخرى من أحمد خالد</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md" hreflang="en">الكود المصدري</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md/issues" hreflang="en">أبلغ عن مشكلة</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md" hreflang="en">الأمان</a></li>
+    <li><a href="../../privacy.html" hreflang="en">الخصوصية</a></li>
+    <li><a href="https://ahmedelbedfy.github.io/me/pages/apps.html" hreflang="en">برامج أخرى من أحمد خالد</a></li>
   </ul>
   <p>ملاحظاتك على جهازك.</p>
 </div></footer>

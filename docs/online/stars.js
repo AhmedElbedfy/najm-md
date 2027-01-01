@@ -12,7 +12,7 @@ export function stars(button, out, ar, note) {
   const kinds = Object.keys(names), marks = button.querySelectorAll("svg"), lit = new Set();
   const count = (k) => [...out.querySelectorAll(FIND[k])].filter((e) => k !== "list" || !NOT_LIST(e)).length;
   const had = Object.fromEntries(kinds.map((k) => [k, count(k)]));
-  const and = (list) => list.join(ar ? "، " : ", ");
+  const and = (list) => (ar ? list.join(" و") : list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
   const about = () => {
     const left = kinds.filter((k) => !lit.has(k)).map((k) => names[k]);
     if (!left.length) return ar ? "أضاءت النجوم الخمس. صرت تعرف أساسيات Markdown." : "All five stars are lit. You know the basics of Markdown.";
@@ -37,6 +37,7 @@ export function stars(button, out, ar, note) {
     }
     if (!fresh.length) return;
     show();
-    note(lit.size === 5 ? about() : ar ? `أول ${and(fresh)}. أضاءت نجمة لك: ${lit.size} من 5.` : `Your first ${and(fresh)}. That lights a star: ${lit.size} of 5.`);
+    const n = fresh.length, many = ar ? (n === 1 ? "أضاءت نجمة" : n === 2 ? "أضاءت نجمتان" : `أضاءت ${n} نجوم`) : n === 1 ? "That lights a star" : `That lights ${n} stars`;
+    note(lit.size === 5 ? about() : ar ? `أول ${and(fresh)}. ${many} لك: ${lit.size} من 5.` : `Your first ${and(fresh)}. ${many}: ${lit.size} of 5.`);
   };
 }

@@ -25,37 +25,53 @@
 <meta property="og:image:alt" content="Najm's hash and star logo with the words: Your notes, your PC">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f9f5ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#090e19" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/najm.svg">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script src="assets/theme.js"></script>
+<script src="assets/docs.js" defer></script>
 <link rel="preload" href="assets/fonts/readex-pro-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://ahmedelbedfy.github.io/najm-md/","url":"https://ahmedelbedfy.github.io/najm-md/","name":"Najm: offline Markdown viewer and editor for Windows","description":"Free, open-source Markdown viewer and editor for Windows. Works fully offline, reads Arabic from right to left, and locks a file with a password.","inLanguage":"en","about":{"@id":"https://ahmedelbedfy.github.io/najm-md/#najm"},"mainEntity":{"@id":"https://ahmedelbedfy.github.io/najm-md/#najm"},"author":{"@id":"https://ahmedelbedfy.github.io/me/#person"},"datePublished":"2026-12-29","dateModified":"2027-01-01"},{"@type":"SoftwareApplication","@id":"https://ahmedelbedfy.github.io/najm-md/#najm","name":"Najm","alternateName":["نجم","Najm Markdown"],"description":"Free, open-source Markdown viewer and editor for Windows. Works fully offline, reads Arabic from right to left, and locks a file with a password.","inLanguage":"en","url":"https://ahmedelbedfy.github.io/najm-md/","applicationCategory":"UtilitiesApplication","applicationSubCategory":"Markdown editor","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.0","datePublished":"2026-12-29","downloadUrl":"https://github.com/AhmedElbedfy/najm-md/releases/latest","releaseNotes":"https://github.com/AhmedElbedfy/najm-md/releases/tag/v1.0.0","installUrl":"https://apps.microsoft.com/detail/9nnrjlgsz163","softwareRequirements":"Microsoft Edge WebView2 Runtime","image":"https://ahmedelbedfy.github.io/najm-md/assets/icon-512.png","screenshot":["https://ahmedelbedfy.github.io/najm-md/assets/split-light.webp","https://ahmedelbedfy.github.io/najm-md/assets/arabic.webp"],"featureList":["Reads and edits .md and .markdown files","Edit, Split and Read views","Locks a single file with a password (AES-256-GCM, Argon2id)","Right-to-left text for Arabic","Mermaid diagrams drawn offline","Workspace folder with search, favorites, templates, 30 days of history and a trash","Tables, task lists and footnotes","No internet, no telemetry, no account","MSI installer for Group Policy, and a portable zip"],"license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://ahmedelbedfy.github.io/me/#person"},"sameAs":["https://github.com/AhmedElbedfy/najm-md","https://apps.microsoft.com/detail/9nnrjlgsz163"]},{"@type":"Person","@id":"https://ahmedelbedfy.github.io/me/#person","name":"Ahmed Khaled","url":"https://ahmedelbedfy.github.io/me/"}]}</script>
 <!-- Counts visits to this web page with Athar, Ahmed's own visitor counter. No cookies. The Najm app has no counter and makes no network calls. -->
 <script async src="https://athar.elbedfy.workers.dev/a.js" data-account="qn6mba6vnvkffpcwy3e5"></script>
 </head>
-<body>
+<body class="with-side home-page">
 <a class="skip" href="#main">Skip to the text</a>
-<header class="wrap top">
+<header class="site-header"><div class="wrap top">
   <a class="home" href="./" aria-label="Najm, home"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/najm-name-on-dark.svg"><img src="assets/najm-name-on-light.svg" alt="Najm, نجم" width="194" height="40"></picture></a>
+  <nav class="top-nav" aria-label="Main menu"><a href="./" aria-current="page">Home</a><a href="guide/">Guide</a><a href="online/">Najm online</a><a class="nav-get" href="#download">Download for Windows</a></nav>
   <div class="tone" role="group" aria-label="Colors"><button type="button" data-tone="system" aria-pressed="false" aria-label="Follow the system" title="Follow the system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-tone="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-tone="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
-  <nav aria-label="On this page">
-    <a href="#markdown">Markdown</a>
-    <a href="#diagrams">Diagrams</a>
-    <a href="guide/">Guide</a>
-    <a href="online/">Try it online</a>
-    <a href="#features">Features</a>
-    <a href="#lock">Password lock</a>
-    <a href="#download">Download</a>
-    <a href="ar/" lang="ar" hreflang="ar">العربية</a>
+  <a class="lang-link" href="ar/" lang="ar" hreflang="ar">العربية</a>
+  <details class="site-menu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></summary>
+    <nav class="menu-panel" aria-label="Main menu"><a href="./" aria-current="page">Home</a><a href="guide/">Guide</a><a href="online/">Najm online</a><a class="nav-get" href="#download">Download for Windows</a><div class="tone" role="group" aria-label="Colors"><button type="button" data-tone="system" aria-pressed="false" aria-label="Follow the system" title="Follow the system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-tone="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-tone="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div></nav>
+  </details>
+</div></header>
+<div class="shell">
+  <nav class="sidebar" aria-label="On this page">
+<div class="side-group"><p class="side-title">Start</p><ul class="side-list"><li><a href="#overview"><span class="side-name">Overview</span></a></li><li><a href="#markdown"><span class="side-name">What is Markdown?</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Why Najm</p><ul class="side-list"><li><a href="#offline"><span class="side-name">It never goes online</span></a></li><li><a href="#lock"><span class="side-name">Password lock</span></a></li><li><a href="#arabic"><span class="side-name">Arabic from the right</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">What it does</p><ul class="side-list"><li><a href="#diagrams"><span class="side-name">Diagrams</span></a></li><li><a href="#features"><span class="side-name">Features</span></a></li><li><a href="#story"><span class="side-name">Why I built it</span></a></li><li><a href="#limits"><span class="side-name">What it doesn’t do</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Get it</p><ul class="side-list"><li><a href="#download"><span class="side-name">Download</span></a></li><li><a href="#questions"><span class="side-name">Questions</span></a></li></ul></div>
   </nav>
-</header>
-<main id="main">
-<div class="wrap hero">
+
+<main id="main" class="shell-main">
+    <div class="jump-bar">
+      <details class="jump-nav">
+        <summary><span class="jump-label">On this page</span><span class="jump-current">Overview</span></summary>
+        <nav class="jump-panel" aria-label="On this page">
+<div class="side-group"><p class="side-title">Start</p><ul class="side-list"><li><a href="#overview"><span class="side-name">Overview</span></a></li><li><a href="#markdown"><span class="side-name">What is Markdown?</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Why Najm</p><ul class="side-list"><li><a href="#offline"><span class="side-name">It never goes online</span></a></li><li><a href="#lock"><span class="side-name">Password lock</span></a></li><li><a href="#arabic"><span class="side-name">Arabic from the right</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">What it does</p><ul class="side-list"><li><a href="#diagrams"><span class="side-name">Diagrams</span></a></li><li><a href="#features"><span class="side-name">Features</span></a></li><li><a href="#story"><span class="side-name">Why I built it</span></a></li><li><a href="#limits"><span class="side-name">What it doesn’t do</span></a></li></ul></div>
+<div class="side-group"><p class="side-title">Get it</p><ul class="side-list"><li><a href="#download"><span class="side-name">Download</span></a></li><li><a href="#questions"><span class="side-name">Questions</span></a></li></ul></div>
+        </nav>
+      </details>
+    </div>
+
+<div class="hero" id="overview">
   <p class="tag"><span class="st" aria-hidden="true"></span>Your notes, your PC</p>
   <h1>Read and edit Markdown offline on Windows</h1>
   <div class="intro">
@@ -69,8 +85,8 @@
     <picture>
       <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/read-dark-phone.webp" width="452" height="664">
       <source media="(max-width: 640px)" srcset="assets/read-light-phone.webp" width="452" height="664">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/split-dark-800.webp 800w, assets/split-dark.webp 1200w" sizes="(max-width: 1200px) 90vw, 1090px" width="1200" height="753">
-      <img src="assets/split-light.webp" srcset="assets/split-light-800.webp 800w, assets/split-light.webp 1200w" sizes="(max-width: 1200px) 90vw, 1090px" width="1200" height="753" fetchpriority="high" alt="Najm in Split view: a note called VPN failover as Markdown text on the left, and the finished page with a checklist and a table on the right.">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/split-dark-800.webp 800w, assets/split-dark.webp 1200w" sizes="(min-width: 1240px) 888px, (min-width: 960px) calc(100vw - 352px), 94vw" width="1200" height="753">
+      <img src="assets/split-light.webp" srcset="assets/split-light-800.webp 800w, assets/split-light.webp 1200w" sizes="(min-width: 1240px) 888px, (min-width: 960px) calc(100vw - 352px), 94vw" width="1200" height="753" fetchpriority="high" alt="Najm in Split view: a note called VPN failover as Markdown text on the left, and the finished page with a checklist and a table on the right.">
     </picture>
     <figcaption>Split view: write on the left and see the page on the right. The notes in these pictures are made up.</figcaption>
   </figure>
@@ -237,7 +253,7 @@ sequenceDiagram
   </div>
 </section>
 
-<section class="band" aria-labelledby="story-h">
+<section class="band" id="story" aria-labelledby="story-h">
   <div class="wrap">
     <h2 class="kicker" id="story-h">Why I built it</h2>
     <blockquote><p>“I really searched for this app. When I didn’t find it, I built it.”</p><footer>Ahmed Khaled, who makes Najm</footer></blockquote>
@@ -245,7 +261,7 @@ sequenceDiagram
   </div>
 </section>
 
-<section aria-labelledby="not-h">
+<section id="limits" aria-labelledby="not-h">
   <div class="wrap halves">
     <h2 id="not-h">What Najm doesn’t do</h2>
     <div>
@@ -273,7 +289,7 @@ sequenceDiagram
   </div>
 </section>
 
-<section class="soft" aria-labelledby="q-h">
+<section class="soft" id="questions" aria-labelledby="q-h">
   <div class="wrap">
     <h2 id="q-h">Questions</h2>
     <dl>
@@ -286,15 +302,14 @@ sequenceDiagram
   </div>
 </section>
 </main>
+</div>
 <footer class="end"><div class="wrap">
   <ul>
-      <li><a href="guide/">Markdown guide</a></li>
-      <li><a href="online/">Najm online</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md">Source code</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md/issues">Report a problem</a></li>
-      <li><a href="https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md">Security</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="https://ahmedelbedfy.github.io/me/pages/apps.html">More apps by Ahmed Khaled</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md">Source code</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md/issues">Report a problem</a></li>
+    <li><a href="https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md">Security</a></li>
+    <li><a href="privacy.html">Privacy</a></li>
+    <li><a href="https://ahmedelbedfy.github.io/me/pages/apps.html">More apps by Ahmed Khaled</a></li>
   </ul>
   <p>Your notes, your PC.</p>
 </div></footer>
