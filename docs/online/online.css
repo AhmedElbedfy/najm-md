@@ -7,7 +7,7 @@
 .lede p{margin:0;max-width:none;font-size:15px;line-height:1.5;color:var(--quiet)}
 
 .win{--surface:var(--mj-bg);--surface-alt:var(--mj-side);--ink:var(--mj-ink);--quiet:var(--mj-muted);--line:var(--mj-line);--accent:var(--mj-accent);--star:var(--mj-star);
-  position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;margin-inline:14px;border:1px solid var(--mj-ctl);border-radius:10px;overflow:hidden;background:var(--mj-bg);color:var(--mj-ink);
+  position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;margin-inline:14px;padding:0;border:1px solid var(--mj-ctl);border-radius:10px;overflow:hidden;background:var(--mj-bg);color:var(--mj-ink);
   font:14px/1.5 "Segoe UI Variable Text","Segoe UI",Plex,PlexAr,system-ui,sans-serif;}
 .win:fullscreen{margin:0;border:0;border-radius:0;width:100%;height:100%}
 .fill{overflow:hidden}
