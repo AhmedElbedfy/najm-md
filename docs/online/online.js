@@ -6,6 +6,7 @@
 // Save, Download and Copy, to a place the person picks.
 import { draw } from "./diagrams.js";
 import { stars } from "./stars.js";
+import { lines, page, paint } from "./direction.js";
 
 const ar = document.documentElement.lang === "ar";
 const say = ar ? {
@@ -17,6 +18,7 @@ const say = ar ? {
   esc: "اضغط Esc للرجوع.", back: "رجوع", keep: "لتجد نجم مرة أخرى، اضغط Ctrl+D لتضيف هذه الصفحة إلى المفضلة.", unsaved: "غير محفوظ",
   words: (n, of) => `الكلمات: ${of == null ? n : `${n} من ${of}`}`, letters: (n, of) => `الحروف: ${of == null ? n : `${n} من ${of}`}`,
   done: "تمت", todo: "لم تتم", picture: "الرسم", text: "النص", image: "صورة", open: "افتحها في تبويب جديد", noImage: "لا تُعرض الصور في هذه الصفحة.", noLink: "روابط الملفات الأخرى تعمل في برنامج نجم فقط.",
+  dirs: { auto: "اتجاه النص تلقائي: كل سطر بحسب أول حرف فيه.", rtl: "النص يبدأ من اليمين. الكود يبقى من اليسار.", ltr: "النص يبدأ من اليسار." },
   diagram: "رسم. زر «النص» يعرض نصّه.", cantDraw: "لا يمكن رسم هذا، فظهر نصّه.", line: "السطر", most: "تُرسم أول 100 رسمة فقط، وهذه تظهر نصًّا.", noMermaid: "لم تُحمَّل أداة الرسم. تحقق من الاتصال ثم عدّل النص.",
 } : {
   editor: "Markdown text", wait: "One moment, Najm is loading…", failed: "Najm couldn’t load. Your text is still here: copy it, then reload the page.",
@@ -27,6 +29,7 @@ const say = ar ? {
   esc: "Press Esc to go back.", back: "Go back", keep: `To find Najm again, press ${/Mac/.test(navigator.platform) ? "Cmd" : "Ctrl"}+D to add this page to your favorites.`, unsaved: "Not saved",
   words: (n, of) => (of == null ? `${n} ${n === 1 ? "word" : "words"}` : `${n} of ${of} words`), letters: (n, of) => (of == null ? `${n} ${n === 1 ? "letter" : "letters"}` : `${n} of ${of} letters`),
   done: "Done", todo: "Not done", picture: "Diagram", text: "Text", image: "Picture", open: "Open in a new tab", noImage: "This page doesn’t show pictures.", noLink: "Links to other files work only in the Najm app.",
+  dirs: { auto: "The direction is automatic: each line goes by its first letter.", rtl: "The text starts from the right. Code stays left to right.", ltr: "The text starts from the left." },
   diagram: "Diagram. The Text button shows its text.", cantDraw: "This diagram can’t be drawn, so its text is shown.", line: "Line", most: "The first 100 diagrams are drawn. This one is shown as text.", noMermaid: "The drawing tool couldn’t load. Check the connection, then change the text.",
 };
 const $ = (id) => document.getElementById(id);
@@ -34,7 +37,7 @@ const root = document.documentElement, win = $("try"), area = $("text"), out = $
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (cls, text) => { const b = el("button", cls, text); b.type = "button"; return b; };
 const tell = (text) => { if (msg.textContent !== text) msg.textContent = text; };
-// The only things kept, in this browser: the theme, the guide open or closed, and that the Ctrl+D line was shown.
+// The only things kept, in this browser: the theme, the text's direction, the guide open or closed, and that the Ctrl+D line was shown.
 const kept = (key) => { try { return localStorage.getItem("najm-online-" + key); } catch { return null; } };
 const keep = (key, value) => { try { localStorage.setItem("najm-online-" + key, value); } catch { /* storage is off */ } };
 
@@ -66,6 +69,7 @@ let shown = null; // the last clean HTML, or null while the example's own is the
 
 // ---------- The editor ----------
 let ed = null, opening = null, typed = false, placed = false;
+let way = /^(rtl|ltr)$/.exec(kept("dir"))?.[0] || "auto"; // the direction of the text
 const text = () => (ed ? ed.text() : area.value);
 const content = () => ed && win.querySelector(".ed").shadowRoot.querySelector(".cm-content");
 // The editor's own object, for the few steps its short list has no name for.
@@ -79,8 +83,10 @@ function open() {
     const here = document.activeElement === area, line = area.value.slice(0, area.selectionStart).split("\n").length;
     const box = el("div", "ed");
     area.before(box);
+    box.dir = way === "auto" ? root.dir : way;
     const e = lib.create(box, { onChange: changed, onScroll: follow, onSelect: count });
     ed = e;
+    paint(box.shadowRoot);
     load(e.state(area.value));
     area.hidden = true;
     box.addEventListener("focusin", () => { placed = true; });
@@ -89,6 +95,7 @@ function open() {
 }
 function load(state) {
   ed.show(state);
+  lines(view(), way); // a new state starts with the editor's own directions
   content().setAttribute("aria-label", say.editor);
   content().tabIndex = 0; // so checkers and old readers see that the scrolling part can be reached
 }
@@ -268,9 +275,10 @@ function show() {
   for (const box of body.querySelectorAll("input")) box.setAttribute("aria-label", box.hasAttribute("checked") ? say.done : say.todo);
   // Lists and tables have no direction of their own: they go by their first letter.
   for (const e of body.querySelectorAll("ul, ol, table, blockquote")) {
-    const letter = /\p{L}/u.exec(e.textContent);
+    const letter = way === "auto" && /\p{L}/u.exec(e.textContent);
     if (letter) e.dir = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(letter[0]) ? "rtl" : "ltr";
   }
+  page(body, way);
   const top = out.scrollTop;
   out.replaceChildren(...[...body.childNodes].map((n) => document.adoptNode(n)));
   draw(out, say, plain() ? known : null, () => seen(own, "diagram"));
@@ -481,12 +489,29 @@ function side(name) {
 }
 for (const b of win.querySelectorAll(".views [data-view]")) b.addEventListener("click", () => { if (phone.matches) guide(false); side(b.dataset.view); });
 
+// ---------- Direction of the text ----------
+// Automatic goes line by line. The other two turn everything except code. The
+// choice is for this page only: Markdown has no place for it in the file.
+const ways = win.querySelectorAll("[data-dir]");
+function turnText(to, told) {
+  way = to;
+  ways.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dir === to)));
+  area.dir = to;
+  out.dir = to === "auto" ? "" : to;
+  if (ed) { win.querySelector(".ed").dir = to === "auto" ? root.dir : to; lines(view(), to); ed.measure(); }
+  own = false;
+  if (shown !== null) show(); else if (to !== "auto") page(out, to); else ask();
+  if (told) note(say.dirs[to]);
+}
+ways.forEach((b) => b.addEventListener("click", () => { keep("dir", b.dataset.dir); turnText(b.dataset.dir, true); }));
+if (way !== "auto") turnText(way);
+
 // ---------- Fill window and full screen ----------
 const wide = () => root.classList.contains("fill");
 function fillWindow(on) {
   root.classList.toggle("fill", on);
   $("fill").setAttribute("aria-pressed", String(on));
-  for (const e of document.querySelectorAll(".site, #rest, .skip")) e.inert = on; // hidden behind, so the Tab key skips them
+  for (const e of document.querySelectorAll(".site-header, .lede, #rest, .end, .skip")) e.inert = on; // hidden behind, so the Tab key skips them
   ed?.measure();
   if (on) note(say.esc, () => fillWindow(false), say.back); else note("");
 }

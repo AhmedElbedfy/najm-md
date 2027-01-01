@@ -1,21 +1,17 @@
 /* Najm online: the app's window on a web page. look.css holds the app's themes
-   (--mj-*), copied from the app. assets/site.css draws what is around the window. */
+   (--mj-*), copied from the app. assets/docs.css draws the menu and what is below the window. */
 [hidden]{display:none!important}
-.first{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100svh;min-height:600px;padding-bottom:14px}
-.site{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 28px;padding:10px 20px 9px}
-.site h1{font-size:21px;line-height:1.35;letter-spacing:-.01em;max-width:none}
-.site p{margin:0;max-width:none;font-size:15px;line-height:1.5;color:var(--quiet)}
-.site nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;font-size:15px}
-.site nav a{padding-block:6px}
-.site .get{padding:5px 14px;border:1px solid var(--quiet);border-radius:7px;text-decoration:none}
-.site .get:hover{text-decoration:underline}
+.first{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);height:calc(100vh - var(--topbar-h));height:calc(100svh - var(--topbar-h));min-height:560px;padding-bottom:14px}
+.lede{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px;padding:12px 20px 10px}
+.lede h1,[dir=rtl] .lede h1{font-size:20px;line-height:1.35;letter-spacing:0;max-width:none}
+.lede p{margin:0;max-width:none;font-size:15px;line-height:1.5;color:var(--quiet)}
 
-.win{--card:var(--mj-bg);--soft:var(--mj-side);--ink:var(--mj-ink);--quiet:var(--mj-muted);--line:var(--mj-line);--gold:var(--mj-accent);--star:var(--mj-star);
+.win{--surface:var(--mj-bg);--surface-alt:var(--mj-side);--ink:var(--mj-ink);--quiet:var(--mj-muted);--line:var(--mj-line);--accent:var(--mj-accent);--star:var(--mj-star);
   position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;margin-inline:14px;border:1px solid var(--mj-ctl);border-radius:10px;overflow:hidden;background:var(--mj-bg);color:var(--mj-ink);
-  font:14px/1.5 "Segoe UI Variable Text","Segoe UI",Plex,PlexAr,system-ui,sans-serif;scroll-margin-top:8px}
+  font:14px/1.5 "Segoe UI Variable Text","Segoe UI",Plex,PlexAr,system-ui,sans-serif;}
 .win:fullscreen{margin:0;border:0;border-radius:0;width:100%;height:100%}
 .fill{overflow:hidden}
-.fill .win:not(:fullscreen){position:fixed;inset:0;z-index:3;margin:0;border:0;border-radius:0}
+.fill .win:not(:fullscreen){position:fixed;inset:0;z-index:50;margin:0;border:0;border-radius:0}
 .no-full #full{display:none}
 .win :focus-visible{outline:2px solid var(--mj-accent);outline-offset:-2px;border-radius:6px}
 .win svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -41,6 +37,8 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
 .fmt{padding-block:4px}
 .fmt .b{width:34px;padding:0}
 .first-end{margin-inline-start:auto}
+.dirs{display:flex;flex:none;gap:2px;margin-inline-start:8px;padding-inline-start:10px;border-inline-start:1px solid var(--mj-line)}
+.fmt .dirs .b{width:auto;padding-inline:9px}
 .views{display:none}
 
 .pop{position:relative}
@@ -69,7 +67,7 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
 #guide ul{list-style:none;margin:0 0 10px;padding:0}
 #guide li button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:34px;padding:4px 6px;border:0;border-bottom:1px solid var(--mj-line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 #guide li button:hover{background:var(--mj-sel);color:var(--mj-selink)}
-#guide code{flex:none;padding:0;background:none;font-size:13px;color:var(--mj-ink)}
+#guide code{flex:none;padding:0;border:0;background:none;font-size:13px;color:var(--mj-ink)}
 #guide>a{align-self:flex-start;padding-block:6px;font-weight:600;text-decoration-color:var(--mj-accent)}
 @media(min-width:1100px){.guide-on .panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 268px}}
 @media(max-width:1099px){#guide{position:absolute;z-index:2;inset-block:0;inset-inline-end:0;width:min(300px,100%);box-shadow:0 0 30px -6px rgb(0 0 0/.4)}}
@@ -96,11 +94,9 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
 /* Smaller windows, then phones */
 @media(max-width:900px){.bar .b>span{display:none}.bar .menu .b>span{display:inline}}
 @media(max-width:760px){
-  .first{min-height:540px;padding-bottom:0}
-  .site{display:grid;grid-template-columns:1fr auto;align-items:center;padding:3px 14px 8px;gap:0 14px}
-  .site>div{display:contents}
-  .site h1{font-size:18px}.site p{grid-area:2/1/auto/span 2;font-size:14px}
-  .site nav{font-size:14px}.site nav a{padding-block:11px}.site nav a:not(:first-child){display:none}
+  .first{min-height:520px;padding-bottom:0}
+  .lede{padding:8px 16px}
+  .lede h1,[dir=rtl] .lede h1{font-size:18px}.lede p{font-size:14px}
   .win{margin:0;border-width:1px 0 0;border-radius:0}
   .bar{height:48px;gap:0;padding-inline:12px 4px}
   .bar>.b,.bar>.pop>.b{min-width:44px;min-height:44px}
@@ -116,7 +112,9 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
   #help{margin:0}
   .fmt{gap:0;padding:0 4px;overflow-x:auto;scrollbar-width:none}
   .fmt .b{flex:none;width:44px;height:44px}
-  #undo,#redo{order:-1;margin:0}
+  #undo,#redo{order:-2;margin:0}
+  .dirs{order:-1;gap:0;margin:0 4px;padding-inline:4px;border-inline-end:1px solid var(--mj-line)}
+  .fmt .dirs .b{min-width:44px;padding-inline:7px}
   [data-view=page]>.fmt{display:none}
   .views{display:grid;grid-template-columns:1fr 1fr;flex:none;border-bottom:1px solid var(--mj-line)}
   .views .b{min-height:44px;border-radius:0;border:0;border-bottom:3px solid transparent}
@@ -133,31 +131,35 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
 
 @media(max-width:420px){#stars span{display:none}.status{gap:12px}}
 
-/* The finished page. site.css styles these elements for its own sections, so they are set again here. */
+/* The finished page. docs.css styles these elements for its own sections, so they are set again here. */
 .doc{padding:20px clamp(16px,2.2vw,30px) 40px;overflow-wrap:anywhere;font-size:16px;line-height:1.65}
 .doc:dir(rtl){line-height:1.85}
+.doc :is(p,li,blockquote,td,th):dir(rtl){line-height:1.85}
 .doc>*{max-width:none}
 .doc>:first-child{margin-top:0}
 .doc :is(h1,h2,h3,h4,h5,h6){font-family:var(--mj-head-font);font-weight:650;line-height:1.35;letter-spacing:0;margin:1.3em 0 .5em;max-width:none;text-wrap:wrap}
+.doc :is(h1,h2,h3,h4,h5,h6) strong{font-weight:inherit}
 .doc h1{font-size:30px}.doc h2{font-size:23px;padding:0;border:0}.doc h3{font-size:19px}.doc :is(h4,h5,h6){font-size:16px}
 .doc p,.doc li{max-width:none}
 .doc :is(ul,ol){padding-inline-start:1.7em;margin:0 0 1em}
 .doc li :is(ul,ol){margin-bottom:0}
 .doc section{padding:0}
-.doc a:not([href]){cursor:pointer;text-decoration:underline;text-decoration-color:var(--gold)}
+.doc a:not([href]){cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent)}
 .doc a[title]:not([href]){cursor:default;text-decoration-style:dotted}
 .doc blockquote{margin:1em 0;padding:.2em 1em;border-inline-start:4px solid var(--mj-ctl);color:var(--quiet)}
 .doc blockquote p,[dir=rtl] .doc blockquote p{font:inherit;letter-spacing:0;line-height:inherit;max-width:none;margin:.4em 0;text-wrap:wrap}
 .doc pre{position:relative;margin:0 0 1em;padding:12px 14px;border:1px solid var(--line);border-radius:7px;background:var(--mj-code);overflow:auto;direction:ltr;text-align:left}
-.doc code{background:var(--mj-code)}
+.doc code{border:0;background:var(--mj-code)}
+/* Code reads from the left, also inside a line of Arabic. */
+.doc :not(pre)>code{direction:ltr;unicode-bidi:isolate}
 .doc pre code{padding:0;background:none;font-size:14px;line-height:1.55;overflow-wrap:normal}
 .doc pre.has-lang{padding-top:34px}
 .doc .lang{position:absolute;top:9px;left:14px;font-size:13px;line-height:1.4;color:var(--quiet)}
-.doc .copy{position:absolute;top:5px;right:5px;min-height:28px;padding:2px 10px;border:1px solid var(--mj-ctl);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;line-height:1.4;cursor:pointer}
+.doc .copy{position:absolute;top:5px;right:5px;min-height:28px;padding:2px 10px;border:1px solid var(--mj-ctl);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;line-height:1.4;cursor:pointer}
 .doc table{display:block;width:max-content;max-width:100%;overflow:auto;border-collapse:collapse;margin:0 0 1em}
 .doc :is(th,td){border:1px solid var(--line);padding:6px 12px;overflow-wrap:break-word}
 .doc :is(th,td):not([align]){text-align:start}
-.doc th{background:var(--soft);font-weight:600}
+.doc th{background:var(--surface-alt);font-weight:600}
 .doc hr{border:0;border-top:1px solid var(--line);margin:1.8em 0}
 .doc li:has(>input[type=checkbox]:first-child),.doc li:has(>p:first-child>input[type=checkbox]:first-child){list-style:none}
 .doc li input[type=checkbox]{width:16px;height:16px;margin:0;margin-inline:-23px 7px;vertical-align:-2px;accent-color:var(--mj-accent);opacity:1}
@@ -168,6 +170,6 @@ kbd{font:inherit;font-size:12px;line-height:1.3;padding:0 5px;border:1px solid v
 .doc .footnotes{font-size:.92em;color:var(--quiet)}
 #rest .go{margin-top:22px}
 @media print{
-  .site,#rest,.skip,.bar,.files,.fmt,.views,.box,#guide,#msg,.status,.note,.copy{display:none!important}
+  .site-header,.end,.lede,#rest,.skip,.bar,.files,.fmt,.views,.box,#guide,#msg,.status,.note,.copy{display:none!important}
   .first,.win,.panes,.doc{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;border:0!important;margin:0!important;position:static!important}
 }
