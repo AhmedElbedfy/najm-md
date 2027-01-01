@@ -15,24 +15,33 @@ export function inCode(doc) {
   return list;
 }
 
+// A ticked task opens with a Latin letter, the x in its box, so "each line goes by
+// its first letter" would start an Arabic one on the left. This gives the direction
+// of the words after the box, or nothing for any other line.
+const TICKED = /^[\s>]*(?:[-+*]|\d{1,9}[.)])\s+\[[xX]\]\s/;
+export function ticked(text) {
+  const box = TICKED.exec(text)?.[0], first = box && /\p{L}/u.exec(text.slice(box.length))?.[0];
+  return first && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(first) ? "rtl" : "";
+}
+
 // lines turns the editor's lines. The packed editor is the app's own and always
-// goes line by line (dir="auto"), so this takes its plugin's place for the
-// other two, and gives it back for automatic.
+// goes line by line (dir="auto"), so this takes its plugin's place: for the other
+// two on every line, and for automatic only on the lines that ticked() names.
 export function lines(view, way) {
   const plugin = view?.plugins.map((p) => p.value).find((p) => p?.build && p.decorations);
   if (!plugin) return;
   const was = plugin.decorations, from = was.iter().value;
   delete plugin.build;
-  if (way !== "auto" && from) {
+  if (from) {
     const line = (dir) => new from.constructor({ ...from.spec, attributes: { dir } });
-    const turned = line(way), code = line("ltr");
+    const auto = way === "auto", turned = line(way), code = line(auto ? way : "ltr"), right = line("rtl");
     let doc = null, list = null;
     plugin.build = (v) => {
       if (v.state.doc !== doc) { doc = v.state.doc; list = inCode(doc); }
       const ranges = [];
       for (const part of v.visibleRanges) for (let pos = part.from; pos <= part.to;) {
         const l = doc.lineAt(pos);
-        if (ranges.at(-1)?.from !== l.from) ranges.push((list.has(l.number) ? code : turned).range(l.from));
+        if (ranges.at(-1)?.from !== l.from) ranges.push((list.has(l.number) ? code : auto && ticked(l.text) ? right : turned).range(l.from));
         pos = l.to + 1;
       }
       return was.constructor.of(ranges);

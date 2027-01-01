@@ -1,7 +1,7 @@
 # internal/online
 
 Version: 1.0.0
-Code-SHA256: 195a4cafc57a5f7548f89b3b151c37c9ffe9b4a8391801ffe0b397b8bc24ca65
+Code-SHA256: 1016a0688052cc0a9353cfffdfcfefb783173902acab65df5aa1f5dc83bd10ce
 
 **What it does:** builds the files of Najm online (`docs/online`), the page on the website where anyone can type Markdown and see the result. The app doesn't use this folder.
 

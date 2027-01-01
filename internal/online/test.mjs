@@ -1,4 +1,5 @@
-// Hostile texts against the files the website serves: node internal/online/test.mjs
+// Hostile texts, and the direction of Arabic lines, against the files the website serves: node internal/online/test.mjs
+import { readFileSync } from "node:fs";
 import { load } from "./najm.mjs";
 const dir = new URL("../../docs/online/", import.meta.url);
 const render = await load(dir), { draw } = await import(new URL("diagram.js", dir));
@@ -36,5 +37,16 @@ for (const t of drawings) {
   const { svg } = await draw(t, look);
   if (/<(script|iframe|foreignObject)\b/i.test(svg) || /<[^>]*\son\w+=/i.test(svg) || /javascript:|url\(\s*['"]?https?:/i.test(svg)) fail(t, svg);
 }
-console.log(bad ? `${bad} failed` : `all ${n} hostile texts are harmless`);
+
+// A ticked task goes by its words, not by the x in its box. Every other line is left to the browser.
+const { ticked } = await import(new URL("direction.js", dir));
+for (const t of ["- [x] احجز الغرفة", "- [X] احجز", "* [x] **مهم** VPN", "1. [x] أول", "12) [X] ثانٍ", "  - [x] داخلية", "> - [x] اقتباس", "- [x] 5 أجهزة"]) if (ticked(t) !== "rtl") fail("ticked: " + t, ticked(t));
+for (const t of ["- [ ] خذ معك", "- [x] book it", "- [x] VPN لا يعمل", "- [x](نص)", "- [x]نص", "- [x] ", "x نص", "نص [x] نص"]) if (ticked(t)) fail("not ticked: " + t, ticked(t));
+// An address inside an Arabic sample stands in a <bdi dir="ltr">, or its slashes change sides.
+for (const page of ["../ar/online/index.html", "../ar/guide/index.html"]) {
+  const samples = [...readFileSync(new URL(page, dir), "utf8").matchAll(/<(code|pre)\b[^>]*>(?:(?!<\/\1>).)*\]\((?:<bdi dir="ltr">)?https?:(?:(?!<\/\1>).)*/gs)].map(([t]) => t).filter((t) => /[\u0600-\u06ff]/.test(t));
+  if (!samples.length) fail(page, "no Arabic sample with an address");
+  for (const t of samples) if (/\]\(https?:/.test(t)) fail(page, t);
+}
+console.log(bad ? `${bad} failed` : `all ${n} hostile texts are harmless, and Arabic lines start on the right`);
 process.exit(bad ? 1 : 0);
