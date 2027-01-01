@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://athar.elbedfy.workers.dev; connect-src https://athar.elbedfy.workers.dev; img-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>How to write Markdown: a guide to .md files | Najm</title>
+<meta name="description" content="What an .md file is and how to write Markdown, with examples: headings, lists, links, tables and code, then Mermaid diagrams from the first arrow up.">
+<meta name="author" content="Ahmed Khaled">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ahmedelbedfy.github.io/najm-md/guide/">
+<link rel="alternate" hreflang="en" href="https://ahmedelbedfy.github.io/najm-md/guide/">
+<link rel="alternate" hreflang="ar" href="https://ahmedelbedfy.github.io/najm-md/ar/guide/">
+<link rel="alternate" hreflang="x-default" href="https://ahmedelbedfy.github.io/najm-md/guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Najm">
+<meta property="og:title" content="How to write Markdown: a guide to .md files | Najm">
+<meta property="og:description" content="What an .md file is and how to write Markdown, with examples: headings, lists, links, tables and code, then Mermaid diagrams from the first arrow up.">
+<meta property="og:url" content="https://ahmedelbedfy.github.io/najm-md/guide/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ahmedelbedfy.github.io/najm-md/assets/og-guide.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Guide: how to write Markdown and draw diagrams, by Najm">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f9f5ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090e19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../assets/najm.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preload" href="../assets/fonts/readex-pro-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://ahmedelbedfy.github.io/najm-md/guide/","url":"https://ahmedelbedfy.github.io/najm-md/guide/","headline":"How to write Markdown","name":"How to write Markdown: a guide to .md files | Najm","description":"What an .md file is and how to write Markdown, with examples: headings, lists, links, tables and code, then Mermaid diagrams from the first arrow up.","inLanguage":"en","image":"https://ahmedelbedfy.github.io/najm-md/assets/og-guide.png","mainEntityOfPage":"https://ahmedelbedfy.github.io/najm-md/guide/","about":[{"@type":"Thing","name":"Markdown","sameAs":"https://en.wikipedia.org/wiki/Markdown"},{"@type":"Thing","name":"Mermaid","sameAs":"https://mermaid.js.org/"}],"author":{"@type":"Person","@id":"https://ahmedelbedfy.github.io/me/#person","name":"Ahmed Khaled","url":"https://ahmedelbedfy.github.io/me/"},"datePublished":"2027-01-01","dateModified":"2027-01-01"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Najm","item":"https://ahmedelbedfy.github.io/najm-md/"},{"@type":"ListItem","position":2,"name":"How to write Markdown","item":"https://ahmedelbedfy.github.io/najm-md/guide/"}]}]}</script>
+<!-- Counts visits to this web page with Athar, Ahmed's own visitor counter. No cookies. The Najm app has no counter and makes no network calls. -->
+<script async src="https://athar.elbedfy.workers.dev/a.js" data-account="qn6mba6vnvkffpcwy3e5"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="wrap top">
+  <a class="home" href="../" aria-label="Najm, home"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/najm-name-on-dark.svg"><img src="../assets/najm-name-on-light.svg" alt="Najm, نجم" width="194" height="40"></picture></a>
+  <div class="tone" role="group" aria-label="Colors"><button type="button" data-tone="system" aria-pressed="false" aria-label="Follow the system" title="Follow the system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-tone="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-tone="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
+  <nav aria-label="On this page">
+    <a href="../">Najm</a>
+    <a href="#write">Markdown</a>
+    <a href="#draw">Diagrams</a>
+    <a href="../online/">Najm online</a>
+    <a href="../ar/guide/" lang="ar" hreflang="ar">العربية</a>
+  </nav>
+</header>
+<main id="main" class="guide">
+<div class="wrap hero">
+  <p class="tag"><span class="st" aria-hidden="true"></span>Guide</p>
+  <h1>How to write Markdown</h1>
+  <p class="lead">Start with one heading and finish with a drawn diagram. Each example shows what you type beside what you get.</p>
+  <nav class="toc" aria-label="In this guide"><ul>
+    <li><a href="#what"><span>What is an .md file?</span></a></li><li><a href="#sheet"><span>All signs on one page</span></a></li><li><a href="#write"><span>Write Markdown</span></a></li><li><a href="#draw"><span>Draw diagrams</span></a></li><li><a href="#limits"><span>What Najm doesn’t show</span></a></li>
+  </ul></nav>
+</div>
+<section class="soft" id="what" aria-labelledby="what-h"><div class="wrap halves">
+  <h2 id="what-h">What is an .md file?</h2>
+  <div>
+    <p>A file whose name ends in <code>.md</code> is a Markdown file: plain text with a few signs that say how it should look. A <code>#</code> makes a heading, and a <code>-</code> starts a list.</p>
+    <p><strong>To open one,</strong> any text editor will do, even Notepad, but you’ll see the signs. A Markdown app such as <a href="../">Najm</a> shows the finished page. To make one, save a text file with a name like <code>notes.md</code>.</p>
+  </div>
+</div></section>
+<section id="sheet" aria-labelledby="sheet-h"><div class="wrap">
+  <h2 id="sheet-h">All signs on one page</h2>
+<p class="after">The most common Markdown signs. Choose one to see its example.</p>
+<ul class="signlist"><li><a href="#headings">A heading</a><span><code># Title</code></span></li><li><a href="#bold-italic">Bold</a><span><code>**word**</code></span></li><li><a href="#bold-italic">Italic</a><span><code>*word*</code></span></li><li><a href="#bold-italic">Crossed out</a><span><code>~~word~~</code></span></li><li><a href="#paragraphs">A new paragraph</a><span>an empty line</span></li><li><a href="#list">A list</a><span><code>- item</code></span></li><li><a href="#steps">Numbered steps</a><span><code>1. step</code></span></li><li><a href="#tasks">A task</a><span><code>- [ ] task</code></span></li><li><a href="#link">A link</a><span><code>[words](address)</code></span></li><li><a href="#picture">A picture</a><span><code>![words](picture.png)</code></span></li><li><a href="#table">A table</a><span><code>| one | two |</code></span></li><li><a href="#quote">A quote</a><span><code>&gt; words</code></span></li><li><a href="#quote">A line across the page</a><span><code>---</code></span></li><li><a href="#code">A command</a><span><code>`command`</code></span></li><li><a href="#footnote">A footnote</a><span><code>[^1]</code></span></li><li><a href="#first-diagram">A diagram</a><span><code>```mermaid</code></span></li></ul>
+</div></section>
+<section class="soft" id="write" aria-labelledby="write-h"><div class="wrap">
+  <h2 id="write-h">Write Markdown</h2>
+  <p class="after">In Najm, open a file, press Ctrl+E and choose Split: you type on one side and see the page on the other. The buttons above the text type many of these signs for you.</p>
+<article class="ex" id="headings">
+  <h3>Headings</h3>
+  <p>Put <code>#</code> and a space before the words. More signs make a smaller heading, up to six.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-headings" aria-label="Try it: Headings">Try it</a></p><pre class="text-in" dir="ltr"># Meeting notes
+## Decisions
+### Budget
+We keep last year's budget.</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p class="big h1">Meeting notes</p>
+<p class="big h2">Decisions</p>
+<p class="big h3">Budget</p>
+<p>We keep last year's budget.</p></div>
+  </div>
+</article>
+<article class="ex" id="bold-italic">
+  <h3>Bold, italic and crossed out</h3>
+  <p>Put the signs on both sides of the words, with no space inside them.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-bold-italic" aria-label="Try it: Bold, italic and crossed out">Try it</a></p><pre class="text-in" dir="ltr">This word is **bold**, this one is *italic*, and this one is ~~crossed out~~.</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p>This word is <strong>bold</strong>, this one is <em>italic</em>, and this one is <s>crossed out</s>.</p></div>
+  </div>
+</article>
+<article class="ex" id="paragraphs">
+  <h3>Paragraphs and new lines</h3>
+  <p>Leave an empty line to start a paragraph. Pressing Enter once only joins the lines, so end a line with a backslash when you want a new line without a gap.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-paragraphs" aria-label="Try it: Paragraphs and new lines">Try it</a></p><pre class="text-in" dir="ltr">This is the first paragraph.
+
+This is the second one.\
+This line starts below it.</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p>This is the first paragraph.</p>
+<p>This is the second one.<br>
+This line starts below it.</p></div>
+  </div>
+</article>
+<article class="ex" id="list">
+  <h3>Lists</h3>
+  <p>Start each item with <code>-</code> and a space. Two spaces before it move an item under the one above.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-list" aria-label="Try it: Lists">Try it</a></p><pre class="text-in" dir="ltr">- Bread
+- Fruit
+  - Apples
+  - Dates
+- Milk</pre></div>
+    <div class="seen"><p class="cap">What you see</p><ul>
+<li>Bread</li>
+<li>Fruit
+<ul>
+<li>Apples</li>
+<li>Dates</li>
+</ul>
+</li>
+<li>Milk</li>
+</ul></div>
+  </div>
+</article>
+<article class="ex" id="steps">
+  <h3>Numbered steps</h3>
+  <p>Use a number, a full stop and a space. In Najm, Enter types the next number for you.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-steps" aria-label="Try it: Numbered steps">Try it</a></p><pre class="text-in" dir="ltr">1. Turn it off
+2. Wait ten seconds
+3. Turn it on</pre></div>
+    <div class="seen"><p class="cap">What you see</p><ol>
+<li>Turn it off</li>
+<li>Wait ten seconds</li>
+<li>Turn it on</li>
+</ol></div>
+  </div>
+</article>
+<article class="ex" id="tasks">
+  <h3>Task lists</h3>
+  <p><code>[ ]</code> is an open task, and <code>[x]</code> is a done one. Keep the space between the brackets.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-tasks" aria-label="Try it: Task lists">Try it</a></p><pre class="text-in" dir="ltr">- [x] Book the room
+- [ ] Send the invitation
+- [ ] Print the agenda</pre></div>
+    <div class="seen"><p class="cap">What you see</p><ul>
+<li class="did"><span class="vh">Done: </span>Book the room</li>
+<li class="todo"><span class="vh">Open: </span>Send the invitation</li>
+<li class="todo"><span class="vh">Open: </span>Print the agenda</li>
+</ul></div>
+  </div>
+  <p class="small">In Najm you tick a task in the text: change <code>[ ]</code> to <code>[x]</code>.</p>
+</article>
+<article class="ex" id="link">
+  <h3>Links</h3>
+  <p>The words go in square brackets, and the address right after them in round ones.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-link" aria-label="Try it: Links">Try it</a></p><pre class="text-in" dir="ltr">Read more on [Najm's page](https://ahmedelbedfy.github.io/najm-md/).</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p>Read more on <a href="../">Najm's page</a>.</p></div>
+  </div>
+  <p class="small">To open another note from the same folder, use its name as the address: <code>[The plan](plan.md)</code>.</p>
+</article>
+<article class="ex" id="picture">
+  <h3>Pictures</h3>
+  <p>The same as a link, with <code>!</code> in front. The words describe the picture for people who can’t see it.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span></p><pre class="text-in" dir="ltr">![The Najm logo](najm.png)</pre></div>
+    <div class="seen"><p class="cap">What you see</p><img src="../assets/najm.svg" width="96" height="96" loading="lazy" decoding="async" alt="The Najm logo"></div>
+  </div>
+  <p class="small">Najm shows PNG, JPEG, GIF and WebP pictures from the folder of your file. It never downloads pictures from the web.</p>
+</article>
+<article class="ex" id="table">
+  <h3>Tables</h3>
+  <p>Put <code>|</code> between the columns. The second line, made of dashes, separates the head from the rest.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-table" aria-label="Try it: Tables">Try it</a></p><pre class="text-in" dir="ltr">| Day | Topic |
+| --- | --- |
+| Sunday | Plan |
+| Monday | Build |
+| Tuesday | Test |</pre></div>
+    <div class="seen"><p class="cap">What you see</p><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunday</td>
+<td>Plan</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Build</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Test</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <p class="small">The columns don’t have to line up in the text. Najm’s Table button gives you an empty one.</p>
+</article>
+<article class="ex" id="quote">
+  <h3>Quotes and lines</h3>
+  <p><code>&gt;</code> marks a quote. Three dashes with an empty line above them draw a line across the page.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-quote" aria-label="Try it: Quotes and lines">Try it</a></p><pre class="text-in" dir="ltr">&gt; Measure twice, cut once.
+
+---
+
+The text goes on under the line.</pre></div>
+    <div class="seen"><p class="cap">What you see</p><blockquote>
+<p>Measure twice, cut once.</p>
+</blockquote>
+<hr>
+<p>The text goes on under the line.</p></div>
+  </div>
+</article>
+<article class="ex" id="code">
+  <h3>Commands and code</h3>
+  <p>One backtick on each side marks a command inside a sentence. For several lines, put three backticks above and below. The word after the first three names the language, and you can leave it out.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-code" aria-label="Try it: Commands and code">Try it</a></p><pre class="text-in" dir="auto">Type `ipconfig` and press Enter.
+
+```powershell
+ping 192.0.2.1
+ipconfig /all
+```</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p>Type <code>ipconfig</code> and press Enter.</p>
+<pre class="text-in" dir="ltr">ping 192.0.2.1
+ipconfig /all</pre></div>
+  </div>
+</article>
+<article class="ex" id="footnote">
+  <h3>Footnotes</h3>
+  <p>Put a mark in the text and the note anywhere below. It is shown at the end of the page.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-footnote" aria-label="Try it: Footnotes">Try it</a></p><pre class="text-in" dir="ltr">The meeting moved to Sunday.[^1]
+
+[^1]: The room was taken on Monday.</pre></div>
+    <div class="seen"><p class="cap">What you see</p><p>The meeting moved to Sunday.<sup>1</sup></p>
+<hr><ol class="notes"><li><p>The room was taken on Monday.</p>
+</li></ol></div>
+  </div>
+</article>
+</div></section>
+<section id="draw" aria-labelledby="draw-h"><div class="wrap">
+  <h2 id="draw-h">Draw diagrams</h2>
+  <p class="after">A diagram is text too. It is written in <strong>Mermaid</strong>, a small language for boxes and arrows, and Najm draws it on your PC. GitHub and many other Markdown tools draw it as well.</p>
+<article class="ex" id="first-diagram">
+  <h3>Your first diagram</h3>
+  <p>Three backticks and the word <code>mermaid</code> start it, and three backticks end it. <code>flowchart LR</code> means boxes from left to right. <code>--&gt;</code> is an arrow.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-first-diagram" aria-label="Try it: Your first diagram">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+flowchart LR
+  Home --&gt; Work
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-first-diagram-dark.svg"><img src="../assets/diagram-first-diagram-light.svg" width="426" height="63" loading="lazy" decoding="async" alt="Two boxes, Home and Work, with an arrow from Home to Work."></picture></div>
+  </div>
+  <p class="small">In Najm, press the Code block button, then type <code>mermaid</code> after the first three backticks.</p>
+</article>
+<article class="ex" id="flowchart">
+  <h3>A flowchart with a question</h3>
+  <p>Give each box a letter, and its words in brackets. After that the letter is enough. <code>TD</code> runs from top to bottom.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-flowchart" aria-label="Try it: A flowchart with a question">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+flowchart TD
+  A["Internet is down"] --&gt; B["Restart the router"]
+  B --&gt; C{"Works now?"}
+  C --&gt;|yes| D["Done"]
+  C --&gt;|no| E["Call support"]
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-flow-dark.svg"><img src="../assets/diagram-flow-light.svg" width="426" height="509" loading="lazy" decoding="async" alt="A flowchart. Internet is down, then restart the router, then a question: works now? Yes leads to Done, no leads to Call support."></picture></div>
+  </div>
+</article>
+<div class="sheet"><table><caption>Boxes and arrows in a flowchart</caption><thead><tr><th scope="col">Type</th><th scope="col">Get</th></tr></thead><tbody><tr><td><code>A["words"]</code></td><td>a box</td></tr><tr><td><code>A("words")</code></td><td>a box with round corners</td></tr><tr><td><code>A(("words"))</code></td><td>a circle</td></tr><tr><td><code>A{"words"}</code></td><td>a question</td></tr><tr><td><code>A[("words")]</code></td><td>a database</td></tr><tr><td><code>A --&gt; B</code></td><td>an arrow</td></tr><tr><td><code>A --- B</code></td><td>a line without an arrowhead</td></tr><tr><td><code>A -.-&gt; B</code></td><td>a dotted arrow</td></tr><tr><td><code>A ==&gt; B</code></td><td>a thick arrow</td></tr><tr><td><code>A --&gt;|yes| B</code></td><td>an arrow with a word on it</td></tr></tbody></table></div>
+<p class="small">Keep the words in quotes, so that brackets inside them do no harm. Don’t use <code>end</code> in place of a letter, because Mermaid needs that word itself.</p>
+<article class="ex" id="network-map">
+  <h3>A network map</h3>
+  <p><code>subgraph</code> puts a frame around everything up to its <code>end</code>. <code>---</code> is a line without an arrowhead.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-network-map" aria-label="Try it: A network map">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+flowchart TD
+  NET(("Internet")) --- FW["Firewall"]
+  subgraph SITE["Branch office"]
+    FW --- SW["Switch"]
+    SW --- PC["Computers"]
+    SW --- PR["Printers"]
+  end
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-map-dark.svg"><img src="../assets/diagram-map-light.svg" width="466" height="442" loading="lazy" decoding="async" alt="A network map. The internet connects to a firewall. In a frame named Branch office, the firewall connects to a switch, and the switch to computers and printers."></picture></div>
+  </div>
+</article>
+<article class="ex" id="sequence">
+  <h3>Who says what to whom</h3>
+  <p><code>-&gt;&gt;</code> is a message and <code>--&gt;&gt;</code> is an answer. They are drawn in the order you write them.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-sequence" aria-label="Try it: Who says what to whom">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+sequenceDiagram
+  participant P as Laptop
+  participant S as Server
+  P-&gt;&gt;S: May I have an address?
+  S--&gt;&gt;P: Take 192.0.2.50
+  P-&gt;&gt;S: Thanks, I'll use it
+  S--&gt;&gt;P: It's yours
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-talk-dark.svg"><img src="../assets/diagram-talk-light.svg" width="470" height="340" loading="lazy" decoding="async" alt="A sequence between a laptop and a server. Laptop: May I have an address? Server: Take 192.0.2.50. Laptop: Thanks, I will use it. Server: It is yours."></picture></div>
+  </div>
+</article>
+<article class="ex" id="states">
+  <h3>Steps that something goes through</h3>
+  <p><code>[*]</code> is the start. The words after the colon say what makes it move on.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-states" aria-label="Try it: Steps that something goes through">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+stateDiagram-v2
+  [*] --&gt; Draft
+  Draft --&gt; Review: send
+  Review --&gt; Draft: needs changes
+  Review --&gt; Done: approved
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-states-dark.svg"><img src="../assets/diagram-states-light.svg" width="194" height="325" loading="lazy" decoding="async" alt="A state diagram. It starts at Draft. Send leads from Draft to Review. Needs changes leads back to Draft, and approved leads to Done."></picture></div>
+  </div>
+</article>
+<article class="ex" id="plan">
+  <h3>A plan with dates</h3>
+  <p>Each task has a name, then <code>done</code> or <code>active</code> if you like, the first day, and how long it takes.</p>
+  <div class="pair wide">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-plan" aria-label="Try it: A plan with dates">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+gantt
+  title Office move
+  dateFormat YYYY-MM-DD
+  axisFormat %d/%m
+  section Prepare
+  Pack the boxes :done, 2027-02-01, 4d
+  section Move
+  Move the desks :active, 2027-02-05, 3d
+  Connect the network :2027-02-08, 2d
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><div class="slide" tabindex="0" role="region" aria-label="A plan with dates"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-plan-dark.svg"><img src="../assets/diagram-plan-light.svg" width="1200" height="172" loading="lazy" decoding="async" alt="A plan named Office move. Pack the boxes, done, from February 1 for 4 days. Move the desks, active, from February 5 for 3 days. Connect the network from February 8 for 2 days."></picture></div></div>
+  </div>
+</article>
+<article class="ex" id="pie">
+  <h3>A pie chart</h3>
+  <p>Write a name and a number for each part. Mermaid works out the percentages.</p>
+  <div class="pair">
+    <div class="typed"><p class="cap"><span>What you type</span><a class="tryit" href="../online/#try-pie" aria-label="Try it: A pie chart">Try it</a></p><pre class="text-in" dir="ltr">```mermaid
+pie title Support tickets
+  "Network" : 42
+  "Printers" : 28
+  "Passwords" : 30
+```</pre></div>
+    <div class="seen"><p class="cap">What Najm draws</p><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/diagram-pie-dark.svg"><img src="../assets/diagram-pie-light.svg" width="596" height="450" loading="lazy" decoding="async" alt="A pie chart named Support tickets. Network 42, passwords 30, printers 28."></picture></div>
+  </div>
+</article>
+<div class="ex" id="more"><h3>More kinds, and mistakes</h3>
+  <p>Najm draws more than 20 kinds. Some others are <code>timeline</code>, <code>mindmap</code>, <code>xychart</code>, <code>erDiagram</code> and <code>gitGraph</code>. <a href="https://mermaid.js.org/intro/">Mermaid’s own guide</a> shows how to write each one.</p>
+  <p>If something is wrong, Najm shows the text instead of the picture and names the line, for example “Line 2”. Line 1 is the one with the kind of diagram, right after the backticks.</p></div>
+</div></section>
+<section class="soft" id="limits" aria-labelledby="limits-h"><div class="wrap halves">
+  <h2 id="limits-h">What Najm doesn’t show</h2>
+  <div><p>Some signs work on other sites but not in Najm:</p>
+  <ul class="ruled">
+    <li><span class="dash" aria-hidden="true"></span><span>HTML tags such as <code>&lt;b&gt;</code>. They are left out, for safety.</span></li>
+    <li><span class="dash" aria-hidden="true"></span><span>GitHub’s colored notes, such as <code>&gt; [!NOTE]</code>. They show as a quote.</span></li>
+    <li><span class="dash" aria-hidden="true"></span><span>Math formulas, and codes such as <code>:star:</code>. They show as you typed them.</span></li>
+    <li><span class="dash" aria-hidden="true"></span><span>Links that jump to a heading in the same file. Use the Contents panel.</span></li>
+  </ul></div>
+</div></section>
+<section class="get" aria-labelledby="go-h"><div class="wrap">
+  <h2 id="go-h">Write your first note</h2>
+  <p class="after">Try it in your browser first, or download Najm, a free Markdown viewer and editor for Windows. It works offline.</p>
+  <div class="go"><a class="btn main" href="../online/">Write it online</a><a class="btn" href="../#download">Download Najm</a></div>
+</div></section>
+</main>
+<footer class="end"><div class="wrap">
+  <ul>
+      <li><a href="./">Markdown guide</a></li>
+      <li><a href="../online/">Najm online</a></li>
+      <li><a href="https://github.com/AhmedElbedfy/najm-md">Source code</a></li>
+      <li><a href="https://github.com/AhmedElbedfy/najm-md/issues">Report a problem</a></li>
+      <li><a href="https://github.com/AhmedElbedfy/najm-md/blob/main/SECURITY.md">Security</a></li>
+      <li><a href="../privacy.html">Privacy</a></li>
+      <li><a href="https://ahmedelbedfy.github.io/me/pages/apps.html">More apps by Ahmed Khaled</a></li>
+  </ul>
+  <p>Your notes, your PC.</p>
+</div></footer>
+</body>
+</html>

@@ -6,12 +6,18 @@ Version 1.0.0, December 29, 2026. License: GPL-3.0. Made by Ahmed Khaled.
 
 What sets it apart is the combination: one Markdown file can be encrypted in place (notes.md becomes notes.md.enc, AES-256-GCM with Argon2id) while the rest stay ordinary Markdown files, right-to-left text is laid out correctly, and the app makes no network connection at all, not even to look for updates.
 
+It also draws Mermaid diagrams (flowcharts, network maps, sequences, plans and more than 20 kinds in all) from text, on the PC. The web page explains Markdown for people who have never used it and shows three diagrams with the text behind them.
+
 It doesn't do math formulas, wiki links, a note graph, HTML or Word export, or sync, and it runs only on Windows. A lost password can't be recovered. The encryption has not been audited by anyone outside the project.
 
 ## Pages
 
 - [Najm](https://ahmedelbedfy.github.io/najm-md/): what it does, the password lock, downloads and questions
 - [Najm in Arabic](https://ahmedelbedfy.github.io/najm-md/ar/): the same page in Arabic
+- [How to write Markdown](https://ahmedelbedfy.github.io/najm-md/guide/): what an .md file is, each sign with an example, and Mermaid diagrams from the first arrow up
+- [The same guide in Arabic](https://ahmedelbedfy.github.io/najm-md/ar/guide/)
+- [Najm online](https://ahmedelbedfy.github.io/najm-md/online/): write Markdown in the browser and see the page live, diagrams included; the text never leaves the browser
+- [Najm online in Arabic](https://ahmedelbedfy.github.io/najm-md/ar/online/)
 - [Privacy policy](https://ahmedelbedfy.github.io/najm-md/privacy.html): what the app keeps on the PC, and what the website counts
 
 ## On GitHub

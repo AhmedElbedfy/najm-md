@@ -31,6 +31,8 @@ Najm is a Windows Markdown viewer and editor: Go + Wails v3 (WebView2) with a pl
 | `scripts/` | NOTES.md stamp check, majarra-core copy check, zip packaging, the Windows check and the desktop helpers both checks share. |
 | `release-files/` | Test documents that go into the download zip. |
 | `docs/` | The web page (GitHub Pages) and the pictures in the README, with made-up content. Not part of the app. |
+| `docs/online/`, `docs/ar/online/` | Najm online: a page where anyone can type Markdown and see the result. Not part of the app. |
+| `internal/online/` | Najm's reading code for that page (WebAssembly) and the script that builds the page's files. |
 | `release-notes/` | One `vX.Y.Z.md` per release, shown on its GitHub page. |
 | `third_party/majarra-core/` | Exact copy of majarra-core v0.5.0. Never edit it; see `third_party/README.md`. |
 

@@ -3,3 +3,6 @@
 641405b2b96d7f4a4218c962d4ab79ec939e6012:frontend/dist/vendor/diagram.js:generic-api-key:121
 641405b2b96d7f4a4218c962d4ab79ec939e6012:frontend/dist/vendor/diagram.js:generic-api-key:133
 63d2fb4d42960dfa9930a418ebceaa440537d241:.gitleaksignore:generic-api-key:2
+# The same two, in the exact copy of that file that Najm online uses. CI checks that both files are equal.
+ad1a1802aafb3d0b00b718bc7631edce5b551efc:docs/online/diagram.js:generic-api-key:121
+ad1a1802aafb3d0b00b718bc7631edce5b551efc:docs/online/diagram.js:generic-api-key:133
