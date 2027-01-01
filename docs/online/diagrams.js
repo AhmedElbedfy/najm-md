@@ -14,12 +14,12 @@ export const isDark = () => getComputedStyle(document.documentElement).colorSche
 function look() {
   const s = getComputedStyle(document.documentElement), dark = isDark();
   const v = (n) => s.getPropertyValue("--mj-" + n).trim();
-  return { dark, font: "Arial, sans-serif", bg: v("bg"), box: v("side"), side: v("side"), code: v("code"), ink: v("ink"), muted: v("mark"), sets: dark ? sets(DARK, "#ffffff") : sets(LIGHT, "#141414") };
+  return { dark, font: "Arial, sans-serif", bg: v("bg"), box: v("side"), side: v("side"), code: v("code"), ink: v("ink"), muted: v("muted"), sets: dark ? sets(DARK, "#ffffff") : sets(LIGHT, "#141414") };
 }
 
 // draw replaces the diagrams in root. known holds the example's diagram, which
-// was drawn before, so it needs no Mermaid.
-export function draw(root, say, known) {
+// was drawn before, so it needs no Mermaid. after runs once all of them are in.
+export function draw(root, say, known, after) {
   const mine = ++turn, colors = look(), key = JSON.stringify(colors), rest = [];
   [...root.querySelectorAll("pre > code.language-mermaid")].forEach((code, i) => {
     const pre = code.parentElement, text = code.textContent;
@@ -28,7 +28,7 @@ export function draw(root, say, known) {
     if (had) show(pre, had, say); // at once, so the page doesn't jump while you type
     else rest.push([pre, text]);
   });
-  if (!rest.length) return;
+  if (!rest.length) { after?.(); return; }
   busy = busy.then(async () => {
     for (const [pre, text] of rest) {
       if (mine !== turn) return;
@@ -39,6 +39,7 @@ export function draw(root, say, known) {
       show(pre, r, say);
       await new Promise((f) => setTimeout(f));
     }
+    if (mine === turn) after?.();
   });
 }
 

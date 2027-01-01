@@ -13,6 +13,8 @@ import { load } from "./najm.mjs";
 
 const root = new URL("../../", import.meta.url), dir = new URL("docs/online/", root);
 const at = (p) => fileURLToPath(new URL(p, root));
+// The app's themes, with the site's own light and dark switch (data-tone) in place of the app's.
+const look = () => readFileSync(at("frontend/dist/theme.css"), "utf8").replaceAll("data-mj-mode", "data-tone").replace(/^\/\*.*\*\//, "/* The app's themes. Written by internal/online/build.mjs from frontend/dist/theme.css. */");
 const GO = "go1.26.12"; // the Go that built Najm 1.0.0
 const COPIES = [["frontend/dist/vendor/editor.js", "editor.js"], ["frontend/dist/vendor/diagram.js", "diagram.js"], ["frontend/dist/licenses.txt", "licenses.txt"]];
 
@@ -27,6 +29,7 @@ const wasmHash = () => createHash("sha256").update(readFileSync(new URL("najm.wa
 
 if (process.argv[2] === "check") {
   const bad = COPIES.filter(([from, to]) => !readFileSync(at(from)).equals(readFileSync(new URL(to, dir)))).map(([, to]) => to);
+  if (readFileSync(new URL("look.css", dir), "utf8") !== look()) bad.push("look.css");
   const [src, out] = readFileSync(new URL("najm.wasm.txt", dir), "utf8").match(/[0-9a-f]{64}/g);
   if (src !== sources() || out !== wasmHash()) bad.push("najm.wasm.gz");
   if (bad.length) { console.error(`docs/online is out of step with the app: ${bad.join(", ")}. Run: node internal/online/build.mjs`); process.exit(1); }
@@ -35,6 +38,7 @@ if (process.argv[2] === "check") {
 }
 
 for (const [from, to] of COPIES) copyFileSync(at(from), new URL(to, dir));
+writeFileSync(new URL("look.css", dir), look());
 const env = { ...process.env, GOTOOLCHAIN: GO, GOOS: "js", GOARCH: "wasm", CGO_ENABLED: "0" };
 const tmp = mkdtempSync(join(tmpdir(), "najm-"));
 execFileSync("go", ["build", "-trimpath", "-buildvcs=false", "-gcflags=all=-l", "-ldflags=-s -w -buildid=", "-o", join(tmp, "najm.wasm"), "./internal/online"], { cwd: at("."), env, stdio: "inherit" });
@@ -58,8 +62,8 @@ const render = await load(dir);
 const { draw } = await import(new URL("diagram.js", dir));
 const same = (ink, list) => ({ cScale: list, cScaleLabel: list.map(() => ink) });
 const LOOK = {
-  light: { dark: false, bg: "#fefcf8", box: "#f0ebdf", side: "#f0ebdf", code: "#f0ebdf", ink: "#0e1626", muted: "#7e4f04", sets: same("#141414", ["#cfe0fb"]) },
-  dark: { dark: true, bg: "#111724", box: "#141b2b", side: "#141b2b", code: "#141b2b", ink: "#efebe1", muted: "#f5b83d", sets: same("#ffffff", ["#1f4277"]) },
+  light: { dark: false, bg: "#ffffff", box: "#f7f7f7", side: "#f7f7f7", code: "#f3f3f3", ink: "#141414", muted: "#5a5a5a", sets: same("#141414", ["#cfe0fb"]) },
+  dark: { dark: true, bg: "#000000", box: "#0a0a0a", side: "#0a0a0a", code: "#161616", ink: "#f1f1f1", muted: "#a8a8a8", sets: same("#ffffff", ["#1f4277"]) },
 };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 async function picture(text, name, alt, up) {
@@ -72,8 +76,8 @@ async function picture(text, name, alt, up) {
   return `<picture><source media="(prefers-color-scheme: dark)" srcset="${up}${name}-dark.svg"><img src="${up}${name}-light.svg" ${size} alt="${esc(alt)}"></picture>`;
 }
 const PAGES = [
-  { page: "docs/online/index.html", md: "internal/online/example.en.md", up: "", tail: "", trip: "A flowchart: is it sunny? Yes leads to Beach, no leads to Museum.", flow: "A flowchart. Internet is down, then restart the router, then a question: works now? Yes leads to Done, no leads to Call support." },
-  { page: "docs/ar/online/index.html", md: "internal/online/example.ar.md", up: "../../online/", tail: "-ar", trip: "مخطط: هل الجو مشمس؟ نعم تؤدي إلى البحر، ولا تؤدي إلى المتحف.", flow: "مخطط خطوات: الإنترنت مقطوع، ثم أعد تشغيل الراوتر، ثم سؤال: هل عاد؟ نعم تؤدي إلى تم، ولا تؤدي إلى اتصل بالدعم." },
+  { page: "docs/online/index.html", md: "internal/online/example.en.md", up: "", tail: "", trip: "A flowchart: is it sunny? Yes leads to Beach, no leads to Museum." },
+  { page: "docs/ar/online/index.html", md: "internal/online/example.ar.md", up: "../../online/", tail: "-ar", trip: "مخطط: هل الجو مشمس؟ نعم تؤدي إلى البحر، ولا تؤدي إلى المتحف." },
 ];
 const fill = (html, name, value) => {
   const re = new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`);
@@ -89,8 +93,6 @@ for (const p of PAGES) {
     .replace(/<input( checked="")?/g, (all, on) => `${all} aria-label="${p.tail ? (on ? "تمت" : "لم تتم") : on ? "Done" : "Not done"}"`);
   html = fill(html, "example", `<textarea id="text" dir="auto" spellcheck="false" writingsuggestions="false" autocapitalize="off" autocomplete="off" translate="no" aria-label="${p.tail ? "نص Markdown" : "Markdown text"}">\n${esc(md)}</textarea>`);
   html = fill(html, "result", result.trim());
-  const flow = /<pre id="flow">```mermaid\n([^]*?)```<\/pre>/.exec(html)[1].replace(/&gt;/g, ">");
-  html = fill(html, "flow", (await picture(flow, "flow" + p.tail, p.flow, p.up)).replace("<img ", '<img loading="lazy" decoding="async" '));
   writeFileSync(at(p.page), html);
 }
 console.log(`najm.wasm ${raw.length} bytes, ${readFileSync(new URL("najm.wasm.gz", dir)).length} packed`);
