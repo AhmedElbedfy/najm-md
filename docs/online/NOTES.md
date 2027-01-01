@@ -1,7 +1,7 @@
 # docs/online
 
 Version: 1.0.0
-Code-SHA256: 6ade114f7b77f40836f0db2e48fbe05cb8785988f3eedb17ce87f084d239639b
+Code-SHA256: 9f7f47c413ff70f3e66d4aab0ef6e5ff0e841edd1eea2effb524fa6cdc6a519c
 
 **What it does:** Najm online, at https://ahmedelbedfy.github.io/najm-md/online/ and `ar/online/`: the app's window on a web page. Markdown on one side, the finished page on the other, with Open, Save, Download, Copy and Clear, formatting buttons, a quick guide (F1), the app's six themes, counters and five stars.
 
@@ -22,4 +22,4 @@ Code-SHA256: 6ade114f7b77f40836f0db2e48fbe05cb8785988f3eedb17ce87f084d239639b
 | Save harms a file | Only UTF-8 text opens. Line ends are kept. A file that changed outside the page is not written over: Save asks where. Clear lets go of the file. |
 | Kept choices | `localStorage` holds only `najm-online-look`, `najm-online-dir`, `najm-online-guide`, `najm-online-told` and the site's `najm-tone`. Never text or file names. |
 
-**Gotchas:** the worker has no page policy of its own (GitHub Pages can't set one), so it switches off its network functions once it has loaded. That is why the page needs no `wasm-unsafe-eval` and no connection to its own site. Opening and saving the same file needs Chrome or Edge on a computer; other browsers, and a page inside a frame, get a file box and a download. `online.js` reaches the editor's own object through the same field CodeMirror's `findFromDOM` uses (`cmTile`), because the packed editor is an exact copy of the app's; check it after a CodeMirror update. `direction.js` does the same for the plugin that gives each line its direction (`view.plugins`, the one with `build` and `decorations`): RTL and LTR put their own lines in its place, with code lines kept left to right, and Auto gives it back. If that plugin is ever gone, the editor stays automatic and only the finished page turns.
+**Gotchas:** the worker has no page policy of its own (GitHub Pages can't set one), so it switches off its network functions once it has loaded. That is why the page needs no `wasm-unsafe-eval` and no connection to its own site. Opening and saving the same file needs Chrome or Edge on a computer; other browsers, and a page inside a frame, get a file box and a download. `online.js` reaches the editor's own object through the same field CodeMirror's `findFromDOM` uses (`cmTile`), because the packed editor is an exact copy of the app's; check it after a CodeMirror update. `direction.js` does the same for the plugin that gives each line its direction (`view.plugins`, the one with `build` and `decorations`): RTL and LTR put their own lines in its place, with code lines kept left to right, and Auto leaves every line to its first letter except ticked tasks, where the x in the box would count as that letter (`ticked`). If that plugin is ever gone, the editor stays automatic and only the finished page turns.

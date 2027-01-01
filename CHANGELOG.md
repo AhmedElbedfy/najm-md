@@ -5,7 +5,7 @@
 - **In the Microsoft Store:** Najm is listed there as [Najm Markdown](https://apps.microsoft.com/detail/9nnrjlgsz163), signed by Microsoft and updated by the Store. The MSI and the zip stay on the Releases page.
 - **Microsoft Store package:** `store/` builds an MSIX around the same `najm.exe`. A copy from the Store keeps history, settings and unsaved text in its own package folder, and runs beside an installed or portable copy. For those two nothing changes: same folder, same ID.
 - CI installs the package beside the portable copy, uses it and removes it.
-- **Website:** one menu on every page, a side panel for the home page and the guide, and layouts made for phones. Najm online has Auto, RTL and LTR for the direction of the text. Nothing changes in the app.
+- **Website:** one menu on every page, a side panel for the home page and the guide, and layouts made for phones. Najm online has Auto, RTL and LTR for the direction of the text, and on Auto a ticked Arabic task starts on the right too. Nothing changes in the app.
 
 ## 1.0.0 (2026-12-29)
 

@@ -1,11 +1,11 @@
 # docs
 
 Version: 1.0.0
-Code-SHA256: 4aa3c2eb03b646a5177cc4df4f54dd6162b7bd3ec0a520533b35d1003152c26e
+Code-SHA256: bcf2bdd7a5b1690fc360320510c279626bbe43d43261f682fd4ce634cf05e433
 
 **What it does:** Najm's web page, served by GitHub Pages from this folder on `main` (Settings > Pages > Deploy from a branch > `main`, `/docs`), at https://ahmedelbedfy.github.io/najm-md/. The four `.png` files here are the README's pictures.
 
-**Files:** `index.html` (English), `ar/index.html` (Arabic, the same text), `guide/index.html` and `ar/guide/index.html` (how to write Markdown and draw diagrams), `guide/examples.json` (the text of the guide's examples in both languages; Najm online opens them by name), `online/` and `ar/online/` (Najm online, with its own NOTES.md), `privacy.html` (the policy the Microsoft Store asks for), `404.html`, `sitemap.xml`, `llms.txt`, `assets/` (one stylesheet, `docs.css`, two small scripts, IBM Plex Sans Arabic for text and Readex Pro for headings, both under the SIL Open Font License, pictures, icons, share cards).
+**Files:** `index.html` (English), `ar/index.html` (Arabic, the same text), `guide/index.html` and `ar/guide/index.html` (how to write Markdown and draw diagrams), `guide/examples.json` (the text of the guide's examples in both languages; Najm online opens them by name), `online/` and `ar/online/` (Najm online, with its own NOTES.md), `privacy.html` (the policy the Microsoft Store asks for), `404.html`, `sitemap.xml`, `google58fc4720d6cef960.html` (shows Google Search Console whose site this is; keep it), `llms.txt`, `assets/` (one stylesheet, `docs.css`, two small scripts, IBM Plex Sans Arabic for text and Readex Pro for headings, both under the SIL Open Font License, pictures, icons, share cards).
 
 **How to change it:** plain HTML and CSS, no build. Two scripts of its own: `assets/theme.js`, the light and dark switch, and `assets/docs.js`, which marks the section being read, closes the menus, copies examples and filters the list of signs. Without them every page still works and follows the system. Change the English and the Arabic page together. On a release, update the version in both pages (button, file names, `softwareVersion`), `llms.txt`, and the dates in `sitemap.xml`. The Microsoft Store address has no language or country in it, so each visitor gets their own. Then run `bash scripts/notes.sh stamp`.
 
