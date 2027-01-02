@@ -1,7 +1,7 @@
 # docs/online
 
 Version: 1.0.0
-Code-SHA256: 9f7f47c413ff70f3e66d4aab0ef6e5ff0e841edd1eea2effb524fa6cdc6a519c
+Code-SHA256: 9a24f9a9cd43589bf6ff7162c02a97e0a6ac2653f2938639ca33eda9e8ed8d9a
 
 **What it does:** Najm online, at https://ahmedelbedfy.github.io/najm-md/online/ and `ar/online/`: the app's window on a web page. Markdown on one side, the finished page on the other, with Open, Save, Download, Copy and Clear, formatting buttons, a quick guide (F1), the app's six themes, counters and five stars.
 
