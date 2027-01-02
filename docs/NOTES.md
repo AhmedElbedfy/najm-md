@@ -1,7 +1,7 @@
 # docs
 
 Version: 1.0.0
-Code-SHA256: bcf2bdd7a5b1690fc360320510c279626bbe43d43261f682fd4ce634cf05e433
+Code-SHA256: 631b5d8d0b72af6d7bb50b925ae361af1f8b2ab746de5a2866bb47fed8ecf31f
 
 **What it does:** Najm's web page, served by GitHub Pages from this folder on `main` (Settings > Pages > Deploy from a branch > `main`, `/docs`), at https://ahmedelbedfy.github.io/najm-md/. The four `.png` files here are the README's pictures.
 
